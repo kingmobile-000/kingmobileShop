@@ -4313,43 +4313,77 @@ input#byc.kvm-ok{border:2px solid #16a34a!important;background:#f0fdf4!important
 #kvm-pop .kvm-call{display:block;margin-top:10px;text-align:center;text-decoration:none;background:#fff7ed;color:#b45309;border:1px solid #fdba74;border-radius:12px;padding:13px;font-weight:900;font-size:15px}
 </style>
 <script id="kvm-village">
-/* गाँव + पिनकोड जाँच: सिर्फ़ 33 तय गाँव (हुसैनगंज से 10 किमी) – गाँव लिस्ट से चुनना, पिनकोड हाथ से, दोनों मैच होने पर ही ऑर्डर */
+/* गाँव + पिनकोड जाँच: सिर्फ़ 67 तय गाँव (हुसैनगंज से 10 किमी) – गाँव लिस्ट से चुनना, पिनकोड हाथ से, दोनों मैच होने पर ही ऑर्डर */
 (function(){
 /*ENGINE*/
 var V=[
-["भीतरी","Bhitari","212651",["bhitri","bheetari","bhitaree"],[]],
-["नौगांव","Naugaon","212654",["nougaon","naugav","nowgaon","naugaav"],["नौगाव","नोगांव","नोगाव"]],
-["हुसैनगंज कस्बा","Husainganj Town","212651",["hussainganj","husainganj kasba","hussainganj kasba","husainganj"],["हुसैनगंज","हुसैनगंज कसबा"]],
-["असनी","Asani","212651",["asni","asanee"],[]],
-["मवई","Mawai","212651",["mavai","mawayi"],["मवाई"]],
-["गौरा चुरियारा","Gaura Churiyara","212651",["gora churiyara","gaura chuiyara","gaura"],["गोरा चुरियारा"]],
-["सहनुपर","Sahnipur","212651",["sahanipur","sahnupur","sahnepur","sahinipur"],["सहनीपुर","सहनिपुर"]],
-["कल्याणीपुर","Kalyanipur","212651",["kalyanpur","kalyaanipur"],["कल्याणपुर"]],
-["बीरनपुर","Beeranpur","212651",["biranpur","veeranpur","bheeranpur","birnpur"],["बिरनपुर","वीरनपुर"]],
-["च्यूँका","Chhewka","212651",["chyunka","chewka","chiyunka","chheuka","chyooka"],["च्यूका","चेवका","चयूका"]],
-["अहेवा","Ahewa","212651",["ahiva","ahewaa","ahevaa"],["अहिवा"]],
-["चितीशापुर","Chitishapur","212651",["chitishahpur","chitisapur","chitishapoor"],["चितिशापुर"]],
-["मौजमाबाद","Maujmabad","212651",["maujamabad","maujmabaad","moujmabad"],["मोजमाबाद","मौजामाबाद"]],
-["लखपुरा","Lakhpura","212651",["lakhapura","lakpura"],[]],
-["लालीपुर","Lalipur","212651",["lalipoor","lalepur"],["लालिपुर"]],
-["मानपुर","Manpur","212651",["manapur","maanpur"],[]],
-["मुस्तफापुर","Mustafapur","212651",["mustafpur","mustafaapur"],["मुस्तफपुर"]],
-["शाहपुर कोधईया","Shahpur Kodhaiya","212651",["shahpur kodhaiya","shahpur kodhiya","shahpur kodhaya","shahpur"],["शाहपुर","शाहपुर कोधइया"]],
-["फर्शी","Farshi","212651",["pharshi","farsi","farshee"],["फरशी"]],
-["हैदराबाद","Hyderabad","212651",["haidarabad","hydrabad","hyderabaad"],["हैदरबाद"]],
-["बहबलपुर","Bahbalpur","212651",["bahabalpur","bahbalapur","behbalpur"],[]],
-["मोहीउद्दीनपुर","Mohiuddinpur","212651",["mohiuddinpur","mohiudinpur","mohiuddeenpur","mohiddinpur"],["मोहिउद्दीनपुर","मोहीउद्दीन पुर"]],
-["कायस्थपुरवा","Kayasthpurwa","212651",["kayasthpurva","kayasthpurwaa","kaysthpurwa"],["कायस्थपुरवा"]],
-["महेशपुर","Maheshpur","212651",["maheshapur","mahespur"],[]],
-["चान्दीपुर","Chandipur","212651",["chandeepur","chandepur","chandiapur"],["चांदीपुर","चंदीपुर"]],
-["हैदरपुर इटौली","Haiydarpur Etauli","212651",["haidarpur etauli","hyderpur etauli","haiderpur etauli","haidarpur etouli","etauli"],["हैदरपुर","इटौली"]],
-["पडरी","Padri","212651",["padari","padree","pandri"],["पड़री"]],
-["पिलखिनी","Pilkhini","212651",["pilkhani","pilakhini","pilkhinee"],["पिलखनी"]],
-["जमरांव","Jamrawan","212654",["jamrawa","jamrava","jamrao","jamraon","jamravan","jamrawaan"],["जमरावा","जमरावां","जमराव","जमरांव"]],
-["सिहार","Sihar","212654",["sehar","siharr","seehar"],["सिहार"]],
-["लकड़ी","Lakri","212654",["lakdi","lakari","lakree"],["लकरी","लकडी"]],
-["गोवर्धनपुर","Govardhanpur","212654",["govardhanpoor","gowardhanpur","goverdhanpur","govardanpur"],["गोवर्धनपुर","गोवर्द्धनपुर"]],
-["मिर्ज़ापुर तालुके जमरांव","Mirzapur Taluke Jamrawan","212654",["mirjapur taluke jamrawan","mirzapur taluka jamrawan","mirzapur jamrawan","mirzapur"],["मिर्जापुर","मिर्ज़ापुर","मिर्जापुर तालुके जमरांव"]]
+["बारहमील चौराहा","Bara Meel Chauraha","212654",["barah meel chauraha", "barahmil chauraha", "barahmeel chauraha", "bara mil chauraha", "12 meel chauraha"],["बारह मील चौराहा", "बारह मील", "बारहमील"]],
+["सातमील तिराहा / चौराहा","Saatmeel Tiraha","212651",["satmeel chauraha", "satmil tiraha", "saat meel chauraha", "saatmeel chauraha", "7 meel tiraha"],["सात मील तिराहा", "सात मील चौराहा", "सातमील"]],
+["हुसैनगंज मुख्य चौराहा","Husainganj Chauraha","212651",["hussainganj chauraha", "husainganj main chauraha", "husainganj", "hussainganj", "husainganj mukhya chauraha"],["हुसैनगंज चौराहा", "हुसैनगंज"]],
+["जमरांव चौराहा / गाँव","Jamrawan Chauraha","212654",["jamrawa chauraha", "jamrava chauraha", "jamrawan gaon", "jamrawan", "jamrawa", "jamrava", "jamrao"],["जमरावा चौराहा", "जमरावा", "जमरांव गाँव", "जमरांव चौराहा", "जमरांव", "जमराव"]],
+["गंगोली का पुरवा","Gangoli Ka Purva","212654",["gangoli ka purwa", "gangoli purwa", "gangoli purva", "gangoli"],["गंगोली"]],
+["नौगांव","Naugaon","212654",["nougaon", "naugav", "nowgaon", "naugaav"],["नौगाव", "नोगांव", "नोगाव"]],
+["सिहार","Sihar","212654",["sehar", "seehar", "siharr"],[]],
+["लकड़ी","Lakri","212654",["lakdi", "lakari", "lakree"],["लकरी", "लकडी"]],
+["गोवर्धनपुर","Govardhanpur","212654",["govardhanpoor", "gowardhanpur", "goverdhanpur", "govardanpur"],["गोवर्द्धनपुर"]],
+["मिर्ज़ापुर तालुके जमरांव","Mirzapur Taluke Jamrawan","212654",["mirjapur taluke jamrawan", "mirzapur taluka jamrawan", "mirzapur jamrawan", "mirzapur"],["मिर्जापुर", "मिर्जापुर तालुके जमरांव", "मिर्ज़ापुर"]],
+["मदारिपुर तालुके जमरांव","Madaripur Taluke Jamrawan","212654",["madaripur taluka jamrawan", "madaripur jamrawan", "madarpur taluke jamrawan", "madaripur", "madaripoor"],["मदारिपुर", "मदारीपुर", "मदारिपुर तालुके जमरांव"]],
+["भीतरी गाँव","Bhitari","212651",["bhitri", "bheetari", "bhitaree", "bhitari gaon"],["भीतरी", "भितरी"]],
+["असनी चौराहा / गाँव","Asani Chauraha","212651",["asani", "asni", "asanee", "asani gaon"],["असनी", "असनी चौराहा", "असनी गाँव"]],
+["भिटौरा स्थानीय क्षेत्र","Bhitaura Local","212651",["bhitaura", "bhitora", "bhitoura", "bhitaura local area"],["भिटौरा", "भितौरा"]],
+["ओढेरा","Aodhera","212651",["odhera", "aodera", "odhaira", "odera"],["ओढ़ेरा", "औढेरा"]],
+["मवई","Mawai","212651",["mavai", "mawayi", "mavayi"],["मवाई"]],
+["गौरा चुरियारा","Gaura Churiyara","212651",["gora churiyara", "gaura chuiyara", "gaura", "churiyara"],["गोरा चुरियारा", "चुरियारा"]],
+["सहनुपर","Sahnipur","212651",["sahanipur", "sahnupur", "sahnepur", "sahinipur"],["सहनीपुर", "सहनिपुर"]],
+["कल्याणीपुर","Kalyanipur","212651",["kalyanpur", "kalyaanipur", "kalyanipoor"],["कल्याणपुर"]],
+["बीरनपुर","Beeranpur","212651",["biranpur", "veeranpur", "bheeranpur", "birnpur"],["बिरनपुर", "वीरनपुर"]],
+["च्यूँका","Chhewka","212651",["chyunka", "chewka", "chiyunka", "chheuka", "chyooka"],["च्यूका", "चेवका", "चयूका"]],
+["अहेवा","Ahewa","212651",["ahiva", "ahewaa", "ahevaa"],["अहिवा"]],
+["चितीशापुर","Chitishapur","212651",["chitishahpur", "chitisapur", "chitishapoor"],["चितिशापुर"]],
+["मौजमाबाद","Maujmabad","212651",["maujamabad", "maujmabaad", "moujmabad"],["मोजमाबाद", "मौजामाबाद"]],
+["बेरई पुरवा","Berai Purwa","212651",["berai purva", "berayi purwa", "berai", "berayee purwa"],["बेरई", "बेरई पुरवा"]],
+["कुलहर पुरवा","Kulhar Puruwa","212651",["kulhar purwa", "kulhar purva", "kulhar", "kulahar purwa"],["कुलहर", "कुल्हर पुरवा"]],
+["कायस्थपुरवा","Kayasthpurwa","212651",["kayasthpurva", "kayasthpurwaa", "kaysthpurwa"],[]],
+["मटुवा का पुरवा","Matuwa Ka Purwa","212651",["matua ka purwa", "matuwa purwa", "matua ka purva", "matuwa", "matua"],["मटुवा", "मतुवा का पुरवा"]],
+["छमी गाँव","Chhami","212651",["chami", "chhami gaon", "chamee"],["छमी", "चमी"]],
+["गोंड गाँव","Gond","212651",["gond gaon", "gaund", "gonda"],["गोंड", "गोण्ड गाँव"]],
+["मऊ गाँव","Mau","212651",["mau gaon", "mou", "mauu"],["मऊ", "मउ गाँव"]],
+["बम्हरौली","Bamhrauli","212651",["bamharauli", "bamhraoli", "bamhrouli", "bamrauli"],["बमरौली", "बम्हरौली"]],
+["लखपुरा","Lakhpura","212651",["lakhapura", "lakpura"],[]],
+["लालीपुर","Lalipur","212651",["lalipoor", "lalepur"],["लालिपुर"]],
+["मानपुर","Manpur","212651",["manapur", "maanpur"],[]],
+["मुस्तफापुर","Mustafapur","212651",["mustafpur", "mustafaapur"],["मुस्तफपुर"]],
+["शाहपुर कोधईया","Shahpur Kodhaiya","212651",["shahpur kodhiya", "shahpur kodhaya", "shahpur"],["शाहपुर", "शाहपुर कोधइया"]],
+["फर्शी","Farshi","212651",["pharshi", "farsi", "farshee"],["फरशी"]],
+["हैदराबाद","Hyderabad","212651",["haidarabad", "hydrabad", "hyderabaad"],["हैदरबाद"]],
+["बहबलपुर","Bahbalpur","212651",["bahabalpur", "bahbalapur", "behbalpur"],[]],
+["मोहीउद्दीनपुर","Mohiuddinpur","212651",["mohiudinpur", "mohiuddeenpur", "mohiddinpur"],["मोहिउद्दीनपुर", "मोहीउद्दीन पुर"]],
+["महेशपुर","Maheshpur","212651",["maheshapur", "mahespur"],[]],
+["चान्दीपुर","Chandipur","212651",["chandeepur", "chandepur", "chandiapur"],["चांदीपुर", "चंदीपुर"]],
+["हैदरपुर इटौली","Haiydarpur Etauli","212651",["haidarpur etauli", "hyderpur etauli", "haiderpur etauli", "haidarpur etouli", "etauli"],["हैदरपुर", "इटौली"]],
+["पडरी","Padri","212651",["padari", "padree", "pandri"],["पड़री"]],
+["पिलखिनी","Pilkhini","212651",["pilkhani", "pilakhini", "pilkhinee"],["पिलखनी"]],
+["भदसारी","Bhadsari","212651",["badsari", "bhadsaree", "bhadasari"],["बदसारी"]],
+["रसूलपुर","Rasoolpur","212651",["rasulpur", "rasoolpoor", "rasulpoor"],["रसुलपुर"]],
+["बड़ा गाँव","Bara Gaon","212651",["bada gaon", "bara gaw", "barra gaon", "bara gav", "bada gav"],["बड़ागांव", "बडा गाँव", "बड़ा गांव", "बडा गांव"]],
+["अलमपुर नरही","Alampur Narhi","212651",["alampur narahi", "almapur narhi", "alampur narhee", "alampoor narhi"],["आलमपुर नरही", "अलमपुर"]],
+["बरौहा","Barauha","212651",["baroha", "barouha", "baraooha"],["बरोहा"]],
+["भादर","Bhadar","212651",["badar", "bhaadar", "bhader"],["बादर"]],
+["चक्र तांदा","Chak Tanda","212651",["chakra tanda", "chak tanda", "chak tada", "chak tandaa"],["चक तांदा", "चक टांडा", "चक्र टांडा"]],
+["चौहट्टा","Chauhatta","212651",["chauhata", "chouhatta", "chauhatha"],["चौहट्टा", "चौहटा"]],
+["इब्राहिमपुर","Ibrahimpur","212651",["ibrahimpoor", "ebrahimpur", "ibraheempur"],["इब्राहीमपुर"]],
+["रहमत दौलतपुर","Rahmat Daulatpur","212651",["rehmat daulatpur", "rahmat dolatpur", "rahmat daulatpoor"],["रहमत", "दौलतपुर", "रहमत दौलतपुर"]],
+["सीर विरइमपुर","Seer Virahimpur","212651",["sir virahimpur", "seer viraimpur", "seer virhimpur", "seer birahimpur", "seer"],["सीर", "सीर विरहिमपुर", "सीर बिरइमपुर"]],
+["भोजपुर","Bhojpur","212651",["bhojpoor", "bhozpur"],[]],
+["चक्र पिहानी","Chak Pihani","212651",["chakra pihani", "chak pihani", "chak pihaani", "chak pihni"],["चक पिहानी", "चक पिहनी"]],
+["चक्र सराय उदई","Chak Saray Udai","212651",["chak sarai udai", "chakra saray udai", "chak saraay udai", "chak sarai udaee"],["चक सराय उदई", "चक सराय उदयी"]],
+["हसनपुर","Hasanpur","212651",["hasanpoor", "hassanpur", "hasnpur"],["हसनपुर"]],
+["ऐरायां","Airayan","212651",["airaya", "airayaan", "erayan", "airaiyan", "airaan"],["ऐराया", "एरायां", "ऐरायाँ"]],
+["सुल्तानपुर","Sultanpur","212651",["sultanpoor", "sultaanpur", "sulatanpur"],["सुलतानपुर"]],
+["चक रिज़वी","Chak Rizvi","212651",["chak rijvi", "chak razvi", "chak rizavi", "chak rizwi"],["चक रिजवी", "चक रिज़वी", "चक रिजवी"]],
+["महरहा","Mahraha","212651",["maharaha", "mahrahaa", "mehraha"],["मेहरहा"]],
+["दरियापुर","Dariyapur","212651",["daryapur", "dariapur", "dariyapoor"],["दरीयापुर", "दरियापुर"]],
+["चक मुस्तफाबाद","Chak Mustafabad","212651",["chak mustafapur", "chak mustafabad", "chakmustafapur", "chak mustapha bad", "chak mustafaabad"],["चक मुस्तफापुर", "चक मुस्तफाबाद", "चक मुस्तफा बाद"]]
 ];
 function normL(s){s=String(s||'').toLowerCase().replace(/[^a-z]/g,'');
  s=s.replace(/ph/g,'f').replace(/w/g,'v').replace(/z/g,'j').replace(/y/g,'i').replace(/q/g,'k');
@@ -4359,7 +4393,7 @@ function normL(s){s=String(s||'').toLowerCase().replace(/[^a-z]/g,'');
  s=s.replace(/(.)\1+/g,'$1');
  return s}
 function skL(s){return s.length?s.charAt(0)+s.slice(1).replace(/[aeiou]/g,''):s}
-function normH(s){s=String(s||'').replace(/[\s\u200c\u200d]/g,'');
+function normH(s){s=String(s||'').replace(/[^\u0900-\u097F]/g,'');
  s=s.replace(/\u095C/g,'\u0921').replace(/\u095D/g,'\u0922').replace(/\u095B/g,'\u091C').replace(/\u095E/g,'\u092B');
  s=s.replace(/[\u093C\u0901\u0902\u093D\u0903]/g,'');
  s=s.replace(/\u0940/g,'\u093F').replace(/\u0942/g,'\u0941').replace(/\u094C/g,'\u094B').replace(/\u0948/g,'\u0947').replace(/\u0945/g,'\u0947').replace(/\u0949/g,'\u093E');
@@ -4379,24 +4413,28 @@ var IDX=[];
  function addL(str,word){var n=normL(str);if(n)L.push({f:n,k:skL(n),w:word})}
  function addH(str,word){var n=normH(str);if(n)H.push({f:n,k:skH(n),w:word})}
  addL(v[1],0);v[1].split(/\s+/).forEach(function(w){if(w.length>2)addL(w,1)});
- v[3].forEach(function(a){addL(a,0)});
+ v[3].forEach(function(a){addL(a,0);a.split(/\s+/).forEach(function(w){if(a.indexOf(' ')>0&&w.length>2)addL(w,1)})});
  addH(v[0],0);v[0].split(/\s+/).forEach(function(w){if(w.length>1)addH(w,1)});
- (v[4]||[]).forEach(function(a){addH(a,0)});
+ (v[4]||[]).forEach(function(a){addH(a,0);a.split(/\s+/).forEach(function(w){if(a.indexOf(' ')>0&&w.length>1)addH(w,1)})});
+ v[0].split('/').forEach(function(p){p=p.trim();if(p&&p!==v[0])addH(p,0)});
  IDX.push({L:L,H:H})})})();
-function scoreVar(qn,qk,x){var n=qn.length,s=99,d,l;
- if(x.f.indexOf(qn)===0)s=x.w?0.5:0;
- else if(n>=3&&x.f.indexOf(qn)>0)s=1.5;
- if(s<2){return s}
+function scoreVar(qn,qk,x){var n=qn.length,s=99,d,l,p,st;
+ if(x.f===qn)s=x.w?0.5:-1;
+ else if(x.f.indexOf(qn)===0)s=x.w?0.5:0;
+ else if(n>=2&&(p=x.f.indexOf(qn))>0)s=1.5+p/100;
+ if(s<2){return s+x.f.length/10000}
  var tol=n<=2?0:(n<=4?1:2);
  if(tol){for(l=n-1;l<=n+1;l++){if(l<1)continue;d=lev(qn,x.f.slice(0,l));if(d<=tol&&2+d<s)s=2+d}}
- if(qk.length>=2){if(x.k.indexOf(qk)===0&&s>2.8)s=2.8;
+ if(n>=5&&Math.abs(x.f.length-n)<=2){d=lev(qn,x.f);if(d<=2&&2+d*0.4<s)s=2+d*0.4}
+ if(n>=5){for(l=n-1;l<=n+1;l++){for(st=1;st+l<=x.f.length;st++){d=lev(qn,x.f.substr(st,l));if(d<=1&&2.6+d*0.1<s)s=2.6+d*0.1}}}
+ if(qk.length>=3){if(x.k.indexOf(qk)===0&&s>2.8)s=2.8;
   else if(qk.length>=4&&s>3.2){d=lev(qk,x.k.slice(0,qk.length));if(d<=1)s=3.2}}
  return s}
 function search(q,max){q=String(q||'').trim();if(!q)return[];
  var hin=/[\u0900-\u097F]/.test(q),qn=hin?normH(q):normL(q);if(qn.length<2)return[];
  var qk=hin?skH(qn):skL(qn),out=[];
  IDX.forEach(function(e,i){var arr=hin?e.H:e.L,b=99;arr.forEach(function(x){var s=scoreVar(qn,qk,x);if(s<b)b=s});
-  if(b<4)out.push({i:i,s:b})});
+  if(b<2.9)out.push({i:i,s:b})});
  out.sort(function(a,b){return a.s-b.s||a.i-b.i});
  return out.slice(0,max||6)}
 function canon(e){return e[0]+' ('+e[1]+')'}
@@ -4443,7 +4481,7 @@ function choose(i,focusPin){var e=V[i];byc.value=canon(e);byc.dataset.kvmSel=Str
 function render(){if(byc.readOnly){hideSug();return}
  var q=byc.value.trim(),E=en();
  if(selIdx()>=0&&canon(V[selIdx()])===q){hideSug();return}
- var r=search(q,6);
+ var r=search(q,10);
  if(!q||q.length<2){hideSug();return}
  if(!r.length){sug.innerHTML='<div class="kvm-no">'+(E?'No matching village in our list. Check the spelling or type the first 2-3 letters.':'लिस्ट में ऐसा कोई गाँव नहीं मिला। स्पेलिंग देखिए या शुरू के 2-3 अक्षर लिखिए।')+'</div>';sug.style.display='block';return}
  var h='<div class="kvm-st">'+(E?'👇 Tap your village to select':'👇 अपना गाँव चुनने के लिए नाम पर टैप करें')+'</div>';
