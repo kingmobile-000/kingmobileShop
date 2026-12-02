@@ -657,7 +657,7 @@ body.nh #rcw{display:none!important}
 <input autocomplete="name" id="byn" placeholder="आपका पूरा नाम *" type="text"/>
 <input autocomplete="tel" id="bym" inputmode="numeric" maxlength="14" placeholder="मोबाइल नंबर * (10 अंक)" type="text"/></div>
 <div class="bysec"><div class="byh">🚚 घर पर डिलीवरी</div>
-<div id="byaddr"><div id="km-radius-banner" role="note">📍डिलीवरी सेवा: किंग मोबाइल शॉप, हुसैनगंज से 10 किलोमीटर की दूरी में उपलब्ध है। कृपया इसी दूरी के भीतर का पता भरें।</div><div class="byh" style="font-size:14px">📍 पूरा पता भरिए</div><input autocomplete="street-address" id="bya" placeholder="मकान नंबर / गली / मोहल्ला *" type="text"/><input id="byk" placeholder="लैंडमार्क (जैसे मंदिर, स्कूल के पास)" type="text"/><div class="row"><input id="byc" placeholder="गाँव / शहर *" type="text"/><input id="byd" placeholder="जिला" type="text"/></div><div class="row"><input id="bys" placeholder="राज्य" type="text"/><input id="byp" inputmode="numeric" maxlength="6" placeholder="पिनकोड *" type="text"/></div></div></div>
+<div id="byaddr"><div id="km-radius-banner" role="note">📍डिलीवरी सेवा: किंग मोबाइल शॉप, हुसैनगंज से 10 किलोमीटर की दूरी में उपलब्ध है। कृपया इसी दूरी के भीतर का पता भरें।</div><div class="byh" style="font-size:14px">📍 पूरा पता भरिए</div><input autocomplete="street-address" id="bya" placeholder="मकान नंबर / गली / मोहल्ला *" type="text"/><input id="byk" placeholder="लैंडमार्क (जैसे मंदिर, स्कूल के पास)" type="text"/><div class="row"><input autocomplete="off" id="byc" placeholder="गाँव का नाम लिखें और चुनें *" type="text"/><input id="byd" placeholder="जिला" type="text"/></div><div class="row"><input id="bys" placeholder="राज्य" type="text"/><input id="byp" inputmode="numeric" maxlength="6" placeholder="पिनकोड *" type="text"/></div></div></div>
 <div class="bysec"><input id="byt" placeholder="कुछ और बताना हो तो लिखिए (वैकल्पिक)" type="text"/></div>
 <div class="bysec" id="byno" style="display:none"></div>
 <div class="bysec" id="bypd"></div>
@@ -4284,3 +4284,213 @@ html body #kaddr{padding:0 12px!important;line-height:1.05!important}
 html body #sbar{padding-top:0!important}
 html body #sbar .sw{margin-top:6px!important}
 </style>
+
+<style id="kvm-css">
+#kvm-sug{margin:2px 0 8px;border:2px solid #16a34a;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#kvm-sug .kvm-st{background:#dcfce7;color:#14532d;font-size:12.5px;font-weight:800;padding:7px 12px}
+#kvm-sug .kvm-no{color:#b91c1c;background:#fef2f2;font-size:13px;font-weight:800;padding:10px 12px;line-height:1.5}
+#kvm-sug .kvm-it{display:flex!important;align-items:center;gap:12px;width:100%;flex:none!important;text-align:left;background:#fff!important;color:#111!important;border:0!important;border-bottom:1px solid #eee!important;border-radius:0!important;padding:13px 12px!important;font-size:16px;font-family:inherit}
+#kvm-sug .kvm-it:last-child{border-bottom:0!important}
+#kvm-sug .kvm-it:active{background:#f0fdf4!important}
+#kvm-sug .kvm-t{flex:none;font-size:22px;color:#16a34a;line-height:1}
+#kvm-sug .kvm-n{display:flex;flex-direction:column;min-width:0}
+#kvm-sug .kvm-n b{font-size:17px;font-weight:900}
+#kvm-sug .kvm-n small{font-size:13px;color:#555;font-weight:700}
+#kvm-hint:empty{display:none}
+#kvm-hint{font-size:13px;font-weight:800;line-height:1.5;padding:7px 4px 2px}
+#kvm-hint.kvm-g{color:#15803d}#kvm-hint.kvm-r{color:#b91c1c}#kvm-hint.kvm-b{color:#1d4ed8}
+input#byc.kvm-ok{border:2px solid #16a34a!important;background:#f0fdf4!important;font-weight:800}
+#kvm-pop{position:fixed;inset:0;z-index:2147483640;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit}
+#kvm-pop .kvm-card{width:100%;max-width:400px;max-height:92vh;overflow:auto;background:#fff;color:#172033;border-radius:20px;padding:22px 19px 18px;box-shadow:0 18px 55px rgba(0,0,0,.4);text-align:center}
+#kvm-pop .kvm-ic{font-size:46px;line-height:1}
+#kvm-pop h3{margin:8px 0 10px;font-size:20px;line-height:1.35;color:#b91c1c}
+#kvm-pop .kvm-bd{font-size:15px;line-height:1.65;text-align:left;font-weight:600}
+#kvm-pop .kvm-nm{margin:12px 0 2px;text-align:center;font-size:22px;font-weight:900;color:#166534;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:10px}
+#kvm-pop .kvm-nm small{display:block;font-size:14px;color:#555;font-weight:700}
+#kvm-pop .kvm-b{display:block;width:100%;flex:none;margin-top:10px;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:900;color:#fff;background:#16a34a;font-family:inherit}
+#kvm-pop .kvm-b.kvm-sec{background:#eaf2ff;color:#0b4fa8;border:1px solid #93c5fd}
+#kvm-pop .kvm-b.kvm-x{background:#eef2f7;color:#172033;font-weight:800}
+#kvm-pop .kvm-call{display:block;margin-top:10px;text-align:center;text-decoration:none;background:#fff7ed;color:#b45309;border:1px solid #fdba74;border-radius:12px;padding:13px;font-weight:900;font-size:15px}
+</style>
+<script id="kvm-village">
+/* गाँव + पिनकोड जाँच: सिर्फ़ 33 तय गाँव (हुसैनगंज से 10 किमी) – गाँव लिस्ट से चुनना, पिनकोड हाथ से, दोनों मैच होने पर ही ऑर्डर */
+(function(){
+/*ENGINE*/
+var V=[
+["भीतरी","Bhitari","212651",["bhitri","bheetari","bhitaree"],[]],
+["नौगांव","Naugaon","212654",["nougaon","naugav","nowgaon","naugaav"],["नौगाव","नोगांव","नोगाव"]],
+["हुसैनगंज कस्बा","Husainganj Town","212651",["hussainganj","husainganj kasba","hussainganj kasba","husainganj"],["हुसैनगंज","हुसैनगंज कसबा"]],
+["असनी","Asani","212651",["asni","asanee"],[]],
+["मवई","Mawai","212651",["mavai","mawayi"],["मवाई"]],
+["गौरा चुरियारा","Gaura Churiyara","212651",["gora churiyara","gaura chuiyara","gaura"],["गोरा चुरियारा"]],
+["सहनुपर","Sahnipur","212651",["sahanipur","sahnupur","sahnepur","sahinipur"],["सहनीपुर","सहनिपुर"]],
+["कल्याणीपुर","Kalyanipur","212651",["kalyanpur","kalyaanipur"],["कल्याणपुर"]],
+["बीरनपुर","Beeranpur","212651",["biranpur","veeranpur","bheeranpur","birnpur"],["बिरनपुर","वीरनपुर"]],
+["च्यूँका","Chhewka","212651",["chyunka","chewka","chiyunka","chheuka","chyooka"],["च्यूका","चेवका","चयूका"]],
+["अहेवा","Ahewa","212651",["ahiva","ahewaa","ahevaa"],["अहिवा"]],
+["चितीशापुर","Chitishapur","212651",["chitishahpur","chitisapur","chitishapoor"],["चितिशापुर"]],
+["मौजमाबाद","Maujmabad","212651",["maujamabad","maujmabaad","moujmabad"],["मोजमाबाद","मौजामाबाद"]],
+["लखपुरा","Lakhpura","212651",["lakhapura","lakpura"],[]],
+["लालीपुर","Lalipur","212651",["lalipoor","lalepur"],["लालिपुर"]],
+["मानपुर","Manpur","212651",["manapur","maanpur"],[]],
+["मुस्तफापुर","Mustafapur","212651",["mustafpur","mustafaapur"],["मुस्तफपुर"]],
+["शाहपुर कोधईया","Shahpur Kodhaiya","212651",["shahpur kodhaiya","shahpur kodhiya","shahpur kodhaya","shahpur"],["शाहपुर","शाहपुर कोधइया"]],
+["फर्शी","Farshi","212651",["pharshi","farsi","farshee"],["फरशी"]],
+["हैदराबाद","Hyderabad","212651",["haidarabad","hydrabad","hyderabaad"],["हैदरबाद"]],
+["बहबलपुर","Bahbalpur","212651",["bahabalpur","bahbalapur","behbalpur"],[]],
+["मोहीउद्दीनपुर","Mohiuddinpur","212651",["mohiuddinpur","mohiudinpur","mohiuddeenpur","mohiddinpur"],["मोहिउद्दीनपुर","मोहीउद्दीन पुर"]],
+["कायस्थपुरवा","Kayasthpurwa","212651",["kayasthpurva","kayasthpurwaa","kaysthpurwa"],["कायस्थपुरवा"]],
+["महेशपुर","Maheshpur","212651",["maheshapur","mahespur"],[]],
+["चान्दीपुर","Chandipur","212651",["chandeepur","chandepur","chandiapur"],["चांदीपुर","चंदीपुर"]],
+["हैदरपुर इटौली","Haiydarpur Etauli","212651",["haidarpur etauli","hyderpur etauli","haiderpur etauli","haidarpur etouli","etauli"],["हैदरपुर","इटौली"]],
+["पडरी","Padri","212651",["padari","padree","pandri"],["पड़री"]],
+["पिलखिनी","Pilkhini","212651",["pilkhani","pilakhini","pilkhinee"],["पिलखनी"]],
+["जमरांव","Jamrawan","212654",["jamrawa","jamrava","jamrao","jamraon","jamravan","jamrawaan"],["जमरावा","जमरावां","जमराव","जमरांव"]],
+["सिहार","Sihar","212654",["sehar","siharr","seehar"],["सिहार"]],
+["लकड़ी","Lakri","212654",["lakdi","lakari","lakree"],["लकरी","लकडी"]],
+["गोवर्धनपुर","Govardhanpur","212654",["govardhanpoor","gowardhanpur","goverdhanpur","govardanpur"],["गोवर्धनपुर","गोवर्द्धनपुर"]],
+["मिर्ज़ापुर तालुके जमरांव","Mirzapur Taluke Jamrawan","212654",["mirjapur taluke jamrawan","mirzapur taluka jamrawan","mirzapur jamrawan","mirzapur"],["मिर्जापुर","मिर्ज़ापुर","मिर्जापुर तालुके जमरांव"]]
+];
+function normL(s){s=String(s||'').toLowerCase().replace(/[^a-z]/g,'');
+ s=s.replace(/ph/g,'f').replace(/w/g,'v').replace(/z/g,'j').replace(/y/g,'i').replace(/q/g,'k');
+ s=s.replace(/h/g,'');
+ s=s.replace(/(.)\1+/g,'$1');
+ s=s.replace(/oo/g,'u').replace(/ee/g,'i').replace(/aa/g,'a').replace(/au|ou|ow/g,'o').replace(/ai|ei|ey/g,'e');
+ s=s.replace(/(.)\1+/g,'$1');
+ return s}
+function skL(s){return s.length?s.charAt(0)+s.slice(1).replace(/[aeiou]/g,''):s}
+function normH(s){s=String(s||'').replace(/[\s\u200c\u200d]/g,'');
+ s=s.replace(/\u095C/g,'\u0921').replace(/\u095D/g,'\u0922').replace(/\u095B/g,'\u091C').replace(/\u095E/g,'\u092B');
+ s=s.replace(/[\u093C\u0901\u0902\u093D\u0903]/g,'');
+ s=s.replace(/\u0940/g,'\u093F').replace(/\u0942/g,'\u0941').replace(/\u094C/g,'\u094B').replace(/\u0948/g,'\u0947').replace(/\u0945/g,'\u0947').replace(/\u0949/g,'\u093E');
+ s=s.replace(/\u0908/g,'\u0907').replace(/\u090A/g,'\u0909').replace(/\u0914/g,'\u0913').replace(/\u0910/g,'\u090F');
+ s=s.replace(/\u0923/g,'\u0928').replace(/[\u0936\u0937]/g,'\u0938').replace(/[\u0919\u091E]/g,'\u0928');
+ s=s.replace(/\u0935/g,'\u092C');
+ s=s.replace(/(.)\1+/g,'$1');
+ return s}
+function skH(s){return s.replace(/[\u0904-\u0914\u093E-\u094C\u0945-\u094F]/g,'')}
+function lev(a,b){var m=a.length,n=b.length,i,j,p=[],c;if(!m)return n;if(!n)return m;
+ for(j=0;j<=n;j++)p[j]=j;
+ for(i=1;i<=m;i++){var prev=p[0];p[0]=i;for(j=1;j<=n;j++){c=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a.charAt(i-1)===b.charAt(j-1)?0:1));prev=c}}
+ return p[n]}
+var IDX=[];
+(function(){V.forEach(function(v,i){
+ var L=[],H=[];
+ function addL(str,word){var n=normL(str);if(n)L.push({f:n,k:skL(n),w:word})}
+ function addH(str,word){var n=normH(str);if(n)H.push({f:n,k:skH(n),w:word})}
+ addL(v[1],0);v[1].split(/\s+/).forEach(function(w){if(w.length>2)addL(w,1)});
+ v[3].forEach(function(a){addL(a,0)});
+ addH(v[0],0);v[0].split(/\s+/).forEach(function(w){if(w.length>1)addH(w,1)});
+ (v[4]||[]).forEach(function(a){addH(a,0)});
+ IDX.push({L:L,H:H})})})();
+function scoreVar(qn,qk,x){var n=qn.length,s=99,d,l;
+ if(x.f.indexOf(qn)===0)s=x.w?0.5:0;
+ else if(n>=3&&x.f.indexOf(qn)>0)s=1.5;
+ if(s<2){return s}
+ var tol=n<=2?0:(n<=4?1:2);
+ if(tol){for(l=n-1;l<=n+1;l++){if(l<1)continue;d=lev(qn,x.f.slice(0,l));if(d<=tol&&2+d<s)s=2+d}}
+ if(qk.length>=2){if(x.k.indexOf(qk)===0&&s>2.8)s=2.8;
+  else if(qk.length>=4&&s>3.2){d=lev(qk,x.k.slice(0,qk.length));if(d<=1)s=3.2}}
+ return s}
+function search(q,max){q=String(q||'').trim();if(!q)return[];
+ var hin=/[\u0900-\u097F]/.test(q),qn=hin?normH(q):normL(q);if(qn.length<2)return[];
+ var qk=hin?skH(qn):skL(qn),out=[];
+ IDX.forEach(function(e,i){var arr=hin?e.H:e.L,b=99;arr.forEach(function(x){var s=scoreVar(qn,qk,x);if(s<b)b=s});
+  if(b<4)out.push({i:i,s:b})});
+ out.sort(function(a,b){return a.s-b.s||a.i-b.i});
+ return out.slice(0,max||6)}
+function canon(e){return e[0]+' ('+e[1]+')'}
+function resolveExact(txt){txt=String(txt||'').trim();if(!txt)return null;
+ var parts=[txt],m=txt.match(/^(.*?)\s*\((.*)\)\s*$/);if(m){parts=[m[1],m[2],txt]}
+ for(var p=0;p<parts.length;p++){var part=parts[p].trim();if(!part)continue;
+  var hin=/[\u0900-\u097F]/.test(part),qn=hin?normH(part):normL(part);if(!qn)continue;
+  for(var i=0;i<V.length;i++){var arr=hin?IDX[i].H:IDX[i].L;
+   for(var k=0;k<arr.length;k++){if(!arr[k].w&&arr[k].f===qn)return {e:V[i],i:i}}}}
+ return null}
+/*ENDENGINE*/
+
+/*UI*/
+function $(i){return document.getElementById(i)}
+function en(){try{return !!(window.kmLang&&window.kmLang()==='en')}catch(e){return false}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var byc=$('byc'),byp=$('byp');if(!byc||!byp)return;
+var sug=document.createElement('div');sug.id='kvm-sug';sug.style.display='none';
+var hint=document.createElement('div');hint.id='kvm-hint';
+var rowC=byc.parentNode,rowP=byp.parentNode;
+rowC.parentNode.insertBefore(sug,rowC.nextSibling);
+rowP.parentNode.insertBefore(hint,rowP.nextSibling);
+byc.setAttribute('autocomplete','off');byc.setAttribute('autocapitalize','off');byc.setAttribute('autocorrect','off');byc.setAttribute('spellcheck','false');
+function setPh(){var E=en();
+ var a=E?'Village – type name & select *':'गाँव का नाम लिखें और चुनें *';
+ var b=E?'Your village pincode (type it) *':'अपने गाँव का पिनकोड *';
+ if(byc.getAttribute('placeholder')!==a)byc.setAttribute('placeholder',a);
+ if(byp.getAttribute('placeholder')!==b)byp.setAttribute('placeholder',b)}
+setPh();setInterval(setPh,700);
+function selIdx(){var s=byc.dataset.kvmSel;return(s===undefined||s==='')?-1:+s}
+function curEntry(){var c=byc.value.trim();if(!c)return null;var i=selIdx();
+ if(i>=0&&V[i]&&canon(V[i])===c)return{e:V[i],i:i};return resolveExact(c)}
+function hideSug(){sug.style.display='none';sug.innerHTML=''}
+function showHint(html,cls){hint.className=cls||'';hint.innerHTML=html}
+function pinHint(){var r=curEntry(),pc=byp.value.replace(/\D/g,'');var E=en();
+ if(!r){if(byc.value.trim()===''&&!pc){showHint('')}else if(!r&&byc.value.trim()){showHint('')}return}
+ if(pc.length===6){
+  if(pc===r.e[2])showHint(E?'✅ Village and pincode match':'✅ गाँव और पिनकोड सही हैं','kvm-g');
+  else showHint(E?'❌ This is not your pincode. Please enter your own village\'s pincode.':'❌ यह आपका पिन कोड नहीं है, कृपया अपने गाँव का पिन कोड डालें।','kvm-r')}
+ else showHint(E?'✔ Village selected: <b>'+esc(r.e[1])+'</b>. Now type its 6-digit pincode.':'✔ गाँव चुना गया: <b>'+esc(r.e[0])+'</b>। अब इसका 6 अंक का पिनकोड भरिए।','kvm-b')}
+function choose(i,focusPin){var e=V[i];byc.value=canon(e);byc.dataset.kvmSel=String(i);byc.classList.add('kvm-ok');hideSug();pinHint();
+ try{byc.dispatchEvent(new Event('change',{bubbles:true}))}catch(x){}
+ if(focusPin&&!byp.readOnly){try{byp.focus()}catch(x){}}}
+function render(){if(byc.readOnly){hideSug();return}
+ var q=byc.value.trim(),E=en();
+ if(selIdx()>=0&&canon(V[selIdx()])===q){hideSug();return}
+ var r=search(q,6);
+ if(!q||q.length<2){hideSug();return}
+ if(!r.length){sug.innerHTML='<div class="kvm-no">'+(E?'No matching village in our list. Check the spelling or type the first 2-3 letters.':'लिस्ट में ऐसा कोई गाँव नहीं मिला। स्पेलिंग देखिए या शुरू के 2-3 अक्षर लिखिए।')+'</div>';sug.style.display='block';return}
+ var h='<div class="kvm-st">'+(E?'👇 Tap your village to select':'👇 अपना गाँव चुनने के लिए नाम पर टैप करें')+'</div>';
+ r.forEach(function(x){var e=V[x.i];h+='<button type="button" class="kvm-it" data-i="'+x.i+'"><span class="kvm-t">☐</span><span class="kvm-n">'+(E?'<b>'+esc(e[1])+'</b><small>'+esc(e[0])+'</small>':'<b>'+esc(e[0])+'</b><small>'+esc(e[1])+'</small>')+'</span></button>'});
+ sug.innerHTML=h;sug.style.display='block'}
+byc.addEventListener('input',function(){if(byc.readOnly)return;delete byc.dataset.kvmSel;byc.classList.remove('kvm-ok');showHint('');render()});
+byc.addEventListener('focus',function(){if(byc.readOnly)return;if(selIdx()>=0){try{byc.select()}catch(x){}}else render()});
+sug.addEventListener('click',function(e){var b=e.target.closest('.kvm-it');if(!b)return;e.preventDefault();choose(+b.getAttribute('data-i'),true)});
+byp.addEventListener('input',function(){pinHint()});
+document.addEventListener('click',function(e){if(sug.style.display!=='none'&&!e.target.closest('#kvm-sug')&&e.target!==byc)hideSug()},true);
+/* ---------- popup ---------- */
+function closeMsg(){var o=$('kvm-pop');if(o)o.remove()}
+function pop(o){closeMsg();var E=en();
+ var d=document.createElement('div');d.id='kvm-pop';
+ var h='<div class="kvm-card" role="dialog" aria-modal="true"><div class="kvm-ic">'+o.icon+'</div><h3>'+o.title+'</h3><div class="kvm-bd">'+o.body+'</div>';
+ (o.btns||[]).forEach(function(b,i){h+='<button type="button" class="kvm-b '+(b.cls||'')+'" data-k="'+i+'">'+b.label+'</button>'});
+ if(o.call)h+='<a class="kvm-call" href="tel:9558222519">📞 '+(E?'Call King Mobile Shop':'किंग मोबाइल शॉप को कॉल करें')+'</a>';
+ h+='<button type="button" class="kvm-b kvm-x" data-k="x">'+(E?'OK, I will correct it':'ठीक है, सुधारता/सुधारती हूँ')+'</button></div>';
+ d.innerHTML=h;document.body.appendChild(d);
+ d.addEventListener('click',function(e){if(e.target===d){closeMsg();return}var b=e.target.closest('.kvm-b');if(!b)return;var k=b.getAttribute('data-k');
+  if(k==='x'){closeMsg();if(o.focus)setTimeout(function(){try{if(!o.focus.readOnly){o.focus.focus()}o.focus.scrollIntoView({block:'center'})}catch(x){}},50);return}
+  closeMsg();var f=(o.btns||[])[+k];if(f&&f.fn)f.fn()})}
+function chgBtn(){var b=$('kadchg_by');if(!b)return[];var E=en();return[{label:'✏ '+(E?'Change address':'पता बदलें'),cls:'kvm-sec',fn:function(){b.click()}}]}
+function fail(r){var E=en(),n;
+ if(r.t==='empty'){pop({icon:'🏘️',title:E?'Choose your village':'अपना गाँव चुनिए',body:E?'Please type your village name, then <b>tap the correct name</b> from the list. Villages cannot be typed freely – this avoids spelling mistakes.':'कृपया अपने गाँव का नाम लिखिए और लिस्ट में से <b>सही नाम पर टैप</b> करके चुनिए। गाँव का नाम सीधे टाइप करके नहीं भरा जा सकता, ताकि स्पेलिंग की गलती न हो।',focus:byc,btns:chgBtn()});return}
+ if(r.t==='did'){var e=V[r.i];pop({icon:'🤔',title:E?'Is this your village?':'क्या यह आपका गाँव है?',body:(E?'You typed a name that is not exactly in our list. Did you mean:':'आपने जो नाम लिखा वह हमारी लिस्ट से पूरा नहीं मिलता। क्या आपका मतलब यह है:')+'<div class="kvm-nm">'+esc(E?e[1]:e[0])+'<small>'+esc(E?e[0]:e[1])+'</small></div>',focus:byc,btns:[{label:'✅ '+(E?'Yes, select this village':'हाँ, यही मेरा गाँव है'),fn:function(){choose(r.i,true)}}].concat(chgBtn())});return}
+ if(r.t==='na'){pop({icon:'📍',title:E?'Order cannot be booked':'ऑर्डर बुक नहीं हो सकता',body:E?'Your village is <b>more than 10 km away</b> from our shop in Hussainganj, so this order cannot be booked.<br><br><b>This location is not added in this application yet.</b><br><br>King Mobile Shop delivers only within a <b>10 km radius</b> and tries to give good service to customers in these areas.':'आपका गाँव हमारे हुसैनगंज से <b>10 किलोमीटर से अधिक दूर</b> पड़ रहा है, इसलिए यह ऑर्डर बुक नहीं किया जा सकता।<br><br><b>यह लोकेशन अभी इस एप्लीकेशन में ऐड नहीं है।</b><br><br>किंग मोबाइल शॉप अपने <b>10 किलोमीटर के दायरे</b> में ही सामान पहुँचाता है और इन्हीं इलाकों के ग्राहकों को अच्छी सर्विस देने का प्रयास करता है।',focus:byc,call:true,btns:chgBtn()});return}
+ if(r.t==='pinlen'){pop({icon:'🔢',title:E?'Enter 6-digit pincode':'6 अंक का पिनकोड भरिए',body:E?'Please type the correct 6-digit pincode of your village <b>'+esc(r.e[1])+'</b>. The pincode is not filled automatically.':'कृपया अपने गाँव <b>'+esc(r.e[0])+'</b> का सही 6 अंक का पिनकोड हाथ से भरिए। पिनकोड अपने-आप नहीं भरता।',focus:byp,btns:chgBtn()});return}
+ if(r.t==='pin'){pop({icon:'❌',title:E?'Wrong pincode':'पिनकोड सही नहीं है',body:E?'<b>This is not your pincode.</b><br>Please enter the correct pincode of your village <b>'+esc(r.e[1])+'</b>. Village name and pincode must match exactly.':'<b>यह आपका पिन कोड नहीं है।</b><br>कृपया अपने गाँव <b>'+esc(r.e[0])+'</b> का सही पिन कोड डालें। गाँव और पिन कोड बिल्कुल सही मिलने चाहिए।',focus:byp,btns:chgBtn()});return}}
+function check(){var c=byc.value.trim(),pc=byp.value.replace(/\D/g,'');
+ if(!c)return{t:'empty'};
+ var r=curEntry();
+ if(!r){var m=c.length>=3?search(c,1):[];if(m.length&&m[0].s<=2.8)return{t:'did',i:m[0].i};return{t:'na'}}
+ if(pc.length!==6)return{t:'pinlen',e:r.e};
+ if(pc!==r.e[2])return{t:'pin',e:r.e};
+ if(byc.value!==canon(r.e)){byc.value=canon(r.e)}
+ byc.dataset.kvmSel=String(r.i);byc.classList.add('kvm-ok');
+ return null}
+function homeMode(){var a=$('byaddr');return !!(a&&a.offsetParent!==null&&getComputedStyle(a).display!=='none')}
+window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#bysend,#bylone,#by .pyb,#bpCash .pyb,#bpUPI .pyb'))return;
+ if(!homeMode())return;var r=check();if(!r)return;
+ e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();hideSug();fail(r)},true);
+/* naya order form khule/pata badle to purani chuni hui halat saaf */
+new MutationObserver(function(){var r=curEntry();if(r){byc.classList.add('kvm-ok');byc.dataset.kvmSel=String(r.i)}else{byc.classList.remove('kvm-ok');delete byc.dataset.kvmSel}pinHint()}).observe(byc,{attributes:true,attributeFilter:['readonly','class']});
+setInterval(function(){var a=$('by');if(a&&a.offsetParent!==null){var r=curEntry();if(r){if(!byc.classList.contains('kvm-ok')){byc.classList.add('kvm-ok');byc.dataset.kvmSel=String(r.i)}}else if(byc.classList.contains('kvm-ok')&&selIdx()<0){byc.classList.remove('kvm-ok')}
+ if(byp.value.replace(/\D/g,'').length===6||hint.innerHTML)pinHint()}},900);
+/*ENDUI*/
+
+})();
+</script>
