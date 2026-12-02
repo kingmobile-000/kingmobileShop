@@ -4097,7 +4097,7 @@ setTimeout(function(){obLoad();obDraw()},1800);setInterval(function(){if(!docume
     if (!root || !root.querySelectorAll) return;
     var imgs = [];
     if (root.tagName === 'IMG') imgs.push(root);
-    try { imgs = imgs.concat(root.querySelectorAll('img')); } catch (e) {}
+    try { imgs = imgs.concat(Array.prototype.slice.call(root.querySelectorAll('img'))); } catch (e) {}
     for (var i = 0; i < imgs.length; i++) {
       var img = imgs[i];
       if (!img || img.dataset.kmPerfDone || !img.closest || !img.closest('#list, #cb')) continue;
@@ -4463,12 +4463,12 @@ function setPh(){var E=en();
  var b=E?'Your village pincode (type it) *':'अपने गाँव का पिनकोड *';
  if(byc.getAttribute('placeholder')!==a)byc.setAttribute('placeholder',a);
  if(byp.getAttribute('placeholder')!==b)byp.setAttribute('placeholder',b)}
-setPh();setInterval(setPh,700);
+setPh();setInterval(function(){if(!document.hidden){var a=$('by');if(a&&a.offsetParent!==null)setPh()}},1500);
 function selIdx(){var s=byc.dataset.kvmSel;return(s===undefined||s==='')?-1:+s}
 function curEntry(){var c=byc.value.trim();if(!c)return null;var i=selIdx();
  if(i>=0&&V[i]&&canon(V[i])===c)return{e:V[i],i:i};return resolveExact(c)}
 function hideSug(){sug.style.display='none';sug.innerHTML=''}
-function showHint(html,cls){hint.className=cls||'';hint.innerHTML=html}
+var _hh=null;function showHint(html,cls){var k=(cls||'')+'|'+html;if(k===_hh)return;_hh=k;hint.className=cls||'';hint.innerHTML=html}
 function pinHint(){var r=curEntry(),pc=byp.value.replace(/\D/g,'');var E=en();
  if(!r){if(byc.value.trim()===''&&!pc){showHint('')}else if(!r&&byc.value.trim()){showHint('')}return}
  if(pc.length===6){
@@ -4525,8 +4525,12 @@ window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest||!t
  if(!homeMode())return;var r=check();if(!r)return;
  e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();hideSug();fail(r)},true);
 /* naya order form khule/pata badle to purani chuni hui halat saaf */
-new MutationObserver(function(){var r=curEntry();if(r){byc.classList.add('kvm-ok');byc.dataset.kvmSel=String(r.i)}else{byc.classList.remove('kvm-ok');delete byc.dataset.kvmSel}pinHint()}).observe(byc,{attributes:true,attributeFilter:['readonly','class']});
-setInterval(function(){var a=$('by');if(a&&a.offsetParent!==null){var r=curEntry();if(r){if(!byc.classList.contains('kvm-ok')){byc.classList.add('kvm-ok');byc.dataset.kvmSel=String(r.i)}}else if(byc.classList.contains('kvm-ok')&&selIdx()<0){byc.classList.remove('kvm-ok')}
+var _kvmBusy=false;
+new MutationObserver(function(){if(_kvmBusy)return;_kvmBusy=true;try{var r=curEntry();
+ if(r){if(!byc.classList.contains('kvm-ok'))byc.classList.add('kvm-ok');if(byc.dataset.kvmSel!==String(r.i))byc.dataset.kvmSel=String(r.i)}
+ else{if(byc.classList.contains('kvm-ok'))byc.classList.remove('kvm-ok');if(byc.dataset.kvmSel!==undefined)delete byc.dataset.kvmSel}
+ pinHint()}finally{setTimeout(function(){_kvmBusy=false},0)}}).observe(byc,{attributes:true,attributeFilter:['readonly']});
+setInterval(function(){if(document.hidden)return;var a=$('by');if(a&&a.offsetParent!==null){var r=curEntry();if(r){if(!byc.classList.contains('kvm-ok')){byc.classList.add('kvm-ok');byc.dataset.kvmSel=String(r.i)}}else if(byc.classList.contains('kvm-ok')&&selIdx()<0){byc.classList.remove('kvm-ok')}
  if(byp.value.replace(/\D/g,'').length===6||hint.innerHTML)pinHint()}},900);
 /*ENDUI*/
 
