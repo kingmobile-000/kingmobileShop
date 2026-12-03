@@ -1029,7 +1029,7 @@ if(ex){
 if(String(ex.Rate==null?"":ex.Rate)!==rt){if(rt==="")delete ex.Rate;else ex.Rate=rt;changed=true}
 if(String(ex.Qty==null?"":ex.Qty)!==qt){if(qt==="")delete ex.Qty;else ex.Qty=qt;changed=true}
 if(String(ex.Warranty==null?"":ex.Warranty)!==wr){if(wr==="")delete ex.Warranty;else ex.Warranty=wr;changed=true}
-if(!PHPEND[phKey(ex)]){if(n.Photos&&n.Photos.length){if((ex.Photos||[]).join("|")!==n.Photos.join("|")){ex.Photos=n.Photos.slice();changed=true}}else if(ex.Photos&&ex.Photos.length&&ex.Photos.every(isSrvUrl)){delete ex.Photos;changed=true}}
+if(!PHPEND[phKey(ex)]&&!PHINT[phKey(ex)]){if(n.Photos&&n.Photos.length){if((ex.Photos||[]).join("|")!==n.Photos.join("|")){ex.Photos=n.Photos.slice();changed=true}}else if(ex.Photos&&ex.Photos.length&&ex.Photos.every(isSrvUrl)){delete ex.Photos;changed=true}}
 ["FK","FKDate"].forEach(function(f){var v=(n[f]==null?"":String(n[f]));if(v!==""&&String(ex[f]==null?"":ex[f])!==v){ex[f]=n[f];changed=true}});
 }else{
 ex={Item:String(n.Item)};if(String(n.SKU==null?"":n.SKU)!=="")ex.SKU=String(n.SKU);if(rt!=="")ex.Rate=rt;if(qt!=="")ex.Qty=qt;if(wr!=="")ex.Warranty=wr;if(n.Photos&&n.Photos.length)ex.Photos=n.Photos.slice();if(n.FK!==undefined&&n.FK!==null&&n.FK!=="")ex.FK=n.FK;if(n.FKDate!==undefined&&n.FKDate!==null&&n.FKDate!=="")ex.FKDate=n.FKDate;changed=true}
@@ -1131,30 +1131,38 @@ function phFlush(){if(!phLoaded)return;items.forEach(function(o){var k=phKey(o);
 function phClean(list){if(!phLoaded||!list||!list.length||list.length<items.length*0.5)return;var on={};list.forEach(function(o){on[phKey(o)]=1});Object.keys(PHL).forEach(function(k){if(!on[k]){delete PHL[k];phPut(k,null)}});var mc=false;Object.keys(MRL).forEach(function(k){if(!on[k]){delete MRL[k];mc=true}});if(mc)mrSave()}
 /* ===== फोटो सबके फोन में दिखें: फोटो Google Drive पर जाती है, लिंक Items शीट के Photo कॉलम में; सब फोन माल की सिंक से वही लेते हैं ===== */
 var PH_TOKEN="KING-PHOTO-2026";   /* यही शब्द KING_ALL_IN_ONE.gs में भी होना चाहिए */
-var PHSRV={},PHOK=false,PHPEND={},PHQ={},PHTRY={};
+var PHSRV={},PHOK=false,PHPEND={},PHQ={},PHTRY={},PHINT={},PHNEXT={};   /* PHINT = जो फोटो बदलाव सर्वर तक पहुँचना बाकी है (कभी छूटता नहीं), PHNEXT = अगली कोशिश का समय */
 function phSame(a,b){return (a||[]).join("|")===(b||[]).join("|")}
 function isSrvUrl(u){return /^https:\/\/lh3\.googleusercontent\.com\/d\//.test(u)}
-function phSrvNote(n){var k=phKey(n);if(!k)return;PHOK=true;if(PHPEND[k])return;if(n.Photos&&n.Photos.length){PHSRV[k]=n.Photos.slice();PHL[k]=n.Photos.slice()}else{delete PHSRV[k];delete PHL[k]}}
+function phSrvNote(n){var k=phKey(n);if(!k)return;PHOK=true;if(PHPEND[k]||PHINT[k])return;if(n.Photos&&n.Photos.length){PHSRV[k]=n.Photos.slice();PHL[k]=n.Photos.slice()}else{delete PHSRV[k];delete PHL[k]}}
 function itemByKey(k){var r=null;items.forEach(function(o){if(!r&&phKey(o)===k)r=o});return r}
 function srvPush(k,a){
 if(!GAS||!PH_SESS||!k)return;
 var has=a.some(function(u){return /^data:/.test(u)}),cur=PHSRV[k]||[];
-if(!has&&(phSame(a,cur)||!cur.length))return;
+if(!has&&(phSame(a,cur)||!cur.length)){delete PHINT[k];return}
+if(PHPEND[k]&&Date.now()-PHPEND[k]>180000){delete PHPEND[k]}   /* अटकी हुई पुरानी कोशिश छोड़ दो */
+PHINT[k]=a.slice();
 if(PHPEND[k]){PHQ[k]=true;return}
-if((PHTRY[k]||0)>=4)return;
 PHPEND[k]=Date.now();
-fetch(GAS,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"photoset",token:PH_TOKEN,key:k,photos:a})})
+var ac=null,tmo=null;try{ac=new AbortController();tmo=setTimeout(function(){try{ac.abort()}catch(e){}},150000)}catch(e){}
+fetch(GAS,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},signal:ac?ac.signal:undefined,body:JSON.stringify({action:"photoset",token:PH_TOKEN,key:k,photos:PHINT[k]})})
 .then(function(r){return r.json()}).then(function(d){
+clearTimeout(tmo);
 if(!d||!d.ok||!Array.isArray(d.photos))throw new Error("bad");
-delete PHPEND[k];PHTRY[k]=0;var u=d.photos.slice();
+delete PHPEND[k];PHTRY[k]=0;delete PHNEXT[k];var u=d.photos.slice();
 if(u.length)PHSRV[k]=u;else delete PHSRV[k];
 if(PHQ[k]){delete PHQ[k];var o2=itemByKey(k);srvPush(k,(o2&&o2.Photos)||[]);return}
+delete PHINT[k];
 items.forEach(function(o){if(phKey(o)===k){if(u.length)o.Photos=u.slice();else delete o.Photos}});
 if(u.length)PHL[k]=u.slice();else delete PHL[k];phPut(k,u.length?u:null);
 try{drawCats()}catch(e){}try{render()}catch(e){}
-}).catch(function(){delete PHPEND[k];delete PHQ[k];PHTRY[k]=(PHTRY[k]||0)+1})}
-function phRetry(){if(!PHOK||!phLoaded||!PH_SESS)return;var n=0;items.forEach(function(o){if(n>=3)return;var k=phKey(o);if(!k||PHPEND[k]||(PHTRY[k]||0)>=4)return;var a=o.Photos||[];if(a.some(function(u){return /^data:/.test(u)})){n++;srvPush(k,a)}})}
-setTimeout(function(){setInterval(phRetry,15000)},3000);
+try{itemNext=0;itTick()}catch(e){}   /* सर्वर का नया version तुरंत ले लो */
+}).catch(function(){clearTimeout(tmo);delete PHPEND[k];delete PHQ[k];PHTRY[k]=(PHTRY[k]||0)+1;PHNEXT[k]=Date.now()+Math.min(60000,3000*Math.pow(2,Math.min(PHTRY[k],5)))})}
+/* हर 5 सेकंड: जो बदलाव (फोटो लगाना / हटाना) सर्वर तक नहीं पहुँचा उसे बार-बार भेजते रहो - कभी छोड़ते नहीं */
+function phRetry(){if(!PHOK||!phLoaded||!PH_SESS)return;var n=0,now=Date.now();
+Object.keys(PHINT).forEach(function(k){if(n>=2)return;if(PHPEND[k]&&now-PHPEND[k]<180000)return;if((PHNEXT[k]||0)>now)return;n++;srvPush(k,PHINT[k])});
+items.forEach(function(o){if(n>=2)return;var k=phKey(o);if(!k||PHINT[k]||PHPEND[k])return;var a=o.Photos||[];if(a.some(function(u){return /^data:/.test(u)})){n++;srvPush(k,a)}})}
+setTimeout(function(){setInterval(phRetry,5000)},3000);
 function save(){try{phFlush()}catch(e){}}
 var STANDALONE=!(function(){try{return !!(window.frameElement&&/^f_(cust|admin|del)$/.test(window.frameElement.id))}catch(e){return false}})();   /* index.html ke andar nahi (alag file akeli khuli) -> password wali jagah chup-chaap band: click par kuch nahi hota */
 function mrEdit(i){return;if(STANDALONE)return;var o=items[i];if(!o)return;var k=phKey(o);
