@@ -4092,29 +4092,23 @@ setTimeout(function(){obLoad();obDraw()},1800);setInterval(function(){if(!docume
 </script>
 <script id="km-delivery-shop">
 /* डिलीवरी चार्ज (km के हिसाब से) + दुकान लॉगिन पर हर आइटम ₹40 ज़्यादा */
-var KM_SET={shopMobile:"9558222519",shopExtra:40,boy:10,step:5,perKm1:4,perKm2:4.8,perKm3:20/3,limit1:500,limit3:10000};
+var KM_SET={shopMobile:"9558222519",shopExtra:40,perKm1:4,perKm2:4.8,perKm3:6.67,limit1:500,limit2:10000};
 var KM_KM=0;
+/* गाँव की दूरी (km) – गाँव लिस्ट के क्रम में */
+var KM_LIST=[5.5,3.3,0.2,7.0,6.2,5.3,6.8,7.2,7.9,6.5,7.5,4.2,4.0,9.2,3.1,4.8,4.4,2.6,2.2,3.2,1.1,1.8,2.4,3.5,2.8,3.7,1.5,4.0,4.4,5.2,5.8,6.3,3.8,4.1,4.9,3.1,5.5,2.1,7.6,6.5,5.2,5.7,8.1,7.4,5.4,6.7,8.5,7.2,9.8,9.2,4.5,10.5,6.0,3.8,6.2,7.9,8.3,6.8,4.9,5.4,5.8,11.5,10.2,4.6,12.2,7.6,7.1,6.4,6.7,7.2,11.2,6.3,4.0,3.3];
+function kmDist(){var i=window.kvmIdx?window.kvmIdx():-1;return i>=0?KM_LIST[i]:0}
 function kmShop(){var u=getUser();return !!(u&&t10(u.m)===KM_SET.shopMobile)}
 function kmPlus(n){return(n===null||!kmShop())?n:n+KM_SET.shopExtra}
-function kmCharge(price,km){var k=price<=KM_SET.limit1?KM_SET.perKm1:price<KM_SET.limit3?KM_SET.perKm2:KM_SET.perKm3;
-return Math.ceil((k*km+KM_SET.boy)/KM_SET.step-1e-9)*KM_SET.step}
-function kmDel(){if(kmShop()||!KM_KM||byI<0||!items[byI])return 0;var p=parseFloat(String(items[byI].Rate).replace(/,/g,""));return isNaN(p)?0:kmCharge(p,KM_KM)}
+function kmCharge(price,km){var k=price<=KM_SET.limit1?KM_SET.perKm1:price<=KM_SET.limit2?KM_SET.perKm2:KM_SET.perKm3;
+return Math.round(k*km*100)/100}
+function kmDel(){KM_KM=kmDist();if(kmShop()||!KM_KM||byI<0||!items[byI])return 0;var p=parseFloat(String(items[byI].Rate).replace(/,/g,""));return isNaN(p)?0:kmCharge(p,KM_KM)}
 (function(){
 var e0=effRate;effRate=function(r){return kmPlus(e0(r))};
 var t0=kmTot;kmTot=function(R){return Math.round((t0(R)+kmDel())*100)/100};
-var box=document.createElement("div");box.className="bysec";box.id="kmkmbox";
-var h='<div class="byh">दुकान से आपकी दूरी *</div><select id="kmkm" style="width:100%;padding:12px;font-size:16px;border-radius:10px"><option value="0">km चुनिए</option>';
-for(var i=1;i<=10;i++)h+='<option value="'+i+'">'+i+' km तक</option>';
-box.innerHTML=h+'</select>';
-var a=document.getElementById("byaddr").parentNode;a.parentNode.insertBefore(box,a.nextSibling);
-document.getElementById("kmkm").onchange=function(){KM_KM=+this.value;document.getElementById("byerr").textContent="";drawBy()};
-var d0=drawBy;drawBy=function(){var r=d0.apply(this,arguments);box.style.display=kmShop()?"none":"";
-Array.prototype.forEach.call(document.querySelectorAll("#bypd .byr"),function(x){var s=x.querySelectorAll("span");
-if(s.length===2&&/^(डिलीवरी|Delivery)$/.test(s[0].textContent))s[1].textContent=kmShop()?"दुकान से – कोई चार्ज नहीं":(KM_KM?"+ "+inr(kmDel()):"दूरी चुनिए")});return r};
-function need(){if(kmShop()||KM_KM)return false;document.getElementById("byerr").textContent="⚠ दुकान से दूरी (km) चुनिए";box.scrollIntoView({block:"center"});return true}
-var c0=confirmBuy;confirmBuy=function(){if(need())return;return c0.apply(this,arguments)};
-var s0=sendBuy;sendBuy=function(){if(need())return;return s0.apply(this,arguments)};
-var o0=openBuy;openBuy=function(){KM_KM=0;document.getElementById("kmkm").value="0";return o0.apply(this,arguments)};
+var d0=drawBy;drawBy=function(){var r=d0.apply(this,arguments);Array.prototype.forEach.call(document.querySelectorAll("#bypd .byr"),function(x){var s=x.querySelectorAll("span");
+if(s.length===2&&/^(डिलीवरी|Delivery)$/.test(s[0].textContent))s[1].textContent=kmShop()?"दुकान से – कोई चार्ज नहीं":(kmDist()?"+ "+inr(kmDel())+" ("+KM_KM+" km)":"गाँव चुनिए")});return r};
+var last=0;function redraw(){var k=kmDist();if(k!==last&&byI>=0){last=k;drawBy()}}
+var c=document.getElementById("byc");c.addEventListener("change",redraw);c.addEventListener("input",redraw);setInterval(redraw,500);
 var u0=setUser;setUser=function(u){var r=u0.apply(this,arguments);try{render()}catch(e){}return r};
 try{render()}catch(e){}
 })();
@@ -4499,6 +4493,7 @@ function resolveExact(txt){txt=String(txt||'').trim();if(!txt)return null;
 /*ENDENGINE*/
 
 /*UI*/
+window.kvmIdx=function(){var r=curEntry();return r?r.i:-1};
 function $(i){return document.getElementById(i)}
 function en(){try{return !!(window.kmLang&&window.kmLang()==='en')}catch(e){return false}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
