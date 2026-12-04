@@ -1191,7 +1191,7 @@ s=s.replace(/(^|[^A-Za-z0-9])([a-z][a-z0-9]*)(?![A-Za-z0-9])/g,function(m,p,w){r
 s=s.replace(/(^|[^A-Za-z0-9])([A-Za-z]{2,3})(?![A-Za-z0-9])/g,function(m,p,w){var l=w.toLowerCase();return(KFX_A.hasOwnProperty(l)&&/^[A-Z][a-z]+$/.test(w))?p+KFX_A[l]:m});
 return s}
 function kfixWar(w){var s=String(w==null?"":w).trim();var m=s.match(/^(\d+)\s*months?$/i);if(m){var n=parseInt(m[1],10);return n===0?"No Warranty":(n===1?"1 Month":n+" Months")}if(/^no$/i.test(s))return "No Warranty";return s}
-function norm(o){var r={Item:kfix(o.Item)};["SKU","Qty","Rate","MRate","Warranty","FK","FKDate"].forEach(function(k){if(o[k]!==undefined&&o[k]!==null&&o[k]!=="")r[k]=o[k]});if(r.Warranty!==undefined)r.Warranty=kfixWar(r.Warranty);var p=(o.Photos&&o.Photos.length)?o.Photos.slice():(o.Photo?String(o.Photo).split("|").filter(Boolean):[]);if(p.length)r.Photos=p;return mig(r)}
+function norm(o){var r={Item:kfix(o.Item)};["SKU","Qty","Rate","MRate","Warranty","FK","FKDate","About"].forEach(function(k){if(o[k]!==undefined&&o[k]!==null&&o[k]!=="")r[k]=o[k]});if(r.Warranty!==undefined)r.Warranty=kfixWar(r.Warranty);var p=(o.Photos&&o.Photos.length)?o.Photos.slice():(o.Photo?String(o.Photo).split("|").filter(Boolean):[]);if(p.length)r.Photos=p;return mig(r)}
 var PK=48000,smallC={};
 function shrink(u,max){
 if(u.length<=max)return Promise.resolve(u);
@@ -1383,7 +1383,7 @@ var sq=stkOf(o.Qty),sb=sq==="Yes"?'<div class="sbd yes">✔ Stock है</div>':
 /* ek SKU/item ke kai rang: kitne rang Stock me hain (jaise 2/5), baaki khatam = auto Out of Stock */
 if(x.vars&&x.vars.length>1){var _ni=x.vars.filter(function(j){return inStk(items[j])}).length;sb=_ni>0?'<div class="sbd yes">✔ Stock है ('+_ni+'/'+x.vars.length+' रंग)</div>':'<div class="sbd no">Coming Soon</div>'}
 var pinned=pinPos(o)>=0;
-CARDS.push('<div class="cw"'+(x.gs?' style="grid-column:1"':'')+'><div class="cd'+(pl.length&&!vids.length?' hp':'')+'" data-it="'+i+'"><div class="kc">'+esc(catLabel(o))+'</div><div class="'+(vids.length?'pw vd':pl.length?'pw':'pw np')+'">'+ph+'</div><div class="ov"><div class="ln"><div class="nm">'+esc(_n)+'</div><div class="prw">'+pr+'</div><div class="sub r3"><span class="sk">'+sk+'</span>'+(_cm?'<span class="cmp">'+esc(_cm)+'</span>':'')+'</div>'+cvs+'</div><div class="sbr">'+sb+(o.Warranty?'<span class="wb">🛡️ '+esc(o.Warranty)+'</span>':'')+'</div>'+ofl+'</div>'+(vids.length?'<div class="br"><button class="b2" data-vdel="'+i+'" aria-label="वीडियो हटाएँ">🗑</button></div>':'')+'</div></div>');
+CARDS.push('<div class="cw"'+(x.gs?' style="grid-column:1"':'')+'><div class="cd'+(pl.length&&!vids.length?' hp':'')+'" data-it="'+i+'">'+(o.About?'<button type="button" class="abtb" data-about="'+i+'" aria-label="About" title="About">ⓘ</button>':'')+'<div class="kc">'+esc(catLabel(o))+'</div><div class="'+(vids.length?'pw vd':pl.length?'pw':'pw np')+'">'+ph+'</div><div class="ov"><div class="ln"><div class="nm">'+esc(_n)+'</div><div class="prw">'+pr+'</div><div class="sub r3"><span class="sk">'+sk+'</span>'+(_cm?'<span class="cmp">'+esc(_cm)+'</span>':'')+'</div>'+cvs+'</div><div class="sbr">'+sb+(o.Warranty?'<span class="wb">🛡️ '+esc(o.Warranty)+'</span>':'')+'</div>'+ofl+'</div>'+(vids.length?'<div class="br"><button class="b2" data-vdel="'+i+'" aria-label="वीडियो हटाएँ">🗑</button></div>':'')+'</div></div>');
 });
 vUrls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});vUrls=[];
 if(!t&&curCat==="\u0938\u092d\u0940"&&!onlyNo&&CARDS.length>=8){try{CARDS=kFk(CARDS)}catch(e){}}
@@ -1628,6 +1628,24 @@ function cvChips(x){if(!x.vars||x.vars.length<2)return"";return'<div class="cvs"
 function colorRow(o){var c=colorOf(o);if(!c)return"";var k=baseKey(o),h="";items.forEach(function(x,j){if(colorOf(x)&&baseKey(x)===k){var no=!inStk(x);h+='<button type="button" class="cvc'+(x===o?' on':'')+(no?' no':'')+'" data-cv="'+j+'">'+((x.Photos&&x.Photos.length)?'<img src="'+esc(kth(x.Photos[0]))+'" alt="">':'')+esc(colorOf(x))+(no?' ✘ खत्म':' ✔ Stock')+'</button>'}});return h?'<div class="cvr"><span class="cvl">रंग चुनिए:</span>'+h+'</div>':''}
 function kSplit(o){var n=nmNoCat(o,"").replace(/\s*\[[^\]]+\]/g,""),c="",m=/\s*\(([^()]*)\)\s*$/.exec(n);if(m&&/^[A-Za-z][A-Za-z &.\-]*$/.test(m[1].trim())){c=m[1].trim();n=n.slice(0,m.index).trim()||n}return{n:n,c:c,cat:catLabel(o)}}
 function closeDt(){dtI=-1;document.getElementById("dt").classList.remove("on")}
+/* ===== About: item ki poori jaankari. Har line alag, line ke beech ke bahut saare space = ek space, khaali line nahi.
+   Ek line poori chaudai bharkar hi agli line par jaati hai. Card par ⓘ button dabao to poora About padhne ko khulta hai. ===== */
+function kmAboutLines(s){return String(s==null?"":s).replace(/\r\n?/g,"\n").split("\n").map(function(l){return l.replace(/[\s\u00a0\u200b]+/g," ").trim()}).filter(Boolean)}
+function kmAboutHtml(s){return kmAboutLines(s).map(function(l){return'<div class="abl">'+esc(l)+'</div>'}).join("")}
+(function(){var st=document.createElement("style");st.id="km-about-css";st.textContent=
+".cd .abtb{position:absolute!important;top:8px;right:8px;z-index:4;width:32px!important;height:32px!important;min-width:0!important;flex:none!important;padding:0!important;margin:0!important;border-radius:50%!important;border:1px solid #c9d3e6!important;background:rgba(255,255,255,.96)!important;color:#2874f0!important;font-size:18px!important;font-weight:800;line-height:1;display:flex!important;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}"+
+"#abm{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:14px}#abm.on{display:flex}"+
+"#abm .abc{background:#fff;color:#111;width:100%;max-width:640px;max-height:86vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}"+
+"#abm .abh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #e5e7eb;font-weight:800;font-size:16px}#abm .abh span{flex:1;min-width:0;word-break:break-word}"+
+"#abm .abx{flex:none!important;width:36px;height:36px;border:0!important;border-radius:50%!important;background:#f1f3f6!important;color:#111!important;font-size:18px;padding:0!important}"+
+"#abm .abb{padding:12px 14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}"+
+".abl{display:block;width:100%;margin:0 0 8px;font-size:15px;line-height:1.55;white-space:normal;word-break:break-word;overflow-wrap:anywhere;color:#111}"+
+".abd{padding:10px 12px}.abd .abl:last-child{margin-bottom:0}.abd.bya{padding:8px 4px 0}";
+document.head.appendChild(st)})();
+function kmAbout(i){var o=items[i];if(!o||!o.About)return;var m=document.getElementById("abm");
+if(!m){m=document.createElement("div");m.id="abm";m.innerHTML='<div class="abc"><div class="abh"><span id="abt"></span><button type="button" class="abx" aria-label="बंद करें">✕</button></div><div class="abb" id="abbody"></div></div>';document.body.appendChild(m);m.addEventListener("click",function(e){if(e.target===m||(e.target.closest&&e.target.closest(".abx")))m.classList.remove("on")})}
+document.getElementById("abt").textContent="ℹ️ About – "+kSplit(o).n;document.getElementById("abbody").innerHTML=kmAboutHtml(o.About);m.classList.add("on");document.getElementById("abbody").scrollTop=0}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest(".abtb[data-about]"):null;if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();kmAbout(Number(b.getAttribute("data-about")))},true);
 function drawDt(){
 var o=items[dtI];if(!o){closeDt();return}
 var cat=catOf(o),dt=document.getElementById("dt");
@@ -1652,6 +1670,7 @@ var i=colorRow(o)
 +(window.fbBox?fbBox(o):"")+((rr&&offLbl())?'<div class="ofl big">'+offLbl()+'</div>':'')
 +'<div class="fks">'+sbd+(o.Warranty?'<span class="fkw">\uD83D\uDEE1 '+esc(o.Warranty)+'</span>':'')+(pl.length>1?'<span class="fkw">'+pl.length+' \u092B\u094B\u091F\u094B</span>':'')+'</div>'
 +'<div class="fkd"><div class="fkdh">Product Details</div>'+_dr('Item',esc(_k.n))+(_k.c?_dr('Company',esc(_k.c)):'')+_dr('Category',esc(_k.cat))+_dr('SKU',skv,' data-dsku="1"')+(o.Warranty?_dr('Warranty',esc(o.Warranty)):'')+'</div>'
++(o.About?'<div class="fkd"><div class="fkdh">About</div><div class="abd">'+kmAboutHtml(o.About)+'</div></div>':'')
 +'<div class="dbt"><button class="bn" id="dbuy">Buy now'+(rr?' at \u20B9'+fmtN(effRate(o.Rate)):'')+'</button></div>';
 document.getElementById("dti").innerHTML=i}
 document.getElementById("dtx").addEventListener("click",closeDt);
@@ -1688,7 +1707,7 @@ e.innerHTML='<div class="qrb"><div class="qrh">📲 UPI से पेमें�
 function drawBy(){var o=items[byI];if(!o){return}
 var im=(o.Photos&&o.Photos.length)?'<img src="'+esc(kth(o.Photos[0]))+'" alt="">':'<span>📷</span>';
 var M=numOf(o.MRate),R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));
-document.getElementById("bysum").innerHTML='<div class="bys1"><div class="bysi">'+im+'</div><div class="bysd"><div class="bysn">'+esc(kSplit(o).n)+'</div><div class="bysk">'+(kSplit(o).c?'\uD83C\uDFE2 '+esc(kSplit(o).c)+' &nbsp;':'')+'\uD83D\uDCC2 '+esc(kSplit(o).cat)+'</div><div class="bysp">'+(hasR(o)?'<span class="dgm">₹'+esc(mkStr(o))+'</span> <span class="dgr">₹'+fmtN(R0===null?R:R0)+'</span>':'')+'</div>'+((hasR(o)&&offLbl())?'<div class="ofl">'+offLbl()+'</div>':'')+(window.fbBadge&&o._fb?fbBadge(o):'')+'<div class="bysk">SKU: '+esc(o.SKU!==undefined&&o.SKU!==null&&o.SKU!==""?o.SKU:0)+(o.Warranty?' · 🛡 '+esc(o.Warranty):'')+'</div></div></div>';
+document.getElementById("bysum").innerHTML='<div class="bys1"><div class="bysi">'+im+'</div><div class="bysd"><div class="bysn">'+esc(kSplit(o).n)+'</div><div class="bysk">'+(kSplit(o).c?'\uD83C\uDFE2 '+esc(kSplit(o).c)+' &nbsp;':'')+'\uD83D\uDCC2 '+esc(kSplit(o).cat)+'</div><div class="bysp">'+(hasR(o)?'<span class="dgm">₹'+esc(mkStr(o))+'</span> <span class="dgr">₹'+fmtN(R0===null?R:R0)+'</span>':'')+'</div>'+((hasR(o)&&offLbl())?'<div class="ofl">'+offLbl()+'</div>':'')+(window.fbBadge&&o._fb?fbBadge(o):'')+'<div class="bysk">SKU: '+esc(o.SKU!==undefined&&o.SKU!==null&&o.SKU!==""?o.SKU:0)+(o.Warranty?' · 🛡 '+esc(o.Warranty):'')+'</div></div></div>'+(o.About?'<div class="abd bya">'+kmAboutHtml(o.About)+'</div>':'');
 document.getElementById("byqv").textContent=byQ;
 byD="home";
 document.getElementById("byaddr").style.display=byD==="home"?"block":"none";
