@@ -1,6 +1,6 @@
 // Vercel Serverless Function: Razorpay order banata hai (secret key sirf yahin rehti hai)
 // Isi file me 3% advance (QR + UPI) bhi hai: body me action = create / status / close aaye to advance wala hissa chalta hai.
-// Alag advance.js ki zarurat nahi. Keys wahi jo pehle se Vercel me set hain.
+// Alag advance.js ki zarurat nahi. Keys wahi jo Vercel me set hain.
 
 // Keys ek hi jagah se padhta hai (_keys.js jaisa hi, isliye alag file ki zarurat nahi)
 const pick = (...names) => {
