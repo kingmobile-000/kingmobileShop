@@ -1982,14 +1982,15 @@ x.innerHTML=h}
 function cResize(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,520/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.6))};im.src=r.result};r.readAsDataURL(f)}
 function cForm(){var u=getUser(),d=document.getElementById("xcf");if(!d){d=document.createElement("div");d.id="xcf";document.body.appendChild(d)}cPh="";
 var bu={};try{bu=JSON.parse(localStorage.getItem("kms_buyer")||"{}")||{}}catch(e){}
-cOl=myOrders();cSel=null;var op='<option value="">— पुराने ऑर्डर से चुनिए (ज़रूरी नहीं) —</option>';cOl.slice(0,30).forEach(function(o,i){op+='<option value="'+i+'">'+esc((o.no||"")+" • "+String(o.item||"").slice(0,40))+'</option>'});
-d.innerHTML='<div class="sh"><h3>🛠 नई Complaint</h3><label>📦 पुराने ऑर्डर से चुनिए (आइटम और पता अपने-आप भर जाएगा)</label><select id="cfo" style="width:100%;padding:12px;font-size:16px;border:1px solid #ccd;border-radius:10px;background:#fff;color:#111">'+op+'</select><label>1. ग्राहक का नाम</label><input type="text" id="cf1" placeholder="नाम" value="'+esc(bu.n||"")+'"><label>2. मोबाइल नंबर</label><input type="tel" id="cf2" maxlength="10" inputmode="numeric" value="'+esc(u?u.m:"")+'"><label>3. आइटम का नाम</label><input type="text" id="cf3" placeholder="कौन सा आइटम?"><label>4. पता (ऑर्डर वाला ही)</label><input type="text" id="cfa" placeholder="मकान नंबर / गली / मोहल्ला *" value="'+esc(bu.a||"")+'"><input type="text" id="cfc" placeholder="गाँव / शहर *" style="margin-top:8px" value="'+esc(bu.c||"")+'"><input type="tel" id="cfp" maxlength="6" inputmode="numeric" placeholder="पिनकोड * (6 अंक)" style="margin-top:8px" value="'+esc(bu.p||"")+'"><label>5. प्रोडक्ट में प्रॉब्लम</label><textarea id="cf4" rows="3" placeholder="क्या खराबी है?"></textarea><label>6. फोटो (ज़रूरी नहीं)</label><div class="pb"><button type="button" id="cfcb">📷 कैमरा</button><button type="button" id="cfgb">🖼 गैलरी</button></div><input type="file" accept="image/*" capture="environment" id="cfc2" hidden><input type="file" accept="image/*" id="cfg" hidden><img id="cfp2" alt="" style="display:none"><div id="cmsg"></div><div class="r"><button style="background:#eee;color:#222" id="cfx">बंद</button><button style="background:#e63c1f;color:#fff" id="cfs">Complaint भेजें</button></div></div>';
-d.classList.add("on");
+cOl=myOrders().filter(function(o){return normSt(o.status)==="Done"});cSel=null;var op='<option value="">— जो सामान खरीदा है वह ऑर्डर चुनिए —</option>';cOl.slice(0,60).forEach(function(o,i){op+='<option value="'+i+'">'+esc((o.no||"")+" • "+String(o.item||"").slice(0,40))+'</option>'});
+d.innerHTML='<div class="sh"><h3>🛠 नई Complaint</h3><label>📦 पुराने ऑर्डर से चुनिए (आइटम और पता अपने-आप भर जाएगा)</label><select id="cfo" style="width:100%;padding:12px;font-size:16px;border:1px solid #ccd;border-radius:10px;background:#fff;color:#111">'+op+'</select><label>1. ग्राहक का नाम</label><input type="text" id="cf1" placeholder="नाम" value="'+esc(bu.n||"")+'"><label>2. मोबाइल नंबर</label><input type="tel" id="cf2" maxlength="10" inputmode="numeric" value="'+esc(u?u.m:"")+'"><label>3. आइटम का नाम</label><input type="text" id="cf3" readonly placeholder="ऑर्डर चुनने पर अपने-आप भरेगा" style="background:#f3f3f3"><label>4. पता (ऑर्डर वाला ही)</label><input type="text" id="cfa" placeholder="मकान नंबर / गली / मोहल्ला *" value="'+esc(bu.a||"")+'"><input type="text" id="cfc" placeholder="गाँव / शहर *" style="margin-top:8px" value="'+esc(bu.c||"")+'"><input type="tel" id="cfp" maxlength="6" inputmode="numeric" placeholder="पिनकोड * (6 अंक)" style="margin-top:8px" value="'+esc(bu.p||"")+'"><label>5. प्रोडक्ट में प्रॉब्लम</label><textarea id="cf4" rows="3" placeholder="क्या खराबी है?"></textarea><label>6. फोटो (ज़रूरी नहीं)</label><div class="pb"><button type="button" id="cfcb">📷 कैमरा</button><button type="button" id="cfgb">🖼 गैलरी</button></div><input type="file" accept="image/*" capture="environment" id="cfc2" hidden><input type="file" accept="image/*" id="cfg" hidden><img id="cfp2" alt="" style="display:none"><div id="cmsg"></div><div class="r"><button style="background:#eee;color:#222" id="cfx">बंद</button><button style="background:#e63c1f;color:#fff" id="cfs">Complaint भेजें</button></div></div>';
+d.classList.add("on");if(!cOl.length)document.getElementById("cmsg").textContent="ℹ अभी कोई Delivered ऑर्डर नहीं है — Complaint सिर्फ़ खरीदे हुए (Delivered) सामान की हो सकती है";
 document.getElementById("cfcb").onclick=function(){document.getElementById("cfc2").click()};document.getElementById("cfgb").onclick=function(){document.getElementById("cfg").click()};
 ["cfc2","cfg"].forEach(function(id){document.getElementById(id).onchange=function(){var f=this.files&&this.files[0];if(!f)return;cResize(f,function(u){cPh=u;var im=document.getElementById("cfp2");im.src=u;im.style.display="block"})}});
 document.getElementById("cfx").onclick=function(){d.classList.remove("on")};
 document.getElementById("cfo").onchange=function(){var o=cOl[this.value];cSel=o||null;if(!o)return;var g=function(i,x){document.getElementById(i).value=x||""};g("cf3",o.item);if(o.name)g("cf1",o.name);if(o.delivery==="घर"){g("cfa",o.address);g("cfc",o.city);g("cfp",o.pin)}};
 document.getElementById("cfs").onclick=function(){var v=function(i){return document.getElementById(i).value.trim()},m=document.getElementById("cmsg");
+if(!cSel){m.textContent="⚠ पहले ऑर्डर चुनिए — Complaint सिर्फ़ उसी सामान की हो सकती है जो आपने खरीदा है";return}
 if(!v("cf1")||v("cf2").replace(/\D/g,"").length!==10||!v("cf3")||!v("cfa")||!v("cfc")||!v("cf4")){m.textContent="⚠ नाम, 10 अंक का मोबाइल, आइटम, पता, गाँव/शहर और प्रॉब्लम भरिए";return}
 if(v("cfp").replace(/\D/g,"").length!==6){m.textContent="⚠ 6 अंक का पिनकोड लिखिए (इसी से डिलीवरी पार्टनर तय होता है)";return}
 var c={id:"C"+Date.now().toString(36).toUpperCase(),time:new Date().toISOString(),status:"New",no:"",name:v("cf1"),mobile:v("cf2").replace(/\D/g,""),item:v("cf3"),problem:v("cf4"),thumb:cPh,address:v("cfa"),city:v("cfc"),pin:v("cfp").replace(/\D/g,""),sku:(cSel&&cSel.item===v("cf3")?cSel.sku||"":""),qty:(cSel&&cSel.item===v("cf3")?cSel.qty||"":""),orderno:(cSel&&cSel.item===v("cf3")?cSel.no||"":"")};
@@ -4168,6 +4169,61 @@ var u0=setUser;setUser=function(u){var r=u0.apply(this,arguments);try{render()}c
 try{render()}catch(e){}
 })();
 </script>
+<script id="kmadv">
+var ADV_API="https://kingmobilepayments.vercel.app/api/advance",ADV_FROM=Date.parse("2026-12-05T00:00:00+05:30");
+function advNeed(o){var t=Number(o.total),p=String(o.payment||"");return t>5000&&p!=="UPI"&&p!=="Razorpay"&&p!=="Loan"&&o.sku!=="RECHARGE"&&Date.parse(o.time)>=ADV_FROM}
+function advAmt(o){return Math.round(Number(o.total)*0.03)}
+function advPost(b){return fetch(ADV_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw new Error(j&&j.error||"server");return j})}
+var advPaid={},advBusy={};
+try{advPaid=JSON.parse(localStorage.getItem("kms_advpaid")||"{}")||{}}catch(e){}
+var ADV_MSG="दुकान से फ़ोन या WhatsApp/SMS आने के बाद ही पेमेंट करें, तब आपका ऑर्डर कन्फर्म हो जाएगा।";
+function advIsPaid(o){return !!(advPaid[o.id]||hget(o).paid)}
+function advPending(o){return normSt(o.status)==="New"&&advNeed(o)&&!advIsPaid(o)}
+function advCheck(o){var a=hget(o).adv;if(!a||advBusy[o.id]||advIsPaid(o))return;advBusy[o.id]=1;
+advPost({action:"status",qr:a.qr,oid:a.oid}).then(function(j){advBusy[o.id]=0;if(!j.paid)return;advPaid[o.id]=j.pid;try{localStorage.setItem("kms_advpaid",JSON.stringify(advPaid))}catch(e){}refreshOrders()}).catch(function(){advBusy[o.id]=0})}
+function advPay(o){var a=hget(o).adv;if(!a)return;if(typeof Razorpay!=="function"){alert("Razorpay लोड नहीं हुआ, इंटरनेट देखिए");return}
+new Razorpay({key:a.key,order_id:a.oid,amount:Math.round(a.amt*100),currency:"INR",name:"KING MOBILE SHOP",description:"3% एडवांस "+(o.no||""),prefill:{contact:t10(o.mobile),name:o.name||""},handler:function(){setTimeout(function(){advCheck(o)},1500)}}).open()}
+var _advDraw=drawOd;
+drawOd=function(){_advDraw();var o=findOrd(odId),d=document.getElementById("xod");if(!o)return;var s=normSt(o.status),h=hget(o),sec=document.createElement("div");sec.className="xsec";
+if(s==="Cancelled"){if(!h.cnote)return;sec.innerHTML='<div class="xh2">📝 दुकान का नोट (ऑर्डर रद्द क्यों हुआ)</div><div class="xbox r" style="white-space:pre-wrap;word-break:break-word">'+esc(h.cnote)+'</div>'}
+else{if(!advNeed(o))return;var a=h.adv;
+if(advIsPaid(o))sec.innerHTML='<div class="xbox g">✅ एडवांस ₹'+esc(a?a.amt:advAmt(o))+' मिल गया।'+(s==="New"?' दुकान जल्द ऑर्डर कन्फर्म करेगी।':'')+'</div>';
+else if(s!=="New")return;
+else{var q='<div class="xh2">⏳ ऑर्डर पेंडिंग – 3% एडवांस ₹'+esc(a?a.amt:advAmt(o))+'</div><div class="xbox b" style="margin-bottom:12px">📞 '+ADV_MSG+'</div>';
+if(a&&/^https:\/\//.test(a.img))q+='<div style="text-align:center"><img alt="Razorpay QR" src="'+esc(a.img)+'" style="width:100%;max-width:320px"><button class="xbtn" data-advpay="1">📲 UPI ऐप से ₹'+esc(a.amt)+' पेमेंट करें</button><button class="xbtn g" data-advchk="1">🔄 पेमेंट हो गया? जाँचें</button></div>';
+else{var c="";for(var i=0;i<441;i++)if((i*7+i*i*3)%11<5)c+='<rect x="'+i%21+'" y="'+Math.floor(i/21)+'" width="1" height="1"/>';
+q+='<div style="text-align:center"><svg viewBox="0 0 21 21" width="220" height="220" style="filter:blur(7px)" aria-hidden="true">'+c+'</svg><div style="font-weight:800;margin-top:8px">🔒 QR अभी बंद है – दुकान के हाँ करते ही साफ़ दिखेगा</div></div>'}
+sec.innerHTML=q;var st=d.querySelector(".xtk");if(st)st.closest(".xsec").style.display="none";advCheck(o)}}
+var first=d.querySelectorAll(".xsec")[1];if(first)first.parentNode.insertBefore(sec,first.nextSibling);else d.appendChild(sec)};
+var _advList=drawOrders;
+drawOrders=function(){_advList();myOrders().forEach(function(o){if(!advPending(o))return;Array.prototype.forEach.call(document.querySelectorAll("#xpo [data-od]"),function(c){if(c.getAttribute("data-od")===String(o.id)){var x=c.querySelector(".xst");if(x)x.textContent="⏳ Order Pending – पेमेंट बाकी"}})})};
+document.getElementById("xod").addEventListener("click",function(e){var o=findOrd(odId);if(!o)return;if(e.target.closest("[data-advpay]"))advPay(o);if(e.target.closest("[data-advchk]"))advCheck(o)});
+var _advAfter=window.afterOrder;window.afterOrder=function(o){if(_advAfter)_advAfter(o);if(advNeed(o))setTimeout(function(){alert("⏳ ऑर्डर बुक हुआ, अभी पेंडिंग है।\n3% एडवांस: ₹"+advAmt(o)+"\n\n"+ADV_MSG)},600)};
+setInterval(function(){if(document.hidden||!odId)return;var o=findOrd(odId);if(o&&advPending(o)){syncOrders();advCheck(o)}},15000);
+
+/* Complaint: purchase wala pata apne-aap, ya naya pata (gaon + pin list se) */
+var _advCF=cForm;
+cForm=function(){_advCF();
+var $=function(i){return document.getElementById(i)},d=$("xcf"),A=$("cfa"),C=$("cfc"),P=$("cfp"),isNew=false,V_=window.kvmApi;
+var btn=document.createElement("button");btn.type="button";btn.id="cfnew";btn.style.cssText="width:100%;margin:8px 0;padding:11px;border:1px solid #2563eb;background:#eff6ff;color:#1e40af;border-radius:10px;font-weight:800;font-size:15px";
+var box=document.createElement("div");box.id="cfsug";box.style.cssText="max-height:200px;overflow:auto";
+var msg=document.createElement("div");msg.id="cfvm";msg.style.cssText="font-weight:700;font-size:14px;margin:4px 0";
+C.parentNode.insertBefore(box,C.nextSibling);P.parentNode.insertBefore(msg,P.nextSibling);msg.parentNode.insertBefore(btn,msg.nextSibling);
+function old(){var o=cSel;if(o&&o.address)return o;o=myOrders().filter(function(x){return x.address})[0];if(o)return o;var v=getUser()&&kAd.get(getUser().m);return v?{address:v.a+(v.k?", Landmark: "+v.k:""),city:v.c,pin:v.p}:null}
+function say(t,ok){msg.textContent=t;msg.style.color=ok?"#15803d":"#b91c1c"}
+function check(){var e=V_.find(C.value),p=P.value.replace(/\D/g,"");if(!e)return"⚠ गाँव का नाम लिस्ट में से चुनिए (डिलीवरी सिर्फ़ लिस्ट वाले गाँव में)";if(p!==e[2])return"❌ पिनकोड इस गाँव से मैच नहीं कर रहा";return""}
+function mode(n){isNew=n||!old();var o=old();box.innerHTML="";say("",1);
+[A,C,P].forEach(function(x){x.readOnly=!isNew;x.style.background=isNew?"":"#f3f4f6"});
+if(!isNew){A.value=o.address||"";C.value=o.city||"";P.value=o.pin||""}else{A.value=C.value=P.value=""}
+btn.textContent=isNew?"↩ खरीदते समय वाला पता इस्तेमाल करें":"➕ नया पता भरें (जहाँ अभी रहते हैं)";btn.style.display=old()?"":"none"}
+function list(){if(!isNew)return;box.innerHTML="";if(V_.find(C.value))return;V_.search(C.value).forEach(function(e){var b=document.createElement("button");b.type="button";b.textContent=e[0]+" ("+e[1]+")";b.style.cssText="display:block;width:100%;text-align:left;padding:10px;border:1px solid #ddd;background:#fff;color:#111;font-size:15px";b.onclick=function(){C.value=V_.name(e);box.innerHTML="";if(P.value)pin();P.focus()};box.appendChild(b)})}
+function pin(){if(!isNew)return;var p=P.value.replace(/\D/g,"");if(p.length<6){say("",1);return}var m=check();say(m||"✅ गाँव और पिनकोड सही हैं",!m)}
+C.setAttribute("autocomplete","off");C.addEventListener("input",list);C.addEventListener("focus",list);P.addEventListener("input",pin);
+btn.onclick=function(){mode(!isNew)};
+$("cfo").addEventListener("change",function(){mode(false)});
+mode(false);
+var s=$("cfs"),go=s.onclick;s.onclick=function(ev){if(isNew){var m=check();if(m){say(m);$("cmsg").textContent=m;return}}return go.call(this,ev)}};
+</script>
 </body>
 </html>
 
@@ -4652,6 +4708,7 @@ new MutationObserver(function(){if(_kvmBusy)return;_kvmBusy=true;try{var r=curEn
  pinHint()}finally{setTimeout(function(){_kvmBusy=false},0)}}).observe(byc,{attributes:true,attributeFilter:['readonly']});
 setInterval(function(){if(document.hidden)return;var a=$('by');if(a&&a.offsetParent!==null){var r=curEntry();if(r){if(!byc.classList.contains('kvm-ok')){byc.classList.add('kvm-ok');byc.dataset.kvmSel=String(r.i)}}else if(byc.classList.contains('kvm-ok')&&selIdx()<0){byc.classList.remove('kvm-ok')}
  if(byp.value.replace(/\D/g,'').length===6||hint.innerHTML)pinHint();if(document.activeElement!==byc&&byc.value.trim()&&!r)setErrC(villageErr(true))}},900);
+window.kvmApi={name:canon,find:function(t){var r=resolveExact(t);return r?r.e:null},search:function(q){q=String(q||'').trim();var r=q.length>=2?search(q,12):V.map(function(_,i){return{i:i}});return r.map(function(x){return V[x.i]})}};
 /*ENDUI*/
 
 })();
