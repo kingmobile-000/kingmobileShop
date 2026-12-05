@@ -1,12 +1,13 @@
 // 3% advance: Razorpay QR + UPI order. Vercel ke "api" folder me advance.js naam se rakhiye.
-// Env: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET (wahi jo pehle se hain)
+// Keys: create-order.js ki tarah ./_keys.js se (wahi jo pehle se hain)
+const { getKeys } = require("./_keys");
 module.exports = async function (req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-  const key = process.env.RAZORPAY_KEY_ID, secret = process.env.RAZORPAY_KEY_SECRET;
+  const K = getKeys(), key = K.KEY_ID, secret = K.KEY_SECRET;
   if (!key || !secret) return res.status(500).json({ error: "keys set nahi" });
   const rz = async (path, body) => {
     const r = await fetch("https://api.razorpay.com/v1/" + path, {
