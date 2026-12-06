@@ -907,6 +907,7 @@ body.srch #ap{display:none!important}
 .cvc.on{border-color:#2874f0;background:#eaf2ff}
 .cvc.no{color:#999}
 .cvc img{width:34px;height:34px;object-fit:contain;border-radius:6px}
+.cvr.skr{justify-content:flex-start}.cvr.skr .cvl{flex:1 0 100%}.cvc.skv{flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:calc(50% - 4px);box-sizing:border-box;padding:8px 10px}.cvc.skv img{width:100%;height:84px;margin-bottom:2px;background:#f1f2f4}.cvc.skv b{font-size:13px;line-height:1.25;word-break:break-word}.cvc.skv small{font-size:11px;font-weight:700;color:#555}.cvc.skv.on small{color:#1d4ed8}
 </style>
 <style id="kfit">
 /* फोटो जितनी बड़ी, फ्रेम उतना ही (कार्ड + डिटेल पेज) */
@@ -1631,7 +1632,14 @@ function colorOf(o){var m=/\[([^\]]+)\]/.exec(String(o&&o.Item||""));return m?m[
 function baseKey(o){return String(o.Item||"").replace(/\s*\[[^\]]+\]\s*/g," ").replace(/\s+/g," ").trim().toLowerCase()}
 function inStk(v){return stkOf(v.Qty)==="Yes"}   /* har rang/variant ka stock alag-alag sahi dikhe */
 function cvChips(x){if(!x.vars||x.vars.length<2)return"";return'<div class="cvs">'+x.vars.map(function(j){var v=items[j];return'<span'+(inStk(v)?'':' class="no"')+'>'+esc(colorOf(v))+(inStk(v)?'':' ✘')+'</span>'}).join("")+'</div>'}
-function colorRow(o){var c=colorOf(o);if(!c)return"";var k=baseKey(o),h="";items.forEach(function(x,j){if(colorOf(x)&&baseKey(x)===k){var no=!inStk(x);h+='<button type="button" class="cvc'+(x===o?' on':'')+(no?' no':'')+'" data-cv="'+j+'">'+((x.Photos&&x.Photos.length)?'<img src="'+esc(kth(x.Photos[0]))+'" alt="">':'')+esc(colorOf(x))+(no?' ✘ खत्म':' ✔ Stock')+'</button>'}});return h?'<div class="cvr"><span class="cvl">रंग चुनिए:</span>'+h+'</div>':''}
+function skuKey(o){var v=o&&o.SKU;if(v===undefined||v===null)return"";v=String(v).trim();return(v===""||v==="0")?"":v}
+function skuSibs(o){var k=skuKey(o);if(!k)return[];var r=[];items.forEach(function(x,j){if(skuKey(x)===k)r.push(j)});return r}
+function colorRow(o){var sb=skuSibs(o);
+if(sb.length>=2){var nms=sb.map(function(j){return kSplit(items[j]).n}),same=nms.every(function(n){return n===nms[0]}),allc=sb.every(function(j){return !!colorOf(items[j])}),h="";
+sb.forEach(function(j){var x=items[j],no=!inStk(x),c=colorOf(x),top=(same&&c)?c:kSplit(x).n,sub=(!same&&c)?c:"",pr=hasR(x)?"\u20B9"+fmtN(effRate(x.Rate)):"";
+h+='<button type="button" class="cvc skv'+(x===o?' on':'')+(no?' no':'')+'" data-cv="'+j+'">'+((x.Photos&&x.Photos.length)?'<img src="'+esc(kth(x.Photos[0]))+'" alt="">':'')+'<b>'+esc(top)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+(pr?'<small>'+pr+'</small>':'')+'<small>'+(no?'\u2718 \u0916\u0924\u094D\u092E':'\u2714 Stock')+'</small></button>'});
+return'<div class="cvr skr"><span class="cvl">'+((same&&allc)?'\u0930\u0902\u0917 \u091A\u0941\u0928\u093F\u090F:':'\u0906\u0907\u091F\u092E \u091A\u0941\u0928\u093F\u090F:')+'</span>'+h+'</div>'}
+var c=colorOf(o);if(!c)return"";var k=baseKey(o),h="";items.forEach(function(x,j){if(colorOf(x)&&baseKey(x)===k){var no=!inStk(x);h+='<button type="button" class="cvc'+(x===o?' on':'')+(no?' no':'')+'" data-cv="'+j+'">'+((x.Photos&&x.Photos.length)?'<img src="'+esc(kth(x.Photos[0]))+'" alt="">':'')+esc(colorOf(x))+(no?' \u2718 \u0916\u0924\u094D\u092E':' \u2714 Stock')+'</button>'}});return h?'<div class="cvr"><span class="cvl">\u0930\u0902\u0917 \u091A\u0941\u0928\u093F\u090F:</span>'+h+'</div>':''}
 function kSplit(o){var n=nmNoCat(o,"").replace(/\s*\[[^\]]+\]/g,""),c="",m=/\s*\(([^()]*)\)\s*$/.exec(n);if(m&&/^[A-Za-z][A-Za-z &.\-]*$/.test(m[1].trim())){c=m[1].trim();n=n.slice(0,m.index).trim()||n}return{n:n,c:c,cat:catLabel(o)}}
 function closeDt(){dtI=-1;document.getElementById("dt").classList.remove("on")}
 /* ===== About: item ki poori jaankari. Har line alag, line ke beech ke bahut saare space = ek space, khaali line nahi.
@@ -1675,7 +1683,7 @@ var i=colorRow(o)
 +(rr?'<div class="fkp"><span class="fkr">\u20B9'+fmtN(effRate(o.Rate))+'</span>'+(pc?'<span class="fkm">\u20B9'+esc(mkStr(o))+'</span><span class="fko">'+pc+'% off</span>':'')+'</div>':'<div class="fkp"><span class="fkm" style="text-decoration:none">\u0930\u0947\u091F \u0926\u0941\u0915\u093E\u0928 \u092A\u0930 \u092C\u0924\u093E\u092F\u093E \u091C\u093E\u090F\u0917\u093E</span></div>')
 +(window.fbBox?fbBox(o):"")+((rr&&offLbl())?'<div class="ofl big">'+offLbl()+'</div>':'')
 +'<div class="fks">'+sbd+(o.Warranty?'<span class="fkw">\uD83D\uDEE1 '+esc(o.Warranty)+'</span>':'')+(pl.length>1?'<span class="fkw">'+pl.length+' \u092B\u094B\u091F\u094B</span>':'')+'</div>'
-+'<div class="fkd"><div class="fkdh">Product Details</div>'+_dr('Item',esc(_k.n))+(_k.c?_dr('Company',esc(_k.c)):'')+_dr('Category',esc(_k.cat))+_dr('SKU',skv,' data-dsku="1"')+(o.Warranty?_dr('Warranty',esc(o.Warranty)):'')+'</div>'
++'<div class="fkd"><div class="fkdh">Product Details</div>'+_dr('Item',esc(_k.n))+(_k.c?_dr('Company',esc(_k.c)):'')+_dr('Category',esc(_k.cat))+(colorOf(o)?_dr('Color',esc(colorOf(o))):'')+_dr('SKU',skv,' data-dsku="1"')+(o.Warranty?_dr('Warranty',esc(o.Warranty)):'')+'</div>'
 +(o.About?'<div class="fkd"><div class="fkdh">About</div><div class="abd">'+kmAboutHtml(o.About)+'</div></div>':'')
 +'<div class="dbt"><button class="bn" id="dbuy">Buy now'+(rr?' at \u20B9'+fmtN(effRate(o.Rate)):'')+'</button></div>';
 document.getElementById("dti").innerHTML=i}
@@ -2833,7 +2841,7 @@ var PH={
 "बदलने के लिए पासवर्ड डालिए:":"Enter password to change:","हटाने के लिए पासवर्ड डालिए:":"Enter password to remove:","जोड़ने के लिए पासवर्ड डालिए:":"Enter password to add:",
 "आगे लगाने के लिए पासवर्ड डालिए:":"Enter password to bring to front:","बस, हो गया":"Done","वीडियो बहुत बड़ा है (200 MB से कम चुनिए)":"Video is too big (choose under 200 MB)",
 "वीडियो सेव हो रहा है…":"Saving video…","✔ वीडियो जुड़ गया":"✔ Video added","फ़ोटो नहीं खुल पाई":"Could not open photo","फोटो जुड़ गई (कुल":"Photo added (total",
-"). और फोटो लगानी है?":"). Add more photos?","यह फोटो पहले से सबसे आगे है":"This photo is already in front","✘ खत्म":"✘ Out","रंग चुनिए:":"Choose colour:",
+"). और फोटो लगानी है?":"). Add more photos?","यह फोटो पहले से सबसे आगे है":"This photo is already in front","✘ खत्म":"✘ Out","रंग चुनिए:":"Choose colour:","आइटम चुनिए:":"Choose item:",
 "इसी कैटेगरी (":"More in this category (",") के और आइटम":")","🧾 ऑर्डर नंबर":"🧾 Order number","यह नंबर संभालकर रखिए – इसी से आपका ऑर्डर मिलेगा":"Keep this number safe – your order is found with it",
 "ऑर्डर भेजते ही नंबर बन जाएगा":"The number is created as soon as you place the order","⏳ आपका ऑर्डर नंबर बन रहा है…":"⏳ Creating your order number…",
 "कीमत का ब्योरा":"Price details","कीमत (":"Price (","आइटम)":"item)","ऑफर ₹":"Offer ₹","की छूट":"discount","उपलब्ध":"available","आपका पुराना उधार (अलग)":"Your old credit due (separate)",
