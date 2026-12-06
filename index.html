@@ -4719,3 +4719,60 @@ window.kvmApi={name:canon,find:function(t){var r=resolveExact(t);return r?r.e:nu
 
 })();
 </script>
+
+<style id="dpcss">
+.kdpb{font-family:inherit}
+#kdpo button{font-family:inherit}
+</style>
+<script id="kmdp">
+/* ===== 💳 Cash on Delivery ऑर्डर पर ऑनलाइन पेमेंट (ग्राहक की तरफ़) =====
+   1) डिलीवरी बॉय के QR को स्कैन करने पर यही पेज खुलता है (?kpay=...) -> "अभी पेमेंट करें" -> Razorpay (UPI / Card)
+   2) ऑर्डर Out For Delivery होने पर Orders में भी "ऑनलाइन पेमेंट करें" बटन दिखता है
+   पेमेंट की हालत ऑर्डर के hist (dp / dpaid) से आती है, जिसे दुकान और डिलीवरी बॉय के पेज भरते हैं */
+(function(){
+var DP_SITE=ADV_BASE.replace(/api\/$/,""),dpPaid={},dpBusy={};
+try{dpPaid=JSON.parse(localStorage.getItem("kms_dppaid")||"{}")||{}}catch(e){}
+function dpCod(o){if(!o||String(o.sku)==="RECHARGE"||o.delivery!=="घर")return false;var p=String(o.payment||"").toLowerCase();return !p||p.indexOf("cash")>=0||p.indexOf("कैश")>=0||p.indexOf("नकद")>=0}
+function dpIsPaid(o){return !!(dpPaid[o.id]||hget(o).dpaid)}
+function dpAmt(o){var H=hget(o);return(H.dpaid&&H.dpaid.amt)||(H.dp&&H.dp.amt)||""}
+function dpMark(id,pid){dpPaid[id]=pid;try{localStorage.setItem("kms_dppaid",JSON.stringify(dpPaid))}catch(e){}try{if(odId)drawOd();if(curPg==="orders")drawOrders()}catch(e){}}
+function dpCheck(o){var d=hget(o).dp;if(!d||dpBusy[o.id]||dpIsPaid(o))return;dpBusy[o.id]=1;advStatus(d.oid).then(function(j){dpBusy[o.id]=0;if(j.paid)dpMark(o.id,j.pid)}).catch(function(){dpBusy[o.id]=0})}
+function dpPay(o){var d=hget(o).dp;if(!d)return;if(typeof Razorpay!=="function"){alert("Razorpay लोड नहीं हुआ, इंटरनेट देखिए");return}
+new Razorpay({key:d.key,order_id:d.oid,amount:Math.round(d.amt*100),currency:"INR",name:"KING MOBILE SHOP",description:"ऑर्डर "+(o.no||"")+" – डिलीवरी पर पेमेंट",prefill:{contact:t10(o.mobile),name:o.name||""},theme:{color:"#fb641b"},handler:function(r){
+(function v(n){advReq("verify-payment",r).then(function(j){if(j&&j.ok)dpMark(o.id,r.razorpay_payment_id);else throw 0}).catch(function(){if(n<3)setTimeout(function(){v(n+1)},1000);else alert("पेमेंट ID: "+r.razorpay_payment_id+"\nजाँच नहीं हो पाई, कृपया दुकान को कॉल करें: 9558222519")})})(1)}}).open()}
+/* ---- ऑर्डर की जानकारी वाला पेज ---- */
+var _dD=drawOd;
+drawOd=function(){_dD();try{var o=findOrd(odId),d=document.getElementById("xod");if(!o||!d||!dpCod(o))return;var s=normSt(o.status),H=hget(o),paid=dpIsPaid(o),q="",a=dpAmt(o);
+if(paid&&(H.dp||H.dpaid))q='<div class="xh2">💳 पेमेंट</div><div class="xbox g">✅ ऑनलाइन पेमेंट हो गया'+(a?' – ₹'+esc(a):'')+'।<br>डिलीवरी बॉय को पैसा नहीं देना है।</div>';
+else if(s==="OutForDelivery"){if(H.dp)q='<div class="xh2">💳 पेमेंट</div><div class="xbox b" style="margin-bottom:12px">🛵 आपका ऑर्डर आपके पास पहुँचने वाला है।<br>चाहें तो अभी ऑनलाइन पेमेंट कर दीजिए (UPI / Card), या डिलीवरी बॉय को कैश दीजिए।<br><b>देना है: ₹'+esc(H.dp.amt)+'</b></div><button class="xbtn" data-dpay="'+esc(o.id)+'">📲 अभी ऑनलाइन पेमेंट करें – ₹'+esc(H.dp.amt)+'</button>';
+else q='<div class="xh2">💳 पेमेंट</div><div class="xbox b">🛵 आपका ऑर्डर आपके पास पहुँचने वाला है।<br>कैश दे सकते हैं, या डिलीवरी बॉय के पास QR से ऑनलाइन पेमेंट भी कर सकते हैं।</div>'}
+if(!q)return;var sec=document.createElement("div");sec.className="xsec";sec.innerHTML=q;var first=d.querySelectorAll(".xsec")[1];if(first)first.parentNode.insertBefore(sec,first.nextSibling);else d.appendChild(sec);
+if(paid)Array.prototype.forEach.call(d.querySelectorAll(".xkv"),function(r){var c=r.children;if(c[0]&&c[0].textContent==="पेमेंट"&&c[1])c[1].textContent="✅ ऑनलाइन (Razorpay) – डिलीवरी पर"});
+if(H.dp&&!paid)dpCheck(o)}catch(e){}};
+/* ---- Orders की list ---- */
+var _dL=drawOrders;
+drawOrders=function(){_dL();try{myOrders().forEach(function(o){if(!dpCod(o))return;var s=normSt(o.status),H=hget(o),paid=dpIsPaid(o);
+Array.prototype.forEach.call(document.querySelectorAll("#xpo [data-od]"),function(c){if(c.getAttribute("data-od")!==String(o.id))return;
+if(paid&&(H.dp||H.dpaid)){if(!c.querySelector(".kdpl")){var x=c.querySelector(".xst");if(x){var d=document.createElement("div");d.className="kdpl";d.style.cssText="font-size:12px;font-weight:800;color:#15803d;margin-top:3px";d.textContent="✅ ऑनलाइन पेमेंट हो गया";x.parentNode.insertBefore(d,x.nextSibling)}}return}
+if(s==="OutForDelivery"&&H.dp&&!c.querySelector(".kdpb")){var p=document.createElement("button");p.type="button";p.className="kdpb";p.setAttribute("data-dpay",o.id);p.textContent="₹ Pay Online";p.style.cssText="flex:none;align-self:center;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:900;font-size:14px;padding:10px 12px";var ar=c.querySelector(".xar");if(ar)ar.style.display="none";c.appendChild(p)}})})}catch(e){}};
+window.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-dpay]");if(!b)return;e.preventDefault();e.stopPropagation();var o=findOrd(b.getAttribute("data-dpay"));if(o)dpPay(o)},true);
+setInterval(function(){if(document.hidden)return;try{var o=odId&&findOrd(odId);if(o){if(dpCod(o)&&normSt(o.status)==="OutForDelivery"&&!dpIsPaid(o)){syncOrders();dpCheck(o)}return}
+if(curPg==="orders"){var L=myOrders().filter(function(x){return dpCod(x)&&normSt(x.status)==="OutForDelivery"&&!dpIsPaid(x)});if(L.length){syncOrders();L.slice(0,5).forEach(dpCheck)}}}catch(e){}},15000);
+})();
+/* ---- QR स्कैन करने पर खुलने वाला पेमेंट पेज (?kpay=order_xxx&k=key&a=रकम&n=ऑर्डर नंबर) ---- */
+(function(){var q;try{q=new URLSearchParams(location.search)}catch(e){return}
+var oid=q.get("kpay"),key=q.get("k")||"",n=q.get("n")||"",amt=Number(q.get("a"));
+if(!oid||!/^order_[A-Za-z0-9]+$/.test(oid)||!/^rzp_(live|test)_[A-Za-z0-9]+$/.test(key)||!(amt>=1))return;
+var BTN="width:100%;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:900;margin-top:10px;";
+function g(i){return document.getElementById(i)}
+function m(t,c){var e=g("kdpm");if(e){e.textContent=t;e.style.color=c||"#b42410"}}
+function show(){if(g("kdpo"))return;var d=document.createElement("div");d.id="kdpo";d.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#f3f4f6;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Devanagari',sans-serif";
+d.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.2)"><div style="font-size:18px;font-weight:900;color:#e63c1f">👑 KING MOBILE SHOP</div><div id="kdpt" style="margin-top:10px;font-size:14px;font-weight:700;color:#444;line-height:1.5">ऑर्डर '+esc(n)+'<br>डिलीवरी पर ऑनलाइन पेमेंट</div><div style="font-size:40px;font-weight:900;margin:12px 0;color:#111">'+inr(amt)+'</div><div id="kdpm" style="min-height:22px;font-size:14px;font-weight:800;line-height:1.5"></div><button id="kdpg" type="button" style="'+BTN+'background:#16a34a;color:#fff">📲 अभी पेमेंट करें (UPI / Card)</button><button id="kdpc" type="button" style="'+BTN+'background:#eee;color:#222;font-size:15px;padding:11px">बंद करें</button></div>';
+d.style.setProperty("visibility","visible","important");document.body.appendChild(d);
+g("kdpc").onclick=function(){d.remove()};
+g("kdpg").onclick=function(){if(typeof Razorpay!=="function"){m("⚠ इंटरनेट देखिए, पेमेंट पेज लोड नहीं हुआ")  ;return}m("");
+new Razorpay({key:key,order_id:oid,amount:Math.round(amt*100),currency:"INR",name:"KING MOBILE SHOP",description:"ऑर्डर "+n+" – डिलीवरी पर पेमेंट",theme:{color:"#fb641b"},handler:function(r){g("kdpg").style.display="none";m("⏳ पेमेंट जाँच रहे हैं…","#92400e");
+(function v(k){advReq("verify-payment",r).then(function(j){if(j&&j.ok)ok(r.razorpay_payment_id);else throw 0}).catch(function(){if(k<3)setTimeout(function(){v(k+1)},1000);else{m("पेमेंट हो गया है (ID: "+r.razorpay_payment_id+"), पर जाँच नहीं हो पाई। डिलीवरी बॉय को यह ID दिखाइए।","#92400e")}})})(1)}}).open()}}
+function ok(pid){g("kdpt").innerHTML='✅ <b style="color:#0a5d24;font-size:22px">पेमेंट सफल</b><br>ऑर्डर '+esc(n)+'<br>डिलीवरी बॉय को यह स्क्रीन दिखाइए। धन्यवाद!';m("Payment ID: "+pid,"#0a5d24");g("kdpc").textContent="ठीक है"}
+if(document.readyState==="complete")setTimeout(show,300);else window.addEventListener("load",function(){setTimeout(show,300)})})();
+</script>
