@@ -4784,3 +4784,61 @@ new Razorpay({key:key,order_id:oid,amount:Math.round(amt*100),currency:"INR",nam
 function ok(pid){g("kdpt").innerHTML='✅ <b style="color:#0a5d24;font-size:22px">पेमेंट सफल</b><br>ऑर्डर '+esc(n)+'<br>डिलीवरी बॉय को यह स्क्रीन दिखाइए। धन्यवाद!';m("Payment ID: "+pid,"#0a5d24");g("kdpc").textContent="ठीक है"}
 if(document.readyState==="complete")setTimeout(show,300);else window.addEventListener("load",function(){setTimeout(show,300)})})();
 </script>
+<style id="kmrepcss">
+.kmrb{background:#7c2d12;color:#fff;font-size:11px;font-weight:900;text-align:center;padding:3px 4px;line-height:1.35}
+.kmrbox{margin:10px 0;border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;border-radius:12px;padding:12px;font-size:14px;font-weight:800;line-height:1.6}
+body.kmrep #bypay,body.kmrep #byqr,body.kmrep #bylone,body.kmrep #byaddr{display:none!important}
+</style>
+<script id="kmrepair">
+/* ===== 🔧 With Repairing आइटम: सिर्फ़ बुकिंग (कोई ऑनलाइन पेमेंट नहीं) + शॉप विज़िट, 24 घंटे तक (होम डिलीवरी नहीं) =====
+   Excel में Category या नाम में "With Repairing" / "विथ रिपेयरिंग" लिखिए. पुराना कोड नहीं बदला गया है. */
+(function(){
+var RE=/with[\s\-_]*repair|विथ\s*रिपेयर/i,NOTE="🔧 With Repairing – शॉप विज़िट (होम डिलीवरी नहीं)";
+function isRep(o){if(!o)return false;try{return RE.test(String(o.Item||""))||RE.test(String(catLabel(o)||""))}catch(e){return false}}
+function cur(){return byI>=0&&isRep(items[byI])}
+function g(i){return document.getElementById(i)}
+function rate(){var o=items[byI],r=o?kmPlus(numOf(o.Rate)):null;return r===null?"":inr((r-offPU(r,byQ))*byQ)}
+function text(amt){return "यह <b>रिपेयरिंग वाला आइटम</b> है। <b>यह घर पर डिलीवर नहीं होगा।</b><br>रिपेयरिंग सिर्फ़ शॉप पर उपलब्ध है, इसलिए आपको <b>शॉप पर आकर</b> यह काम करवाना होगा।<br>यहाँ से बुक कीजिए और शॉप पर इसी रेट"+(amt?" <b>("+amt+")</b>":"")+" में रिपेयर होकर मिलेगा।<br>⏰ <b>24 घंटे के अंदर आइए</b>, वरना बुकिंग अपने-आप रद्द हो जाएगी।<br>पेमेंट शॉप पर ही होगा।<br>📍 KING MOBILE SHOP, हुसैनगंज"}
+function pop(yes,onYes){var d=g("kmrpop");if(!d){d=document.createElement("div");d.id="kmrpop";d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto";document.body.appendChild(d)}
+d.innerHTML='<div role="alertdialog" style="background:#fff;color:#111;border-radius:16px;padding:20px 16px;width:100%;max-width:380px;max-height:100%;overflow:auto;text-align:center"><div style="font-size:21px;font-weight:900;color:#dc2626">⚠ शॉप पर आना ज़रूरी है</div><div class="kmrbox">'+text(rate())+'</div><button type="button" id="kmry" style="width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:900">'+yes+'</button><button type="button" id="kmrn" style="margin-top:9px;width:100%;background:#eee;color:#222;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700">← वापस</button></div>';
+d.style.display="flex";
+g("kmry").onclick=function(){d.style.display="none";if(onYes)onYes()};
+g("kmrn").onclick=function(){d.style.display="none";if(!onYes)closeBuy()}}
+/* घर डिलीवरी चार्ज नहीं */
+var _del=kmDel;kmDel=function(){if(cur()){KM_KM=0;return 0}return _del.apply(this,arguments)};
+function force(){byD="shop";byP="शॉप पर पेमेंट";window.BOXV=null;var t=g("byt");if(t&&t.value.indexOf(NOTE)<0)t.value=NOTE+(t.value?" | "+t.value:"")}
+var _draw=drawBy;drawBy=function(){
+ if(cur()){byP="शॉप पर पेमेंट";window.BOXV=null}
+ var r=_draw.apply(this,arguments),rep=cur(),b=g("kmrinfo"),t=g("byt");
+ document.body.classList.toggle("kmrep",rep);
+ if(!rep){var s0=g("bysend");if(s0&&s0.textContent==="🔧 बुक करें")s0.textContent="✅ Order Now";if(b)b.remove();if(t&&t.value.indexOf(NOTE)===0)t.value=t.value.slice(NOTE.length).replace(/^ \| /,"");return r}
+ force();var sb=g("bysend");if(sb&&!sb.disabled)sb.textContent="🔧 बुक करें";
+ if(!b){b=document.createElement("div");b.id="kmrinfo";b.className="kmrbox";var s=g("bysum");s.parentNode.insertBefore(b,s.nextSibling)}
+ var h=text(rate());if(b.getAttribute("data-h")!==h){b.innerHTML=h;b.setAttribute("data-h",h)}
+ Array.prototype.forEach.call(document.querySelectorAll("#bypd .byr"),function(x){var s=x.querySelectorAll("span");if(s.length===2&&/^(डिलीवरी|Delivery)/.test(s[0].textContent))s[1].textContent="नहीं – शॉप विज़िट"});
+ return r};
+var _open=openBuy;openBuy=function(i){var r=_open.apply(this,arguments);if(cur()){drawBy();pop("✅ समझ गया, शॉप पर आऊँगा")}else document.body.classList.remove("kmrep");return r};
+var _conf=confirmBuy;confirmBuy=function(){if(!cur())return _conf.apply(this,arguments);force();
+ var n=g("byn").value.trim(),m=g("bym").value.replace(/\D/g,"");if(!n||m.length<10){sendBuy();return}
+ pop("हाँ, 24 घंटे में आऊँगा – बुक करें",function(){sendBuy()})};
+var _send=sendBuy;sendBuy=function(){if(cur())force();return _send.apply(this,arguments)};
+/* कार्ड, आइटम पेज और बटन पर निशान */
+function badge(){
+ Array.prototype.forEach.call(document.querySelectorAll(".cd[data-it]"),function(c){var rep=isRep(items[+c.getAttribute("data-it")]),b=c.querySelector(".kmrb");
+  if(rep&&!b){b=document.createElement("div");b.className="kmrb";b.textContent="🔧 With Repairing – शॉप पर";var k=c.querySelector(".kc");if(k)k.parentNode.insertBefore(b,k.nextSibling);else c.insertBefore(b,c.firstChild)}else if(!rep&&b)b.remove()});
+ var d=g("dti");if(!d||dtI<0)return;var x=g("kmrdt");
+ if(!isRep(items[dtI])){if(x)x.remove();return}
+ if(!x){x=document.createElement("div");x.id="kmrdt";x.className="kmrbox";x.innerHTML="🔧 With Repairing<br>"+text("");var at=d.querySelector(".dbt");if(at)d.insertBefore(x,at);else d.appendChild(x)}
+ var bt=g("dbuy");if(bt&&bt.textContent.indexOf("शॉप")<0)bt.textContent="🔧 बुक करें – शॉप पर कराएँ"}
+var _dt=drawDt;drawDt=function(){var r=_dt.apply(this,arguments);try{badge()}catch(e){}return r};
+var _od=drawOd;drawOd=function(){var r=_od.apply(this,arguments);try{var o=findOrd(odId),d=g("xod");if(o&&d&&RE.test(String(o.item||"")+" "+String(o.note||""))&&!d.querySelector(".kmrbox")){var x=document.createElement("div");x.className="kmrbox";x.innerHTML="🔧 रिपेयरिंग बुकिंग – होम डिलीवरी नहीं। बुकिंग के <b>24 घंटे के अंदर</b> शॉप पर आइए, वरना बुकिंग रद्द हो जाएगी।";d.insertBefore(x,d.firstChild)}}catch(e){}return r};
+/* 🚚 सामान्य आइटम: दूरी के हिसाब से डिलीवरी चार्ज साफ़-साफ़ */
+var _dc=drawBy;drawBy=function(){var r=_dc.apply(this,arguments);try{var x=g("kmdcbox"),o=items[byI],p=o?parseFloat(String(o.Rate).replace(/,/g,"")):NaN;
+ if(!o||cur()||kmShop()||isNaN(p)){if(x)x.remove();return r}
+ if(!x){x=document.createElement("div");x.id="kmdcbox";x.style.cssText="margin:10px 0;border:2px solid #2874f0;background:#eff6ff;color:#0f2a5c;border-radius:12px;padding:12px;font-size:14px;font-weight:800;line-height:1.7";var at=g("bypd");at.parentNode.insertBefore(x,at)}
+ var d=kmDel(),R0=kmPlus(numOf(o.Rate)),R=R0-offPU(R0,byQ);
+ var h="🚚 <b>डिलीवरी चार्ज (दूरी के हिसाब से)</b><br>"+(d?"आपकी दूरी: <b>"+KM_KM+" km</b><br>डिलीवरी चार्ज: <b style=\"font-size:19px\">"+inr(d)+"</b><br>कुल रकम <b>"+inr(kmTot(R))+"</b> में यह जुड़ा हुआ है।":"अपना गाँव चुनिए, आपका चार्ज यहाँ दिखेगा।")+"<br><small>इस आइटम पर: 1 km = "+inr(kmCharge(p,1))+", 5 km = "+inr(kmCharge(p,5))+", 10 km = "+inr(kmCharge(p,10))+"</small>";
+ if(x.getAttribute("data-h")!==h){x.innerHTML=h;x.setAttribute("data-h",h)}}catch(e){}return r};
+setInterval(function(){if(!document.hidden)try{badge()}catch(e){}},700);
+})();
+</script>
