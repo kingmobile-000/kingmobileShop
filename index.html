@@ -4787,7 +4787,7 @@ if(document.readyState==="complete")setTimeout(show,300);else window.addEventLis
 <style id="kmrepcss">
 .kmrb{background:#7c2d12;color:#fff;font-size:11px;font-weight:900;text-align:center;padding:3px 4px;line-height:1.35}
 .kmrbox{margin:10px 0;border:2px solid #dc2626;background:#fef2f2;color:#7f1d1d;border-radius:12px;padding:12px;font-size:14px;font-weight:800;line-height:1.6}
-body.kmrep #bypay,body.kmrep #byqr,body.kmrep #bylone,body.kmrep #byaddr{display:none!important}
+body.kmrep #bypay,body.kmrep #byqr,body.kmrep #bylone,body.kmrep #km-radius-banner{display:none!important}
 </style>
 <script id="kmrepair">
 /* ===== 🔧 With Repairing आइटम: सिर्फ़ बुकिंग (कोई ऑनलाइन पेमेंट नहीं) + शॉप विज़िट, 24 घंटे तक (होम डिलीवरी नहीं) =====
@@ -4818,10 +4818,14 @@ var _draw=drawBy;drawBy=function(){
  Array.prototype.forEach.call(document.querySelectorAll("#bypd .byr"),function(x){var s=x.querySelectorAll("span");if(s.length===2&&/^(डिलीवरी|Delivery)/.test(s[0].textContent))s[1].textContent="नहीं – शॉप विज़िट"});
  return r};
 var _open=openBuy;openBuy=function(i){var r=_open.apply(this,arguments);if(cur()){drawBy();pop("✅ समझ गया, शॉप पर आऊँगा")}else document.body.classList.remove("kmrep");return r};
+/* रिपेयरिंग बुकिंग में भी पूरा पता ज़रूरी (डिलीवरी फिर भी नहीं) */
+function noAddr(){var L=[["bya",!g("bya").value.trim(),"⚠ मकान नंबर / गली / मोहल्ला लिखिए"],["byc",!g("byc").value.trim(),"⚠ गाँव / शहर लिखिए"],["byp",g("byp").value.replace(/\D/g,"").length!==6,"⚠ पिनकोड 6 अंक का होना चाहिए"]];
+ for(var i=0;i<L.length;i++)if(L[i][1]){g("byerr").textContent=L[i][2];g(L[i][0]).focus();return true}return false}
 var _conf=confirmBuy;confirmBuy=function(){if(!cur())return _conf.apply(this,arguments);force();
  var n=g("byn").value.trim(),m=g("bym").value.replace(/\D/g,"");if(!n||m.length<10){sendBuy();return}
+ if(noAddr())return;
  pop("हाँ, 24 घंटे में आऊँगा – बुक करें",function(){sendBuy()})};
-var _send=sendBuy;sendBuy=function(){if(cur())force();return _send.apply(this,arguments)};
+var _send=sendBuy;sendBuy=function(){if(cur()){force();if(g("byn").value.trim()&&noAddr())return}return _send.apply(this,arguments)};
 /* कार्ड, आइटम पेज और बटन पर निशान */
 function badge(){
  Array.prototype.forEach.call(document.querySelectorAll(".cd[data-it]"),function(c){var rep=isRep(items[+c.getAttribute("data-it")]),b=c.querySelector(".kmrb");
@@ -4837,7 +4841,7 @@ var _dc=drawBy;drawBy=function(){var r=_dc.apply(this,arguments);try{var x=g("km
  if(!o||cur()||kmShop()||isNaN(p)){if(x)x.remove();return r}
  if(!x){x=document.createElement("div");x.id="kmdcbox";x.style.cssText="margin:10px 0;border:2px solid #2874f0;background:#eff6ff;color:#0f2a5c;border-radius:12px;padding:12px;font-size:14px;font-weight:800;line-height:1.7";var at=g("bypd");at.parentNode.insertBefore(x,at)}
  var d=kmDel(),R0=kmPlus(numOf(o.Rate)),R=R0-offPU(R0,byQ);
- var h="🚚 <b>डिलीवरी चार्ज (दूरी के हिसाब से)</b><br>"+(d?"आपकी दूरी: <b>"+KM_KM+" km</b><br>डिलीवरी चार्ज: <b style=\"font-size:19px\">"+inr(d)+"</b><br>कुल रकम <b>"+inr(kmTot(R))+"</b> में यह जुड़ा हुआ है।":"अपना गाँव चुनिए, आपका चार्ज यहाँ दिखेगा।")+"<br><small>इस आइटम पर: 1 km = "+inr(kmCharge(p,1))+", 5 km = "+inr(kmCharge(p,5))+", 10 km = "+inr(kmCharge(p,10))+"</small>";
+ var h="🚚 <b>डिलीवरी चार्ज (दूरी के हिसाब से)</b><br>"+(d?"आपकी दूरी: <b>"+KM_KM+" km</b><br>डिलीवरी चार्ज: <b style=\"font-size:19px\">"+inr(d)+"</b><br>कुल रकम <b>"+inr(kmTot(R))+"</b> में यह जुड़ा हुआ है।":"अपना गाँव चुनिए, आपका चार्ज यहाँ दिखेगा।");
  if(x.getAttribute("data-h")!==h){x.innerHTML=h;x.setAttribute("data-h",h)}}catch(e){}return r};
 setInterval(function(){if(!document.hidden)try{badge()}catch(e){}},700);
 })();
