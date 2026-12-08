@@ -4859,3 +4859,85 @@ var _od2=drawOd;drawOd=function(){var r=_od2.apply(this,arguments);try{var o=fin
   if(/^सामान/.test(k))p[1].textContent="🏪 शॉप पर आकर रिपेयर कराना"})}catch(e){}return r};
 })();
 </script>
+
+<!-- ===== KM PATCH 1: With Repairing Rs label ===== -->
+<style id="kmrl-css">
+.kmrl{flex:0 0 100%;order:-1;display:block;font-size:11px;font-weight:900;color:#7c2d12;background:#fff1e6;border:1px solid #fdba74;border-radius:6px;padding:2px 7px;margin:0 0 3px;line-height:1.35;width:fit-content;max-width:100%;box-sizing:border-box}
+.kmrl.big{font-size:13px;padding:3px 10px;margin:0 0 6px}
+.kmrn{flex:0 0 100%;font-size:12.5px;font-weight:800;color:#7c2d12;background:#fff8f1;border-left:4px solid #f97316;padding:6px 10px;margin:6px 0;border-radius:6px;line-height:1.5}
+</style>
+<script id="kmrl-js">
+/* With Repairing आइटम: रेट के ऊपर "With Repairing Rs" लिखा आए (आइटम + रिपेयरिंग का कुल रेट) */
+(function(){
+var RE=/with[\s\-_]*repair|विथ\s*रिपेयर/i,LBL="🔧 With Repairing Rs";
+function g(i){return document.getElementById(i)}
+function isRep(o){if(!o)return false;try{return RE.test(String(o.Item||""))||RE.test(String(catLabel(o)||""))}catch(e){return false}}
+function put(host,cls,txt,tag){if(!host)return;var x=host.querySelector(":scope>."+tag);
+ if(!x){x=document.createElement("span");x.className=tag+" "+cls;host.insertBefore(x,host.firstChild)}
+ if(x.textContent!==txt)x.textContent=txt}
+function drop(host,tag){if(!host)return;var x=host.querySelector(":scope>."+tag);if(x)x.remove()}
+function run(){
+ Array.prototype.forEach.call(document.querySelectorAll("#list .cd[data-it]"),function(c){
+  var rep=isRep(items[+c.getAttribute("data-it")]),pr=c.querySelector(".pr");if(!pr)return;
+  if(rep)put(pr,"",LBL,"kmrl");else drop(pr,"kmrl")});
+ if(typeof dtI!=="undefined"&&dtI>=0){var d=g("dti"),fp=d&&d.querySelector(".fkp"),rep=isRep(items[dtI]);
+  if(fp){if(rep){put(fp,"big",LBL,"kmrl");
+   if(!d.querySelector(".kmrn")){var n=document.createElement("div");n.className="kmrn";n.textContent="यह रेट आइटम + रिपेयरिंग (काम पूरा होने) का कुल रेट है।";fp.parentNode.insertBefore(n,fp.nextSibling)}}
+   else{drop(fp,"kmrl");var o=d.querySelector(".kmrn");if(o)o.remove()}}}
+ if(typeof byI!=="undefined"&&byI>=0){var rep2=isRep(items[byI]),sp=document.querySelector("#bysum .bysp"),tot=document.querySelector("#bypd .byr.tot span"),ft=document.querySelector("#byft span");
+  if(sp){if(rep2)put(sp,"",LBL,"kmrl");else drop(sp,"kmrl")}
+  if(tot&&(/^कुल रकम/.test(tot.textContent)||/With Repairing/.test(tot.textContent))){tot.textContent=rep2?"कुल रकम (With Repairing Rs)":"कुल रकम"}
+  if(ft&&(/^कुल रकम/.test(ft.textContent)||/With Repairing/.test(ft.textContent))){ft.textContent=rep2?"With Repairing Rs":"कुल रकम"}}
+}
+setInterval(function(){if(!document.hidden)try{run()}catch(e){}},700);
+})();
+</script>
+
+<!-- ===== KM PATCH 2: 45 minute wait after booking ===== -->
+<style id="kmw45-css">
+.kmw45{margin:10px 0;border:2px solid #f59e0b;background:#fffbeb;color:#78350f;border-radius:12px;padding:12px;font-size:14px;font-weight:800;line-height:1.6;text-align:center}
+.kmw45 .kmw45t{display:block;font-size:30px;font-weight:900;color:#b45309;font-variant-numeric:tabular-nums;margin:4px 0}
+.kmw45.ok{border-color:#16a34a;background:#f0fdf4;color:#14532d}
+.kmw45l{font-size:12px;font-weight:800;color:#b45309;margin-top:3px}
+.kmw45l.ok{color:#15803d}
+.kokw45{margin:8px 0;background:#fffbeb;border:1px solid #f59e0b;color:#78350f;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:800;line-height:1.5}
+</style>
+<script id="kmw45-js">
+/* With Repairing ऑर्डर: बुक होने के बाद 45 मिनट तक ग्राहक को प्रतीक्षा दिखे, उसके बाद ऑर्डर मान्य */
+(function(){
+var RE=/with[\s\-_]*repair|विथ\s*रिपेयर/i,WAIT=45*60000;
+function g(i){return document.getElementById(i)}
+function repO(o){return !!o&&RE.test(String(o.item||"")+" "+String(o.note||""))}
+function endOf(o){var t=Date.parse(o.time);return isNaN(t)?0:t+WAIT}
+function live(o){if(!repO(o))return false;var s=normSt(o.status);if(s==="Cancelled"||s==="DelCancelled"||s==="Done")return false;return true}
+function fmt(ms){ms=Math.max(0,Math.ceil(ms/1000));var m=Math.floor(ms/60),s=ms%60;return(m<10?"0":"")+m+":"+(s<10?"0":"")+s}
+function msgWait(){return "⏳ कृपया 45 मिनट प्रतीक्षा करें।<br>45 मिनट बाद आपका ऑर्डर मान्य होगा।"}
+function msgOk(){return "✅ आपका ऑर्डर मान्य हो गया है।<br>अब शॉप पर आकर रिपेयरिंग करवाइए।"}
+var _od=drawOd;
+drawOd=function(){var r=_od.apply(this,arguments);try{
+ var o=findOrd(odId),d=g("xod");if(!o||!d||!live(o)||d.querySelector(".kmw45"))return r;
+ var e=endOf(o);if(!e)return r;
+ var x=document.createElement("div");x.className="kmw45";x.setAttribute("data-e",e);
+ x.innerHTML='<span class="kmw45m"></span><span class="kmw45t"></span>';
+ var first=d.querySelectorAll(".xsec")[0];if(first)first.parentNode.insertBefore(x,first.nextSibling);else d.appendChild(x);
+ tick()}catch(e){}return r};
+var _dl=drawOrders;
+drawOrders=function(){_dl();try{myOrders().forEach(function(o){if(!live(o))return;var e=endOf(o);if(!e)return;
+ Array.prototype.forEach.call(document.querySelectorAll("#xpo [data-od]"),function(c){
+  if(c.getAttribute("data-od")!==String(o.id)||c.querySelector(".kmw45l"))return;
+  var st=c.querySelector(".xst");if(!st)return;
+  var l=document.createElement("div");l.className="kmw45l";l.setAttribute("data-e",e);st.parentNode.insertBefore(l,st.nextSibling)})});
+ tick()}catch(e){}};
+var _ao=window.afterOrder;
+window.afterOrder=function(o){if(_ao)_ao(o);try{if(!repO(o)||document.querySelector("#xok .kokw45"))return;
+ var k=document.querySelector("#xok .kok"),m=k&&k.querySelector(".kokm");if(!k)return;
+ var x=document.createElement("div");x.className="kokw45";x.innerHTML="⏳ कृपया 45 मिनट प्रतीक्षा करें। 45 मिनट बाद आपका ऑर्डर मान्य होगा।";
+ if(m)m.parentNode.insertBefore(x,m);else k.appendChild(x)}catch(e){}};
+function tick(){var now=Date.now();
+ Array.prototype.forEach.call(document.querySelectorAll(".kmw45"),function(x){var e=+x.getAttribute("data-e"),left=e-now,ok=left<=0,m=x.querySelector(".kmw45m"),t=x.querySelector(".kmw45t");
+  x.classList.toggle("ok",ok);var h=ok?msgOk():msgWait();if(m&&m.innerHTML!==h)m.innerHTML=h;if(t)t.style.display=ok?"none":"";if(t&&!ok)t.textContent=fmt(left)});
+ Array.prototype.forEach.call(document.querySelectorAll(".kmw45l"),function(x){var e=+x.getAttribute("data-e"),left=e-now,ok=left<=0;
+  x.classList.toggle("ok",ok);var h=ok?"✅ ऑर्डर मान्य":"⏳ प्रतीक्षा "+fmt(left)+" (45 मिनट बाद मान्य)";if(x.textContent!==h)x.textContent=h})}
+setInterval(function(){if(!document.hidden)try{tick()}catch(e){}},1000);
+})();
+</script>
