@@ -1855,7 +1855,7 @@ var a=myOrders();
 if(!a.length){document.getElementById("xpo").innerHTML=h+'<div class="xemp"><div class="big">📦</div>अभी तक कोई ऑर्डर नहीं<br>कोई आइटम चुनकर <b>Buy Now</b> दबाइए</div>';return}
 a.forEach(function(o){var s=normSt(o.status),M=fnum(o.total),R=fnum(o.rate);
 var tot=M!==null?M:(R!==null?R*(fnum(o.qty)||1):null);
-h+='<div class="xc" data-od="'+esc(o.id)+'"><div class="xi">'+(o.thumb?'<img alt="" src="'+esc(o.thumb)+'">':(o.sku==="RECHARGE"?'📱':'📦'))+'</div><div class="xm"><div class="xn">'+esc(o.item)+'</div><div class="xs2">'+esc(o.no||"")+' · '+esc(fdt(o.time))+'</div>'+(tot!==null?'<div class="xp">'+inr(tot)+'</div>':'')+'<span class="xst '+stc(s)+'">'+esc(o.sku==="RECHARGE"?window.rcLbl(s):(SL[s]||s))+'</span></div><div class="xar">›</div></div>'});
+h+='<div class="xc" data-od="'+esc(o.id)+'"><div class="xi">'+(o.thumb?'<img alt="" src="'+esc(o.thumb)+'">':(o.sku==="RECHARGE"?'📱':'📦'))+'</div><div class="xm"><div class="xn">'+esc(o.item)+'</div><div class="xs2">'+esc(o.no||"")+' · '+esc(fdt(o.time))+'</div>'+(tot!==null?'<div class="xp">'+inr(tot)+'</div>':'')+'<span class="xst '+stc(s)+'">'+esc(o.sku==="RECHARGE"?window.rcLbl(s):(window.kmRepLbl?window.kmRepLbl(o,s):(SL[s]||s)))+'</span></div><div class="xar">›</div></div>'});
 document.getElementById("xpo").innerHTML=h}
 function refreshOrders(){if(curPg==="orders")drawOrders();if(odId)drawOd();try{window.rcRefresh&&window.rcRefresh()}catch(e){}}
 document.getElementById("xpo").addEventListener("click",function(e){
@@ -4844,5 +4844,18 @@ var _dc=drawBy;drawBy=function(){var r=_dc.apply(this,arguments);try{var x=g("km
  var h="🚚 <b>डिलीवरी चार्ज (दूरी के हिसाब से)</b><br>"+(d?"आपकी दूरी: <b>"+KM_KM+" km</b><br>डिलीवरी चार्ज: <b style=\"font-size:19px\">"+inr(d)+"</b><br>कुल रकम <b>"+inr(kmTot(R))+"</b> में यह जुड़ा हुआ है।":"अपना गाँव चुनिए, आपका चार्ज यहाँ दिखेगा।");
  if(x.getAttribute("data-h")!==h){x.innerHTML=h;x.setAttribute("data-h",h)}}catch(e){}return r};
 setInterval(function(){if(!document.hidden)try{badge()}catch(e){}},700);
+/* 🔧 रिपेयरिंग ऑर्डर: ग्राहक को सिर्फ़ 3 स्थिति – Order Confirmed → Done या Cancelled (Shipped / Out For Delivery नहीं);
+   डिलीवरी चार्ज / COD चार्ज नहीं, सिर्फ़ आइटम की रकम */
+function repO(o){return !!o&&RE.test(String(o.item||"")+" "+String(o.note||""))}
+window.kmRepLbl=function(o,s){if(!repO(o))return SL[s]||s;if(s==="Done")return"Done";if(s==="Cancelled"||s==="DelCancelled")return"Cancelled";return"Order Confirmed"};
+var _od2=drawOd;drawOd=function(){var r=_od2.apply(this,arguments);try{var o=findOrd(odId),d=g("xod");if(!o||!d||!repO(o))return r;
+ var s=normSt(o.status),dn=s==="Done",cn=s==="Cancelled"||s==="DelCancelled",t=d.querySelector(".xtk"),fd=hget(o).Done||o.upd;
+ if(t)t.innerHTML='<div class="xs on'+(dn||cn?' nx':' cur')+'"><i></i>Order Confirmed<small>'+esc(fdt(o.time))+'</small></div><div class="xs'+(dn?' on cur':cn?' bad nx':'')+'"><i></i>'+(dn?'Done':cn?'Cancelled':'Done / Cancel')+((dn||cn)&&fd?'<small>'+esc(fdt(fd))+'</small>':'')+'</div>';
+ Array.prototype.forEach.call(d.querySelectorAll(".xbox.g"),function(x){if(/डिलीवर/.test(x.textContent))x.innerHTML="✅ आपका रिपेयरिंग का काम हो गया (Done)। धन्यवाद!"});
+ var R=fnum(o.rate),q=fnum(o.qty)||1;
+ Array.prototype.forEach.call(d.querySelectorAll(".xkv"),function(x){var p=x.querySelectorAll("span");if(p.length!==2)return;var k=p[0].textContent;
+  if(/कैश ऑन डिलीवरी|Cash on Delivery/i.test(k)){x.remove();return}
+  if(/^(कुल रकम|Total)/.test(k)&&R!==null)p[1].textContent=inr(R*q);
+  if(/^सामान/.test(k))p[1].textContent="🏪 शॉप पर आकर रिपेयर कराना"})}catch(e){}return r};
 })();
 </script>
