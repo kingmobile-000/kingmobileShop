@@ -859,6 +859,21 @@ header::before,header::after{display:none!important}
 #cb .cbpr i{font-style:normal;font-size:20px;line-height:1}
 #cb .cbt.fb .cbi{height:84px}
 #cb .cbtm{font-size:10.5px;font-weight:800;color:#d63a00;margin-top:2px}
+/* F/B card: bade price (baayein), photo (beech), bada offer + aag (daayein) */
+#cb .cbt.fb.big{container-type:inline-size;display:flex;align-items:stretch}
+#cb .big .cbp{display:contents}
+#cb .big .cbpl{order:1;flex:0 0 29%;justify-content:space-between;align-items:stretch;gap:4px;text-align:center}
+#cb .big .cbpl>*{flex:1;display:flex;align-items:center;justify-content:center;border-radius:14px;white-space:nowrap}
+#cb .big .cbpl s{font-size:clamp(15px,6cqw,34px);background:#f1f1f1}
+#cb .big .cbpl em{font-size:clamp(11px,4.6cqw,28px);padding:2px}
+#cb .big .cbpl b{font-size:clamp(20px,8.5cqw,48px);background:#ffecec}
+#cb .big .cbm{order:2;flex:1;min-width:0;align-self:center;padding:0 4px}
+#cb .big.fb .cbi{height:clamp(90px,24cqw,140px)}
+#cb .big .cbtm{font-size:clamp(11px,2.6cqw,15px)}
+#cb .big .cbpr{order:3;flex:0 0 25%;align-items:stretch;gap:6px}
+#cb .big .cbpr span{font-size:clamp(15px,7cqw,38px);text-align:center;border-radius:14px;padding:4px 2px}
+#cb .big .cbpr i{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(48px,19cqw,105px);background:#fff3e6;border-radius:24px}
+@media (max-width:700px){#cb .cbg:has(.cbt.fb){grid-auto-columns:calc(94% - 6px)}}
 #sg{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 6px;font-size:20px;font-weight:900;color:#111}
 #sg i{font-style:normal;background:#2874f0;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px}
 body.srch #hm{display:none!important}
@@ -1380,7 +1395,7 @@ if(el.getAttribute("data-sig")===sig&&el.firstChild)return;
 var old=el.querySelector(".cbg"),sl=old?old.scrollLeft:0,h="",pct={};M.nm.forEach(function(r){pct[r[0]]=r[1]});
 a.forEach(function(i){var o=items[i],im=(o.Photos&&o.Photos.length)?'<img loading="lazy" decoding="async" src="'+esc(kth(o.Photos[0]))+'" alt="">':'<span>\uD83D\uDCE6</span>';
 if(o._fb&&pct[i]===undefined){var pc=offPct(o);
-h+='<div class="cbt fb" data-cb="'+i+'"><div class="cbp"><div class="cbpl"><s>\u20B9'+esc(mkStr(o))+'</s>'+(pc?'<em>\u25BC '+pc+'% \u0921\u093E\u0909\u0928</em>':'')+'<b>\u20B9'+fmtN(effRate(o.Rate))+'</b></div><div class="cbpr"><span>\u0911\u092B\u0930</span><i class="fi">\uD83D\uDD25</i></div></div><div class="cbi">'+im+'</div><div class="cbn">'+esc(kSplit(o).n)+'</div>'+(window.fbMini?fbMini(o):'')+'</div>'}
+h+='<div class="cbt fb big" data-cb="'+i+'"><div class="cbp"><div class="cbpl"><s>\u20B9'+esc(mkStr(o))+'</s>'+(pc?'<em>\u25BC '+pc+'% \u0921\u093E\u0909\u0928</em>':'')+'<b>\u20B9'+fmtN(effRate(o.Rate))+'</b></div><div class="cbpr"><span>\u0911\u092B\u0930</span><i class="fi">\uD83D\uDD25</i></div></div><div class="cbm"><div class="cbi">'+im+'</div><div class="cbn">'+esc(kSplit(o).n)+'</div>'+(window.fbMini?fbMini(o):'')+'</div></div>'}
 else{h+='<div class="cbt" data-cb="'+i+'"><div class="cbi">'+im+'</div><div class="cbn">'+esc(kSplit(o).n)+'</div><div class="cbo">Min. '+(pct[i]||offPct(o))+'% Off</div></div>'}});
 el.innerHTML='<div class="cbh">Combo Dhamaka <i>\u279C</i></div><div class="cbg'+(a.length<=2?' one':'')+'">'+h+'</div>';el.setAttribute("data-sig",sig);
 var g=el.querySelector(".cbg");if(g&&sl)g.scrollLeft=sl}
