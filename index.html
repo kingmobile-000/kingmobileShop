@@ -1227,7 +1227,7 @@ s=s.replace(/\b(\d{1,2})d\b/gi,function(m,d){return d+"D"});
 s=s.replace(/(^|[^A-Za-z0-9])([a-z][a-z0-9]*)(?![A-Za-z0-9])/g,function(m,p,w){return p+(KFX_A.hasOwnProperty(w)?KFX_A[w]:w.charAt(0).toUpperCase()+w.slice(1))});
 s=s.replace(/(^|[^A-Za-z0-9])([A-Za-z]{2,3})(?![A-Za-z0-9])/g,function(m,p,w){var l=w.toLowerCase();return(KFX_A.hasOwnProperty(l)&&/^[A-Z][a-z]+$/.test(w))?p+KFX_A[l]:m});
 return s}
-function kfixWar(w){var s=String(w==null?"":w).trim();var m=s.match(/^(\d+)\s*months?$/i);if(m){var n=parseInt(m[1],10);return n===0?"No Warranty":(n===1?"1 Month":n+" Months")}if(/^no$/i.test(s))return "No Warranty";return s}
+function kfixWar(w){var s=String(w==null?"":w).trim();var m=s.match(/^(\d+(?:\.\d+)?)\s*(?:months?)?$/i);if(m){var n=parseFloat(m[1]);if(n<1)return "";if(n%1===0)return n===1?"1 Month":n+" Months";return s}if(/^(no|no warranty|nahi|nahin|none|nil)$/i.test(s))return "";return s}
 function norm(o){var r={Item:kfix(o.Item)};["SKU","Qty","Rate","MRate","Warranty","FK","FKDate","About"].forEach(function(k){if(o[k]!==undefined&&o[k]!==null&&o[k]!=="")r[k]=o[k]});if(r.Warranty!==undefined)r.Warranty=kfixWar(r.Warranty);var p=(o.Photos&&o.Photos.length)?o.Photos.slice():(o.Photo?String(o.Photo).split("|").filter(Boolean):[]);if(p.length)r.Photos=p;return mig(r)}
 var PK=48000,smallC={};
 function shrink(u,max){
