@@ -841,12 +841,24 @@ header::before,header::after{display:none!important}
 #cb{margin-top:12px}
 #cb .cbh{background:#e53935;color:#fff;font-size:18px;font-weight:900;padding:10px 14px;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center}
 #cb .cbh i{font-style:normal;background:#fff;color:#e53935;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:15px}
-#cb .cbg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#e53935;padding:0 10px 10px;border-radius:0 0 14px 14px}
+#cb .cbg{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:calc(46% - 6px);gap:8px;background:#e53935;padding:0 10px 10px;border-radius:0 0 14px 14px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding:0 10px;overscroll-behavior-x:contain;scrollbar-width:none}#cb .cbg::-webkit-scrollbar{display:none}#cb .cbg.one{grid-template-rows:auto;grid-auto-columns:calc(50% - 4px)}
 #cb .cbt{background:#fff;border-radius:10px;padding:8px;text-align:center;cursor:pointer}
 #cb .cbi{height:96px;display:flex;align-items:center;justify-content:center;font-size:40px}
 #cb .cbi img{max-width:100%;max-height:100%;object-fit:contain}
 #cb .cbn{font-size:13px;color:#333;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #cb .cbo{font-size:14px;font-weight:900;color:#111;margin-top:2px}
+#cb .cbt{scroll-snap-align:start;min-width:0}
+#cb .cbt.fb{border:2px solid #ff6a00;padding:6px 6px 8px;box-shadow:0 1px 6px rgba(255,90,0,.35)}
+#cb .cbp{display:flex;justify-content:space-between;align-items:flex-start;gap:4px;text-align:left}
+#cb .cbpl{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#cb .cbpl s{font-size:12px;font-weight:700;color:#888;text-decoration:line-through;text-decoration-color:#e53935;text-decoration-thickness:2px}
+#cb .cbpl em{font-style:normal;font-size:10.5px;font-weight:900;color:#fff;background:#16a34a;border-radius:6px;padding:1px 5px;white-space:nowrap}
+#cb .cbpl b{font-size:16px;font-weight:900;color:#d32f2f;line-height:1.15}
+#cb .cbpr{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px}
+#cb .cbpr span{font-size:10px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff3b00,#ff8a00);border-radius:6px;padding:2px 6px}
+#cb .cbpr i{font-style:normal;font-size:20px;line-height:1}
+#cb .cbt.fb .cbi{height:84px}
+#cb .cbtm{font-size:10.5px;font-weight:800;color:#d63a00;margin-top:2px}
 #sg{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 6px;font-size:20px;font-weight:900;color:#111}
 #sg i{font-style:normal;background:#2874f0;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px}
 body.srch #hm{display:none!important}
@@ -979,7 +991,8 @@ KTOP.ord.forEach(function(c){
 if(dirty){try{localStorage.setItem("kms_topseen",JSON.stringify(seen))}catch(e){}}
 return res}
 /* ===== Home ka layout (video jaisa): pehle 3-3 item, phir bade-chhote, phir neeche 2-2 item ===== */
-function kFk(C){var n=C.length;if(n<8)return C;
+function kFk(C){var VC=[],VV=window.kCbVis||{};if(Object.keys(VV).length){C=C.filter(function(c){var m=/data-it="(\d+)"/.exec(c);if(m&&VV[+m[1]]){VC.push(c);return false}return true})}
+var n=C.length;if(n<8)return C.concat(VC);
 function T(s){return s.replace('<div class="cw" style="grid-column:1">','<div class="cw">')}
 function inf(c){var m=/data-it="(\d+)"/.exec(c);return(m&&items[+m[1]])||{}}
 function H(t,x){return '<div class="fkh"><span>'+t+'</span>'+(x||"")+'</div>'}
@@ -1019,7 +1032,7 @@ rails.forEach(function(cl){var ks=cats[cl].slice(0,10);ks.forEach(function(k){ta
 for(var q=0;q<Math.max(R.length,P.length);q++){if(R[q])o.push(R[q]);if(P[q])o.push(P[q])}
 var rest=rem.filter(function(c,k){return!take[k]});
 if(rest.length)o.push(H("और भी आइटम"));
-return o.concat(rest)}
+return o.concat(rest,VC.map(T))}
 function kcSave(){try{var a=items.map(function(o){var c={};for(var k in o){if(k!=="Open")c[k]=o[k]}if(c.Photos){c.Photos=c.Photos.filter(function(u){return!/^data:/.test(u)});if(!c.Photos.length)delete c.Photos}if(c._fbo){if(c._fbo.r===undefined)delete c.Rate;else c.Rate=c._fbo.r;if(c._fbo.m===undefined)delete c.MRate;else c.MRate=c._fbo.m}delete c._fb;delete c._fbo;delete c._fbs;return c});try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e1){try{a.forEach(function(c){if(c.Photos&&c.Photos.length>1)c.Photos=[c.Photos[0]]});localStorage.setItem(KEY,JSON.stringify(a))}catch(e2){}}localStorage.setItem(TKEY,String(Date.now()))}catch(e){}}
 function kth(u){u=String(u==null?"":u);return /^https:\/\/lh3\.googleusercontent\.com\/d\/[^=?#]+$/.test(u)?u+"=w400":u}
 function kdt(u){u=String(u==null?"":u);return /^https:\/\/lh3\.googleusercontent\.com\/d\/[^=?#]+$/.test(u)?u+"=w800":u}   /* bada dekhne par w800 (poori original se bahut jaldi) */   /* list me chhoti photo (jaldi khulti hai); bada dekhne par poori photo */
@@ -1347,10 +1360,30 @@ q(3).textContent=nm?(nm+" जी"):"KING MOBILE परिवार";q(3).style.f
 setInterval(function(){try{bnrCheck()}catch(e){}},60000);
 function welcomeDraw(){try{bnrCheck()}catch(e){}var u=null;try{u=JSON.parse(localStorage.getItem("kms_user")||"null")}catch(e){}var h="🙏 KING MOBILE में आपका स्वागत है"+((u&&u.m&&u.n)?", <b>"+esc(u.n)+"</b>":"");var a=document.getElementById("wlc"),b=document.getElementById("klw");if(a)a.innerHTML=h;if(b)b.innerHTML='<div class="klh1">KING MOBILE</div><div class="klh2">आपका स्वागत करता है</div>'+((u&&u.m&&u.n)?'<div class="klh3">'+esc(u.n)+' जी</div>':'')}
 function drawAp(){var h="";catList().forEach(function(c,i){h+='<div class="apt'+(c[0]===curCat?' on':'')+'" data-c="'+esc(c[0])+'"><div class="api">'+(i===0?"👑":c[1])+'</div><div class="apl">'+(i===0?"King Mobile":esc(c[0]))+'</div></div>'});document.getElementById("ap").innerHTML=h}
-function drawCombo(){var el=document.getElementById("cb"),h="",a=[];items.forEach(function(o,i){var p=offPct(o);if(p>0&&(typeof isStk!=="function"||isStk(o.Qty)))a.push([i,p])});a.sort(function(x,y){return y[1]-x[1]});a=a.slice(0,4);
-if(a.length<2){el.innerHTML="";return}
-a.forEach(function(r){var o=items[r[0]],im=(o.Photos&&o.Photos.length)?'<img loading="lazy" decoding="async" src="'+esc(kth(o.Photos[0]))+'" alt="">':'<span>📦</span>';h+='<div class="cbt" data-cb="'+r[0]+'"><div class="cbi">'+im+'</div><div class="cbn">'+esc(kSplit(o).n)+'</div><div class="cbo">Min. '+r[1]+'% Off</div></div>'});
-el.innerHTML='<div class="cbh">Combo Dhamaka <i>➜</i></div><div class="cbg">'+h+'</div>'}
+/* Combo Dhamaka: pehle F/B (offer) wale sabhi item (naya design), phir normal discount wale item. Side me sarakne wala card. */
+function kCbModel(){var fb=[],nm=[],V={},isF={},i,o,lv=window.fbLive||function(x){return !!(x&&x._fb)};
+for(i=0;i<items.length;i++){o=items[i];if(!o||!hasR(o))continue;if(lv(o)){isF[i]=1;if(stkOf(o.Qty)!=="NO")fb.push(i)}}
+fb.sort(function(x,y){var p=items[x]._fb,q=items[y]._fb;return((p&&q)?p.end-q.end:0)||x-y});
+for(i=0;i<items.length;i++){if(isF[i])continue;o=items[i];var p=offPct(o);if(p>0&&(typeof isStk!=="function"||isStk(o.Qty)))nm.push([i,p])}
+nm.sort(function(x,y){return y[1]-x[1]});nm=nm.slice(0,8);
+var all=fb.slice();nm.forEach(function(r){all.push(r[0])});
+all.slice(0,4).forEach(function(j){V[j]=1});
+return{fb:fb,nm:nm,all:all,vis:V}}
+/* jo item card ke pehle dikhne wale hisse me hain, wo neeche list me sabse neeche chale jaate hain (taaki card ke theek neeche wahi item na dikhe) */
+window.kCbSink=function(order,t){var home=!t&&(typeof curCat==="undefined"||curCat==="\u0938\u092d\u0940")&&!(typeof onlyNo!=="undefined"&&onlyNo);window.kCbVis={};if(!home)return order;
+var V=kCbModel().vis;order.forEach(function(x){if(x.vars&&x.vars.some(function(j){return V[j]}))V[x[0]]=1});window.kCbVis=V;
+var a=[],b=[];order.forEach(function(x){(V[x[0]]?b:a).push(x)});return a.concat(b)};
+function drawCombo(){var el=document.getElementById("cb");if(!el)return;var M=kCbModel(),a=M.all;
+if(!(M.fb.length>=1||a.length>=2)){if(el.innerHTML)el.innerHTML="";el.removeAttribute("data-sig");return}
+var sig=a.map(function(i){var o=items[i];return i+":"+o.Rate+":"+(o._fbs||"")+":"+((o.Photos&&o.Photos[0])||"")+":"+o.Item}).join("|");
+if(el.getAttribute("data-sig")===sig&&el.firstChild)return;
+var old=el.querySelector(".cbg"),sl=old?old.scrollLeft:0,h="",pct={};M.nm.forEach(function(r){pct[r[0]]=r[1]});
+a.forEach(function(i){var o=items[i],im=(o.Photos&&o.Photos.length)?'<img loading="lazy" decoding="async" src="'+esc(kth(o.Photos[0]))+'" alt="">':'<span>\uD83D\uDCE6</span>';
+if(o._fb&&pct[i]===undefined){var pc=offPct(o);
+h+='<div class="cbt fb" data-cb="'+i+'"><div class="cbp"><div class="cbpl"><s>\u20B9'+esc(mkStr(o))+'</s>'+(pc?'<em>\u25BC '+pc+'% \u0921\u093E\u0909\u0928</em>':'')+'<b>\u20B9'+fmtN(effRate(o.Rate))+'</b></div><div class="cbpr"><span>\u0911\u092B\u0930</span><i class="fi">\uD83D\uDD25</i></div></div><div class="cbi">'+im+'</div><div class="cbn">'+esc(kSplit(o).n)+'</div>'+(window.fbMini?fbMini(o):'')+'</div>'}
+else{h+='<div class="cbt" data-cb="'+i+'"><div class="cbi">'+im+'</div><div class="cbn">'+esc(kSplit(o).n)+'</div><div class="cbo">Min. '+(pct[i]||offPct(o))+'% Off</div></div>'}});
+el.innerHTML='<div class="cbh">Combo Dhamaka <i>\u279C</i></div><div class="cbg'+(a.length<=2?' one':'')+'">'+h+'</div>';el.setAttribute("data-sig",sig);
+var g=el.querySelector(".cbg");if(g&&sl)g.scrollLeft=sl}
 function drawCats(){var h="";catList().forEach(function(c){h+='<div class="ch'+(c[0]===curCat?' on':'')+'" data-c="'+esc(c[0])+'"><div class="ci">'+c[1]+'</div><div class="cl">'+esc(c[0])+'</div></div>'});document.getElementById("cats").innerHTML=h;try{var _a=document.querySelector("#cats .ch.on"),_c=document.getElementById("cats");if(_a&&_c)_c.scrollLeft=(curCat==="सभी")?0:_c.scrollLeft+_a.getBoundingClientRect().left-_c.getBoundingClientRect().left-(_c.clientWidth-_a.clientWidth)/2}catch(e){}try{drawAp();drawCombo();bnrCheck()}catch(e){}try{document.getElementById("hm").style.display=(curCat==="सभी")?"":"none"}catch(e){}}
 /* Har item ke card par category dikhao: Excel ki category (naam ke baad " – Category"), na ho to naam se pehchani hui */
 function catLabel(o){var f=String(o&&o.Item==null?"":o.Item),k=f.lastIndexOf(" \u2013 ");if(k>=0){var c=f.slice(k+3).trim();if(c)return c}return catOf(o)}
@@ -1381,6 +1414,7 @@ _go.forEach(function(x){if(x.vars&&x.vars.length>1){var pk=x.vars.filter(functio
 order=_go;
 if(order.some(function(x){return x.gs})){var _o2=[],_q2=order.slice(),_c2=0;while(_q2.length){var _x=_q2.shift();if(_x.gs&&_c2===1){var _f=-1;for(var _k=0;_k<_q2.length;_k++)if(_q2[_k].sg&&!_q2[_k].gs){_f=_k;break}if(_f>=0)_o2.push(_q2.splice(_f,1)[0]);_c2=0}_o2.push(_x);_c2=_x.gs?1:(_c2+1)%2}order=_o2}
 if(window.fbFirst){try{order=window.fbFirst(order,t)}catch(_e){}}
+if(window.kCbSink){try{order=window.kCbSink(order,t)}catch(_e){}}
 var CARDS=[];
 order.forEach(function(x){var i=x[0],o=items[i];
 var sk="SKU: "+esc(o.SKU!==undefined&&o.SKU!==null&&o.SKU!==""?o.SKU:0);
@@ -1756,7 +1790,7 @@ if(!n||m.length!==10||(byD==="home"&&(!a||!c||pc.length!==6))){sendBuy();return}
 var nm=(u&&u.n)?u.n:n;
 var R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));
 var d=document.getElementById("kcf");if(!d){d=document.createElement("div");d.id="kcf";d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;font-family:inherit";document.body.appendChild(d)}
-d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:22px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="font-size:19px;font-weight:900;line-height:1.5;word-break:break-word"><span style="color:#fb641b">'+esc(nm)+'</span>,<br>आप ये ऑर्डर बुक कर रहे हैं</div><div style="margin:12px 0 4px;font-size:15px;font-weight:700;word-break:break-word">'+esc(o.Item)+'</div><div style="font-size:14px;color:#555">मात्रा: '+byQ+(R!==null?' · कुल रकम: <b>'+inr(kmTot(R))+'</b>'+(codFee(1)?'<div style="font-size:12px;color:#666;margin-top:3px">(कैश ऑन डिलीवरी चार्ज '+inr(codFee(R*byQ))+' सहित)</div>':''):'')+'</div><div style="margin-top:12px;font-size:12px;font-weight:700;color:#b45309;line-height:1.5">⚠ आप आइटम बुक करके बार-बार कैंसल करेंगे तो आपकी ID ब्लॉक हो जाएगी।</div><button id="kcfd" style="margin-top:18px;width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:15px;font-size:19px;font-weight:900">✅ Done</button><button id="kcfx" style="margin-top:10px;width:100%;background:#eee;color:#222;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700">← वापस</button></div>';
+d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:22px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="font-size:19px;font-weight:900;line-height:1.5;word-break:break-word"><span style="color:#fb641b">'+esc(nm)+'</span>,<br>आप ये ऑर्डर बुक कर रहे हैं</div><div style="margin:12px 0 4px;font-size:15px;font-weight:700;word-break:break-word">'+esc(window.kvItemName?kvItemName(o):o.Item)+'</div><div style="font-size:14px;color:#555">मात्रा: '+byQ+(R!==null?' · कुल रकम: <b>'+inr(kmTot(R))+'</b>'+(codFee(1)?'<div style="font-size:12px;color:#666;margin-top:3px">(कैश ऑन डिलीवरी चार्ज '+inr(codFee(R*byQ))+' सहित)</div>':''):'')+'</div><div style="margin-top:12px;font-size:12px;font-weight:700;color:#b45309;line-height:1.5">⚠ आप आइटम बुक करके बार-बार कैंसल करेंगे तो आपकी ID ब्लॉक हो जाएगी।</div><button id="kcfd" style="margin-top:18px;width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:15px;font-size:19px;font-weight:900">✅ Done</button><button id="kcfx" style="margin-top:10px;width:100%;background:#eee;color:#222;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700">← वापस</button></div>';
 d.style.display="flex";
 document.getElementById("kcfx").onclick=function(){d.style.display="none"};
 document.getElementById("kcfd").onclick=function(){d.style.display="none";sendBuy()}}
@@ -1783,7 +1817,7 @@ var R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ)),M=(hasR(o)?numO
 var D=(R0===null?0:Math.round((R0-R)*byQ*100)/100);
 var ut=(document.getElementById("byu")||{value:""}).value.trim();
 (function(cb){if(pendNo)cb(pendNo);else getOrderNo(cb)})(function(no){pendNo="";var rz=window.KM_RZP||null;window.KM_RZP=null;if(byP==="Loan"&&window.KM_LOAN){nt=(nt?nt+" | ":"")+"LOAN "+KM_LOAN.id+" | "+KM_LOAN.months+" महीने | किस्त ₹"+KM_LOAN.emi+" | कुल वापसी ₹"+KM_LOAN.total}if(byP==="UPI"){nt=(nt?nt+" | ":"")+"PAID Online (Razorpay) | Pay ID: "+(rz?rz.pid:"")+" | RZP Order: "+(rz?rz.oid:"")+" | Ref: "+(no||"")}
-var L=["*KING MOBILE SHOP – नया ऑर्डर*"];if(no)L.push("*ऑर्डर नंबर: "+no+"*");L.push("","*आइटम:* "+o.Item);
+var L=["*KING MOBILE SHOP – नया ऑर्डर*"];if(no)L.push("*ऑर्डर नंबर: "+no+"*");L.push("","*आइटम:* "+(window.kvItemName?kvItemName(o):o.Item));
 if(o.SKU!==undefined&&o.SKU!==null&&o.SKU!=="")L.push("SKU: "+o.SKU);
 if(o.Warranty)L.push("Warranty: "+o.Warranty);
 L.push("मात्रा: "+byQ);
@@ -1797,7 +1831,7 @@ if(byD==="home"){L.push("लेना है: घर पर मँगवान�
 L.push("पेमेंट: "+(byP==="Udhaar"?"उधार":byP));
 if(kmDel()){L.push("डिलीवरी चार्ज: "+inr(kmDel())+" ("+KM_KM+" km)");nt=(nt?nt+" | ":"")+"डिलीवरी "+KM_KM+" km ₹"+kmDel()}if(kmShop())nt=(nt?nt+" | ":"")+"दुकान रेट";
 if(nt)L.push("नोट: "+nt);
-var ord={id:"KM"+Date.now().toString(36).toUpperCase(),no:no,time:new Date().toISOString(),status:"New",item:o.Item,sku:(o.SKU==null?"":String(o.SKU)),warranty:o.Warranty||"",mrate:(hasR(o)?String(mkStr(o)).replace(/,/g,""):(o.MRate==null?"":o.MRate)),rate:(R===null?"":R),qty:byQ,total:(R!==null?kmTot(R):""),cod:(R!==null&&byP==="Cash"?codFee(R*byQ):0),stock:(s==="Yes"?"है":s==="NO"?"नहीं है":""),name:n,mobile:m,delivery:(byD==="home"?"घर":"दुकान"),offer:D,address:a,city:c,pin:pc,payment:(byP==="Udhaar"?"उधार":byP),note:nt};if(window.BOXV){ord.boxv=BOXV.id}
+var ord={id:"KM"+Date.now().toString(36).toUpperCase(),no:no,time:new Date().toISOString(),status:"New",item:(window.kvItemName?kvItemName(o):o.Item),sku:(o.SKU==null?"":String(o.SKU)),warranty:o.Warranty||"",mrate:(hasR(o)?String(mkStr(o)).replace(/,/g,""):(o.MRate==null?"":o.MRate)),rate:(R===null?"":R),qty:byQ,total:(R!==null?kmTot(R):""),cod:(R!==null&&byP==="Cash"?codFee(R*byQ):0),stock:(s==="Yes"?"है":s==="NO"?"नहीं है":""),name:n,mobile:m,delivery:(byD==="home"?"घर":"दुकान"),offer:D,address:a,city:c,pin:pc,payment:(byP==="Udhaar"?"उधार":byP),note:nt};if(window.BOXV){ord.boxv=BOXV.id}
 if(byP==="Loan"&&window.KM_LOAN){ord.loan=KM_LOAN.id;window.KM_LOAN=null}pushOrder(ord,(o.Photos&&o.Photos[0])||"");try{if(o._fb&&window.fbBook)fbBook(o,byQ)}catch(e){}
 if(ord.boxv){setTimeout(function(){try{obLoad()}catch(e){}},2500);setTimeout(function(){try{obLoad()}catch(e){}},9000)}try{render()}catch(e){}try{if(curPg==="orders")drawOrders()}catch(e){}
 btn.disabled=false;btn.textContent="✅ Order Now";closeBuy()})}
@@ -1949,7 +1983,7 @@ if(u){ni.value=u.n||ni.value;mi.value=u.m;mi.readOnly=true}else mi.readOnly=fals
 /* Order bhejte hi: Orders page par jao */
 window.afterOrder=function(ord){closeBuy();closeDt();showPg("orders");
 kmOkDraw({pending:false,no:ord.no,item:ord.item,qty:ord.qty,total:fnum(ord.total),photo:ord.thumb||"",paid:/PAID Online/.test(ord.note||"")||ord.payment==="UPI",home:ord.delivery==="घर",addr:ord.address})};
-function kmOkPending(o,paid){var R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));kmOkDraw({pending:true,item:o.Item,qty:byQ,total:(R===null?null:((!paid&&byP!=="UPI")?kmTot(R):Math.round(((R*byQ+kmDel())+kmDel())*100)/100)),photo:(o.Photos&&o.Photos[0])||"",paid:!!paid||byP==="UPI",home:byD==="home"})}
+function kmOkPending(o,paid){var R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));kmOkDraw({pending:true,item:(window.kvItemName?kvItemName(o):o.Item),qty:byQ,total:(R===null?null:((!paid&&byP!=="UPI")?kmTot(R):Math.round(((R*byQ+kmDel())+kmDel())*100)/100)),photo:(o.Photos&&o.Photos[0])||"",paid:!!paid||byP==="UPI",home:byD==="home"})}
 function kmOkHide(){var d=document.getElementById("xok");d.classList.remove("on");d.innerHTML=""}
 var kmOkTm=null;
 function kmOkDraw(f){var d=document.getElementById("xok");clearTimeout(kmOkTm);
@@ -2728,7 +2762,7 @@ sendBuy=function(){
   var R=R0-offPU(R0,byQ),total=Math.round((R*byQ+kmDel())*100)/100;
   if(!(total>=1)){er("⚠ रकम सही नहीं है");return}
   er("");busy=true;bt(true,"⏳ पेमेंट खुल रहा है…");
-  (function try1(left){return post("/api/create-order",{amount:total,item:o.Item,sku:o.SKU==null?"":o.SKU,qty:byQ,name:n,mobile:m}).then(function(j){if(j&&!j.orderId&&/keys set nahi|Server error|HTTP 5/i.test(String(j.error||""))&&left>0)return new Promise(function(r){setTimeout(r,1200)}).then(function(){return try1(left-1)});return j},function(e){if(left>0)return new Promise(function(r){setTimeout(r,1200)}).then(function(){return try1(left-1)});throw e})})(2).then(function(j){
+  (function try1(left){return post("/api/create-order",{amount:total,item:(window.kvItemName?kvItemName(o):o.Item),sku:o.SKU==null?"":o.SKU,qty:byQ,name:n,mobile:m}).then(function(j){if(j&&!j.orderId&&/keys set nahi|Server error|HTTP 5/i.test(String(j.error||""))&&left>0)return new Promise(function(r){setTimeout(r,1200)}).then(function(){return try1(left-1)});return j},function(e){if(left>0)return new Promise(function(r){setTimeout(r,1200)}).then(function(){return try1(left-1)});throw e})})(2).then(function(j){
     if(!j||!j.orderId)throw new Error(j&&j.error||"order");
     bt(false,"✅ Order Now");openRzp(j,n,m,o)
   }).catch(function(e){busy=false;bt(false,"✅ Order Now");
@@ -3321,6 +3355,8 @@ window.kStripFb=function(list){return list.map(function(o){if(!o._fbo&&!o._fb)re
 /* dikhane wale tukde */
 window.fbBadge=function(o){var e=o&&o._fb;if(!e)return"";return'<div class="kfb"><span class="fi">\uD83D\uDD25</span><span>F/B</span><b data-fbt="'+esc(e.k)+'">'+fmtT(left(e))+'</b>'+(e.pcs>0?'<span class="kfp">'+Math.max(0,e.pcs-e.sold)+' piece बचे</span>':'')+'</div>'};
 window.fbBox=function(o){var e=o&&o._fb;if(!e)return"";return'<div class="kfbx"><div class="kfbh"><span class="fi">\uD83D\uDD25</span> F/B ऑफर चालू</div><div class="kfbm">ये आइटम सिर्फ़ <b>'+minTxt(e.tot)+'</b> के लिए है'+(e.pcs>0?' · कुल <b>'+e.pcs+' piece</b>':'')+'</div><div class="kfbt">⏱ बाकी समय: <b data-fbt="'+esc(e.k)+'">'+fmtT(left(e))+'</b>'+(e.pcs>0?' &nbsp;·&nbsp; \uD83D\uDED2 शेष दिन: <b>'+Math.max(0,e.pcs-e.sold)+'</b> piece':'')+'</div></div>'};
+window.fbLive=function(o){return!!(o&&o._fb&&live(o._fb))};
+window.fbMini=function(o){var e=o&&o._fb;if(!e)return"";return'<div class="cbtm">\u23F1 <b data-fbt="'+esc(e.k)+'">'+fmtT(left(e))+'</b>'+(e.pcs>0?' \u00B7 '+Math.max(0,e.pcs-e.sold)+' piece':'')+'</div>'};
 /* F/B wale item hamesha sabse upar (baaki sab pehle jaisa) */
 window.fbFirst=function(order,t){var L=liveList();if(!L.length)return order;
 L.sort(function(a,b){return a.end-b.end||(a.k<b.k?-1:1)});
@@ -3371,6 +3407,7 @@ function go(){pull();setInterval(pull,10000);setInterval(tick,10000);document.ad
 if(document.readyState==="complete")setTimeout(go,300);else window.addEventListener("load",function(){setTimeout(go,300)});
 })();
 </script>
+<script id="kcbjs">(function(){if(typeof render!=="function")return;var r0=render;render=function(){var r=r0.apply(this,arguments);try{drawCombo()}catch(e){}return r}})();</script>
 <script id="kphotojs">
 /* Notification ka link ...?sku=005 -> bilkul wahi SKU wala item Book Now par. Galat/milta-julta item kabhi nahi kholta.
    (?photo=link sirf tab, jab wo photo sirf EK hi item me ho) */
@@ -4031,7 +4068,7 @@ document.addEventListener("click",function(e){
   if(R===null){er.textContent="⚠ इस आइटम का रेट दुकान पर तय होगा, लोन अभी नहीं मिल सकता";return}
   var u=getUser();if(u&&u.m!==m){er.textContent="⚠ लोन सिर्फ़ Login वाले मोबाइल नंबर पर मिलेगा";return}
   er.textContent="";
-  kingLoanOpen({item:o.Item,sku:(o.SKU==null?"":String(o.SKU)),amount:Math.round((R*byQ+kmDel())*100)/100,onDone:function(r){window.KM_LOAN=r;byP="Loan";sendBuy()}});
+  kingLoanOpen({item:(window.kvItemName?kvItemName(o):o.Item),sku:(o.SKU==null?"":String(o.SKU)),amount:Math.round((R*byQ+kmDel())*100)/100,onDone:function(r){window.KM_LOAN=r;byP="Loan";sendBuy()}});
 });
 </script>
 <style id="kmloan1">
@@ -5010,3 +5047,137 @@ setInterval(function(){if(!document.hidden)try{tick()}catch(e){}},1000);
 @keyframes kmtrk{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 body.nh #kmtrust{display:none!important}
 </style>
+<style id="kvfkcss">
+#dtdots{display:none;justify-content:center;align-items:center;gap:8px;padding:10px 0 6px;background:#fff}
+#dtdots .kdt{display:block;width:6px;height:6px;border-radius:50%;background:#c4c7cd;transition:all .15s}
+#dtdots .kdt.n1{width:8px;height:8px}#dtdots .kdt.n2{width:7px;height:7px}
+#dtdots .kdt.on{width:13px;height:13px;background:#2874f0}
+#dti .kvs{margin:0 0 6px}
+#dti .kvh{font-size:17px;font-weight:800;color:#111;margin:12px 0 10px}
+#dti .kvh b{font-weight:500}
+#dti .kvr{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+#dti .kvr::-webkit-scrollbar{display:none}
+#dti .kcl{flex:none;width:68px;border:2px solid #d5d8de;border-radius:12px;background:#fff;padding:3px;text-align:center;color:#222}
+#dti .kcl.on{border:3px solid #111;padding:2px}
+#dti .kcl img{display:block;width:100%;height:82px;object-fit:contain;border-radius:8px;background:#f3f4f6}
+#dti .kcl .kph{display:flex;align-items:center;justify-content:center;height:82px;border-radius:8px;background:#f3f4f6;font-size:11px;font-weight:800;padding:2px;word-break:break-word}
+#dti .kcl small{display:block;font-size:10.5px;font-weight:700;line-height:1.2;margin-top:3px;word-break:break-word}
+#dti .kcl.no{opacity:.7}
+#dti .kvc{flex:none;min-width:138px;border:1.5px solid #d3d6dc;border-radius:12px;padding:10px 12px;background:#fff;text-align:left;color:#111}
+#dti .kvc.on{border:2.5px solid #333;background:#f4f4f4;padding:9px 11px}
+#dti .kvc .t{font-size:16px;font-weight:600;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #e3e5e9;white-space:nowrap}
+#dti .kvc .m{font-size:14px;color:#777}#dti .kvc .m i{font-style:normal;font-weight:800;color:#16a34a}#dti .kvc .m s{color:#777}
+#dti .kvc .p{font-size:18px;font-weight:800;color:#111;margin-top:2px}
+#dti .kvc.no{opacity:.7}#dti .kvc .cs{font-size:12px;font-weight:800;color:#1d4ed8;margin-top:2px}
+#dti .kfpx{margin:6px 0 4px}
+#dti .kftop{display:inline-block;background:linear-gradient(90deg,#7a1fd1,#c2189b);color:#fff;font-size:15px;font-weight:800;border-radius:6px;padding:5px 12px;margin-bottom:6px}
+#dti .kfrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+#dti .kfrow .kfd{font-size:clamp(24px,8vw,32px);font-weight:900;color:#16a34a}
+#dti .kfrow s{font-size:clamp(22px,7vw,28px);color:#666;text-decoration:line-through;text-decoration-thickness:2px}
+#dti .kfrow b{font-size:clamp(24px,8vw,32px);font-weight:900;color:#111}
+</style>
+<script id="kvfkjs">
+(function(){
+/* ===== Flipkart jaisa item page: photo ke neeche points, Selected Color (photo ke saath), Variant (GB+GB) cards, Flipkart jaisa rate ===== */
+var KVC={};
+function kvParse(o){
+ var raw=String(o&&o.Item!=null?o.Item:""),c=KVC[raw];if(c)return c;
+ var n=raw.replace(/\[[^\]]*\]/g," "),nums=[];
+ n=n.replace(/(\d{1,2})\s*\/\s*(\d{2,4})\s*(?:GB|TB)?/gi,function(m,a,b){a=+a;b=+b;if(a>=1&&a<=24&&b>=16&&b<=2048&&b>a){nums.push(b,a);return" "}return m});
+ n=n.replace(/(\d{1,4})\s*(GB|TB)\b(?:\s*(?:RAM|ROM|Storage|Internal))?/gi,function(m,a,u){nums.push(/tb/i.test(u)?+a*1024:+a);return" "});
+ n=n.replace(/\(\s*[+,\/\-&]*\s*\)/g," ").replace(/(^|\s)[+,\/&]+(?=\s|$)/g," ").replace(/\s+/g," ").trim().toLowerCase();
+ var u=[];nums.forEach(function(v){if(u.indexOf(v)<0)u.push(v)});u.sort(function(a,b){return b-a});
+ var lb=u.map(function(v){return(v>=1024&&v%1024===0)?(v/1024)+" TB":v+" GB"}).join(" + ");
+ c=KVC[raw]={key:n,label:lb,nums:u};return c}
+function kvGroup(o){var k=kvParse(o).key,sk=skuKey(o),G=[];
+ items.forEach(function(x,j){if(!x||(x.Videos&&x.Videos.length))return;if(kvParse(x).key===k||(sk&&skuKey(x)===sk))G.push(j)});return G}
+function lc(s){return String(s||"").toLowerCase()}
+function kvPrice(x){var p=offPct(x);return(hasR(x)?'<div class="m">'+(p?'<i>\u2193'+p+'%</i> <s>'+esc(mkStr(x))+'</s>':'&nbsp;')+'</div><div class="p">\u20B9'+fmtN(effRate(x.Rate))+'</div>':'<div class="m">&nbsp;</div><div class="p" style="font-size:13px">\u0930\u0947\u091F \u0926\u0941\u0915\u093E\u0928 \u092A\u0930</div>')}
+function kvRow(o){
+ var oi=items.indexOf(o);if(oi<0)return null;
+ var G=kvGroup(o),c0=colorOf(o),p0=kvParse(o),v0=p0.label,mc=window.kvMulti&&kvMulti(o);
+ if(mc)c0="";
+ if(!c0&&!v0&&!mc)return null;
+ var h=mc?kvMcHtml(o):"",colors=[],seen={};
+ G.forEach(function(j){var c=colorOf(items[j]);if(c&&!seen[lc(c)]){seen[lc(c)]=1;colors.push(c)}});
+ if(c0){
+  var th="";
+  colors.forEach(function(c){var best=-1;
+   G.forEach(function(j){var x=items[j];if(lc(colorOf(x))!==lc(c))return;
+    var sc=(j===oi?8:0)+(kvParse(x).label===v0?4:0)+(inStk(x)?2:0);if(best<0||sc>best.sc)best={j:j,sc:sc}});
+   var x=items[best.j],no=!inStk(x),on=lc(c)===lc(c0);
+   th+='<button type="button" class="kcl'+(on?' on':'')+(no?' no':'')+'" data-cv="'+best.j+'">'+((x.Photos&&x.Photos.length)?'<img src="'+esc(kth(x.Photos[0]))+'" alt="">':'<span class="kph">'+esc(c)+'</span>')+'<small>'+esc(c)+(no?' <i class="csn">Coming Soon</i>':'')+'</small></button>'});
+  h+='<div class="kvs"><div class="kvh">Selected Color: <b>'+esc(c0)+'</b></div><div class="kvr">'+th+'</div></div>'}
+ if(v0){
+  var vs=[];
+  G.forEach(function(j){var x=items[j];if(c0&&lc(colorOf(x))!==lc(c0))return;var p=kvParse(x);if(!p.label)return;
+   var sc=(j===oi?4:0)+(inStk(x)?2:0),e=null;vs.forEach(function(r){if(r.l===p.label)e=r});
+   if(!e)vs.push({l:p.label,j:j,sc:sc,n:p.nums});else if(sc>e.sc){e.j=j;e.sc=sc}});
+  vs.sort(function(a,b){return(a.n[0]||0)-(b.n[0]||0)||(a.n[1]||0)-(b.n[1]||0)});
+  var cd="";vs.forEach(function(r){var x=items[r.j],no=!inStk(x);
+   cd+='<button type="button" class="kvc'+(r.l===v0?' on':'')+(no?' no':'')+'" data-cv="'+r.j+'"><div class="t">'+esc(r.l)+'</div>'+kvPrice(x)+(no?'<div class="cs">Coming Soon</div>':'')+'</button>'});
+  h+='<div class="kvs"><div class="kvh">Variant: <b>'+esc(v0)+'</b></div><div class="kvr">'+cd+'</div></div>'}
+ return h}
+var _cr=colorRow;colorRow=function(o){var r=null;try{r=kvRow(o)}catch(e){r=null}return r==null?_cr(o):r};
+/* Flipkart jaisa rate: ↓39%  45,999  ₹27,999 + "Top Discount of the Sale" */
+function kvPost(){if(typeof dtI==="undefined"||dtI<0)return;var o=items[dtI],d=document.getElementById("dti");if(!o||!d)return;
+ var fp=d.querySelector(".fkp");
+ if(fp&&hasR(o)){var pc=offPct(o),mx=0;items.forEach(function(x){var p=offPct(x);if(p>mx)mx=p});
+  var x=document.createElement("div");x.className="kfpx";
+  x.innerHTML=(pc>0&&pc>=mx?'<div class="kftop">Top Discount of the Sale</div>':'')+'<div class="kfrow">'+(pc?'<span class="kfd">\u2193'+pc+'%</span><s>'+esc(mkStr(o))+'</s>':'')+'<b>\u20B9'+fmtN(effRate(o.Rate))+'</b></div>';
+  fp.parentNode.replaceChild(x,fp)}
+ kvDots()}
+function kvPaint(i){var el=document.getElementById("dtdots");if(!el)return;var a=el.children;for(var k=0;k<a.length;k++){var d=Math.abs(k-i);a[k].className="kdt"+(d===0?" on":d===1?" n1":d===2?" n2":" n3")}}
+function kvDots(){var g=document.getElementById("dtg");if(!g)return;var n=g.querySelectorAll(".dsl:not(.dno)").length,el=document.getElementById("dtdots");
+ if(!el){el=document.createElement("div");el.id="dtdots";g.parentNode.insertBefore(el,g.nextSibling);
+  el.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-kd]");if(t)g.scrollTo({left:(+t.getAttribute("data-kd"))*g.clientWidth,behavior:"smooth"})})}
+ if(n<2){el.style.display="none";el.innerHTML="";return}
+ var h="";for(var k=0;k<n;k++)h+='<span class="kdt" data-kd="'+k+'"></span>';el.innerHTML=h;el.style.display="flex";kvPaint(0);
+ if(!g._kvb){g._kvb=1;g.addEventListener("scroll",function(){kvPaint(Math.round(g.scrollLeft/Math.max(1,g.clientWidth)))},{passive:true})}}
+var _dF=drawDt;drawDt=function(){var r=_dF.apply(this,arguments);try{kvPost()}catch(e){}return r};
+window.kvParse=kvParse;
+})();
+</script>
+<style id="kvmccss">
+#dti .kmcr,#by .kmcr{flex-wrap:wrap;overflow:visible}
+.kmc{display:inline-flex;align-items:center;gap:8px;border:2px solid #d5d8de;background:#fff;color:#111;border-radius:999px;padding:7px 14px 7px 8px;font-size:15px;font-weight:800}
+.kmc .sw{width:24px;height:24px;border-radius:50%;border:1.5px solid #b9bec7;flex:none}
+.kmc.on{border:3px solid #111;padding:6px 13px 6px 7px;background:#f4f4f4}
+#dti .kneed,#by .kneed{color:#d32f2f;font-weight:800}
+#dti .kvmc.need{outline:3px solid #d32f2f;outline-offset:4px;border-radius:12px;animation:kmshake .4s 2}
+@keyframes kmshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#by .kvby{margin:10px 0 2px;padding-top:8px;border-top:1px dashed #d5d8de}
+#by .kvby .kvh{font-size:15px;font-weight:800;margin:0 0 8px}
+#by .kvby .kvr{display:flex;gap:8px}
+</style>
+<script id="kvmcjs">
+(function(){
+/* ===== Ek hi item, kai rang: naam me [Red, Yellow, Blue] (ya | se) likho -> grahak rang chunkar hi order kar sakta hai; order me wahi rang jata hai ===== */
+var SEL={};window.KV_SEL=SEL;
+function colors(o){var m=/\[([^\]]+)\]/.exec(String(o&&o.Item!=null?o.Item:""));if(!m)return[];var a=m[1].split(/\s*[,|]\s*/),r=[];a.forEach(function(c){c=c.trim();if(c&&r.indexOf(c)<0)r.push(c)});return r}
+function kvMulti(o){return colors(o).length>=2}
+function key(o){return String(o.Item==null?"":o.Item).trim().toLowerCase()+"|"+String(o.SKU==null?"":o.SKU).trim().toLowerCase()}
+function sel(o){var c=SEL[key(o)];return(c&&colors(o).indexOf(c)>=0)?c:""}
+window.kvMulti=kvMulti;
+window.kvItemName=function(o){var c=o&&kvMulti(o)?sel(o):"";return c?String(o.Item).replace(/\[[^\]]*\]/,"["+c+"]"):(o?o.Item:"")};
+var SW={red:"#e53935",blue:"#1e63e9",black:"#111111",white:"#ffffff",green:"#2e9e4f",yellow:"#f6c90e",pink:"#ec6fa8",purple:"#7b3fb5",orange:"#f57c00",grey:"#8a8f98",gray:"#8a8f98",silver:"#c0c4cc",gold:"#d4af37",golden:"#d4af37",brown:"#7a4a2a",maroon:"#800000",navy:"#14284b",sky:"#5bb8f0",cyan:"#19c3d8",teal:"#0d8a8a",beige:"#e6d3b3",violet:"#7b3fb5",
+"\u0932\u093E\u0932":"#e53935","\u0928\u0940\u0932\u093E":"#1e63e9","\u0915\u093E\u0932\u093E":"#111111","\u0938\u092B\u0947\u0926":"#ffffff","\u0938\u092B\u093C\u0947\u0926":"#ffffff","\u0939\u0930\u093E":"#2e9e4f","\u092A\u0940\u0932\u093E":"#f6c90e","\u0917\u0941\u0932\u093E\u092C\u0940":"#ec6fa8","\u092C\u0948\u0902\u0917\u0928\u0940":"#7b3fb5","\u0928\u093E\u0930\u0902\u0917\u0940":"#f57c00","\u092D\u0942\u0930\u093E":"#7a4a2a","\u0938\u093F\u0932\u094D\u0935\u0930":"#c0c4cc","\u0917\u094B\u0932\u094D\u0921\u0928":"#d4af37","\u0938\u0941\u0928\u0939\u0930\u093E":"#d4af37","\u0917\u094D\u0930\u0947":"#8a8f98"};
+function sw(c){var w=String(c).toLowerCase().split(/[\s\-_]+/),k;if(SW[String(c).toLowerCase()])return SW[String(c).toLowerCase()];for(k=w.length-1;k>=0;k--)if(SW[w[k]])return SW[w[k]];return"#cfd3da"}
+function chips(o){var s0=sel(o);return colors(o).map(function(c){return'<button type="button" class="kmc'+(c===s0?' on':'')+'" data-kc="'+esc(c)+'"><span class="sw" style="background:'+sw(c)+'"></span>'+esc(c)+'</button>'}).join("")}
+window.kvMcHtml=function(o){var s0=sel(o);return'<div class="kvs kvmc"><div class="kvh">'+(s0?'Selected Color: <b>'+esc(s0)+'</b>':'Select Color: <b class="kneed">\u092A\u0939\u0932\u0947 \u0930\u0902\u0917 \u091A\u0941\u0928\u093F\u090F</b>')+'</div><div class="kvr kmcr">'+chips(o)+'</div></div>'};
+function refresh(){var by=document.getElementById("by"),byOn=by&&by.classList.contains("on");
+ if(typeof dtI!=="undefined"&&dtI>=0&&items[dtI]){var e=document.querySelector("#dti .kvmc");if(e){var t=document.createElement("div");t.innerHTML=kvMcHtml(items[dtI]);e.parentNode.replaceChild(t.firstChild,e)}}
+ if(byOn&&typeof byI!=="undefined"&&byI>=0)drawBy()}
+document.addEventListener("click",function(ev){var b=ev.target&&ev.target.closest?ev.target.closest("[data-kc]"):null;if(!b)return;
+ var by=document.getElementById("by"),o=(by&&by.classList.contains("on")&&byI>=0)?items[byI]:items[dtI];if(!o)return;
+ SEL[key(o)]=b.getAttribute("data-kc");refresh()});
+function need(){var e=document.querySelector("#dti .kvmc");if(!e)return;e.classList.add("need");try{e.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}setTimeout(function(){e.classList.remove("need")},1800)}
+/* rang chune bina order nahi: Buy now dabane par rang wali patti hilti hai */
+var _oB=openBuy;openBuy=function(i){var o=items[i];if(o&&kvMulti(o)&&!sel(o)){var dt=document.getElementById("dt");if(dtI!==i||!dt||!dt.classList.contains("on")){openDt(i);setTimeout(need,250)}else need();return}return _oB.apply(this,arguments)};
+var _sB=sendBuy;sendBuy=function(){var o=items[byI];if(o&&kvMulti(o)&&!sel(o)){var er=document.getElementById("byerr");if(er)er.textContent="\u26A0 \u092A\u0939\u0932\u0947 \u0930\u0902\u0917 \u091A\u0941\u0928\u093F\u090F";return}return _sB.apply(this,arguments)};
+/* booking page par bhi rang dikhe (aur badla ja sake) */
+var _dB=drawBy;drawBy=function(){var r=_dB.apply(this,arguments);try{var o=items[byI],e=document.getElementById("bysum");if(o&&e&&kvMulti(o)){var s0=sel(o);e.insertAdjacentHTML("beforeend",'<div class="kvby"><div class="kvh">\uD83C\uDFA8 \u0930\u0902\u0917: <b>'+(s0?esc(s0):'<span class="kneed">\u091A\u0941\u0928\u093F\u090F</span>')+'</b></div><div class="kvr kmcr">'+chips(o)+'</div></div>')}}catch(x){}return r};
+/* order ho jaane ke baad chuna hua rang saaf, agli baar phir se chunna hoga */
+var _pO=pushOrder;pushOrder=function(ord,ph){var r=_pO.apply(this,arguments);try{var o=items[byI];if(o)delete SEL[key(o)]}catch(x){}return r};
+})();
+</script>
