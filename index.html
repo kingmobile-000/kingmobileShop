@@ -3381,15 +3381,16 @@ if(home)items.forEach(function(o,i){if(!inO[i]&&o._fb&&live(o._fb)&&o.Photos&&o.
 var rk=function(x){var e=items[x[0]]._fb;for(var i=0;i<L.length;i++)if(L[i].k===e.k)return i;return 0};
 top.sort(function(a,b){return rk(a)-rk(b)||a[0]-b[0]});
 return top.concat(rest)};
+/* F/B item seedha Book Now par (variant wale item me openBuy khud chunne ko kehta hai) */
+function fbOpen(k){try{for(var i=0;i<items.length;i++)if(sKey(items[i])===k){openBuy(i);return}}catch(e){}}
 /* upar-neeche aane wala notification jaisa card */
-function toast(){var el=document.getElementById("kfbn"),L=liveList().filter(function(e){return!DIS[e.k]});
+function toast(){var el=document.getElementById("kfbn"),L=liveList().filter(function(e){return!(DIS[e.k]&&Date.now()-DIS[e.k]<3600000)});
 if(!L.length){if(el)el.style.display="none";return}
 var e=L[Math.floor(Date.now()/6000)%L.length];
 if(!el){el=document.createElement("div");el.id="kfbn";document.body.appendChild(el);
- el.addEventListener("click",function(ev){var x=ev.target.closest&&ev.target.closest(".x");if(x){var k=el.getAttribute("data-k");DIS[k]=1;try{sessionStorage.setItem("kms_fb_x",JSON.stringify(DIS))}catch(a){}toast();return}
+ el.addEventListener("click",function(ev){var x=ev.target.closest&&ev.target.closest(".x");if(x){var k=el.getAttribute("data-k");DIS[k]=Date.now();try{sessionStorage.setItem("kms_fb_x",JSON.stringify(DIS))}catch(a){}toast();return}
  var p=ev.target.closest&&ev.target.closest("[data-fbperm]");if(p){ev.preventDefault();try{Notification.requestPermission().then(function(){toast()})}catch(a){}return}
- var b=ev.target.closest&&ev.target.closest(".bd");if(b){var k2=el.getAttribute("data-k"),it=null;try{for(var i=0;i<items.length;i++)if(sKey(items[i])===k2){it=items[i];break}}catch(a){}
-  if(it){try{var q=document.getElementById("q");q.value=String(it.Item).split(" \u2013 ")[0];render();window.scrollTo(0,0)}catch(a){}}}});}
+ var b=ev.target.closest&&ev.target.closest(".bd,.ic");if(b)fbOpen(el.getAttribute("data-k"))});}
 if(el.getAttribute("data-k")!==e.k){el.setAttribute("data-k",e.k);
  var canP=false;try{canP=("Notification" in window)&&Notification.permission==="default"}catch(x){}
  el.innerHTML='<div class="ic fi">\uD83D\uDD25</div><div class="bd"><div class="t1">F/B ऑफर चालू!</div><div class="t2"></div><div class="t3"></div></div><button class="x" type="button" aria-label="बंद">✕</button>';
@@ -3400,7 +3401,8 @@ el.querySelector(".t2").innerHTML=esc(nameOf(e))+' — <b>₹'+fmtN(e.r)+'</b> �
 function sysNote(e){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
 var t="\uD83D\uDD25 F/B ऑफर: "+nameOf(e),b="₹"+fmtN(e.r)+" • "+minTxt(e.tot);
 var tg="fb"+e.k;
-if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(g){if(g&&g.showNotification)g.showNotification(t,{body:b,tag:tg});else new Notification(t,{body:b,tag:tg})}).catch(function(){try{new Notification(t,{body:b,tag:tg})}catch(x){}})}else new Notification(t,{body:b,tag:tg})}catch(x){}}
+function mk(){var n=new Notification(t,{body:b,tag:tg});n.onclick=function(){window.focus();fbOpen(e.k);n.close()}}
+if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(g){if(g&&g.showNotification)g.showNotification(t,{body:b,tag:tg});else mk()}).catch(function(){try{mk()}catch(x){}})}else mk()}catch(x){}}
 function notifyNew(){var seen={};try{seen=JSON.parse(localStorage.getItem("kms_fb_seen")||"{}")||{}}catch(e){}var ch=false;
 liveList().forEach(function(e){var id=e.k+"|"+Math.round((e.end-(e.tot||0)*60000)/60000);if(!seen[id]){seen[id]=Date.now();ch=true;sysNote(e)}});
 if(ch){var n=0,o={};Object.keys(seen).sort(function(a,b){return seen[b]-seen[a]}).slice(0,30).forEach(function(k){o[k]=seen[k]});try{localStorage.setItem("kms_fb_seen",JSON.stringify(o))}catch(e){}}}
@@ -3435,7 +3437,7 @@ function find(){if(typeof items==="undefined"||!items||!items.length)return null
 if(sku){var s=sku.toLowerCase();for(i=0;i<items.length;i++){var k=items[i].SKU;if(k!=null&&String(k).trim().toLowerCase()===s)r.push(i)}}
 else{var id=pid(ph);for(i=0;i<items.length;i++){var P=items[i].Photos||[];for(var j=0;j<P.length;j++)if(pid(P[j])===id){r.push(i);break}}}
 return r}
-var n=0;function go(){(function t(){var r=find();if(r&&r.length===1){try{openBuy(r[0])}catch(e){}return}
+var n=0;function go(){(function t(){var r=find();if(r&&r.length&&(sku||r.length===1)){try{openBuy(r[0])}catch(e){}return}
 if(r&&r.length>1)return;/* ek se zyada item: andaze se kuch nahi kholta */
 if(++n<80)setTimeout(t,500)})()}
 if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
@@ -3476,6 +3478,24 @@ const firebaseConfig = {
   const button = document.getElementById("enable-push");
   const status = document.getElementById("push-status");
 
+  async function saveToken(token) {
+    const base = String((typeof FB_URL !== "undefined" && FB_URL) || (typeof FB_URL_DEFAULT !== "undefined" && FB_URL_DEFAULT) || "").split("?")[0];
+    if (!base) throw new Error("Server का लिंक नहीं मिला।");
+    const r = await fetch(base + "?fbtok=1&t=" + encodeURIComponent(token));
+    const j = await r.json();
+    if (!j.ok) throw new Error("Subscription save नहीं हो पाया।");
+  }
+
+  /* Allow पहले दे चुके ग्राहक का token हर बार चुपचाप ताज़ा कर दो (token बदल जाए तो भी नोटिफिकेशन चलता रहे) */
+  (async () => {
+    try {
+      if (!("Notification" in window) || Notification.permission !== "granted" || !(await isSupported())) return;
+      const sw = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+      const tk = await getToken(getMessaging(initializeApp(firebaseConfig)), { vapidKey, serviceWorkerRegistration: sw });
+      if (tk) { await saveToken(tk); button.textContent = "✓ Notifications चालू हैं"; button.disabled = true; }
+    } catch (e) { console.warn(e); }
+  })();
+
   button.addEventListener("click", async () => {
     button.disabled = true;
     status.textContent = "कृपया प्रतीक्षा करें...";
@@ -3509,15 +3529,7 @@ const firebaseConfig = {
         throw new Error("FCM token नहीं मिला।");
       }
 
-      const response = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token })
-      });
-
-      if (!response.ok) {
-        throw new Error("Subscription save नहीं हो पाया।");
-      }
+      await saveToken(token);
 
       status.textContent = "Notifications सफलतापूर्वक चालू हो गईं!";
       button.textContent = "✓ Notifications चालू हैं";
@@ -4947,9 +4959,9 @@ function isRep(o){if(!o)return false;try{return RE.test(String(o.Item||""))||RE.
 function cur(){return byI>=0&&isRep(items[byI])}
 function g(i){return document.getElementById(i)}
 function rate(){var o=items[byI],r=o?kmPlus(numOf(o.Rate)):null;return r===null?"":inr((r-offPU(r,byQ))*byQ)}
-function text(amt){return "यह <b>रिपेयरिंग वाला आइटम</b> है। <b>यह घर पर डिलीवर नहीं होगा।</b><br>रिपेयरिंग सिर्फ़ शॉप पर उपलब्ध है, इसलिए आपको <b>शॉप पर आकर</b> यह काम करवाना होगा।<br>यहाँ से बुक कीजिए और शॉप पर इसी रेट"+(amt?" <b>("+amt+")</b>":"")+" में रिपेयर होकर मिलेगा।<br>⏰ <b>24 घंटे के अंदर आइए</b>, वरना बुकिंग अपने-आप रद्द हो जाएगी।<br>पेमेंट शॉप पर ही होगा।<br><b style=\"color:#dc2626\">⚠ यह आपको दुकान पर ही रिपेयर करवाना पड़ेगा।<br>⏳ बुक करने के 45 मिनट बाद आपका ऑर्डर मान्य होगा।</b><br>📍 KING MOBILE SHOP, हुसैनगंज"}
+function text(amt){return "यह एक <b>रिपेयर सर्विस</b> है, इसलिए <b>होम डिलीवरी उपलब्ध नहीं है।</b><br><b>रिपेयरिंग सर्विस शॉप पर ही होती है, इसलिए आपको शॉप आना अनिवार्य है।</b> कृपया अपना डिवाइस साथ लेकर आएँ।<br>अभी बुकिंग कीजिए। आपके मोबाइल का पार्ट शॉप पर ही बदला जाएगा, और वह भी इसी दर"+(amt?" <b>("+amt+")</b>":"")+" पर।<br>⏰ कृपया बुकिंग के <b>24 घंटे के भीतर</b> शॉप पर आएँ, अन्यथा बुकिंग स्वतः रद्द हो जाएगी।<br>भुगतान शॉप पर ही स्वीकार किया जाएगा।<br><b style=\"color:#dc2626\">⚠ रिपेयर की प्रक्रिया केवल शॉप पर ही पूरी की जाएगी।<br>⏳ बुकिंग के 45 मिनट बाद आपका ऑर्डर पुष्ट (कन्फ़र्म) माना जाएगा।</b><br>📍 KING MOBILE SHOP, हुसैनगंज"}
 function pop(yes,onYes){var d=g("kmrpop");if(!d){d=document.createElement("div");d.id="kmrpop";d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto";document.body.appendChild(d)}
-d.innerHTML='<div role="alertdialog" style="background:#fff;color:#111;border-radius:16px;padding:20px 16px;width:100%;max-width:380px;max-height:100%;overflow:auto;text-align:center"><div style="font-size:21px;font-weight:900;color:#dc2626">⚠ शॉप पर आना ज़रूरी है</div><div class="kmrbox">'+text(rate())+'</div><button type="button" id="kmry" style="width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:900">'+yes+'</button><button type="button" id="kmrn" style="margin-top:9px;width:100%;background:#eee;color:#222;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700">← वापस</button></div>';
+d.innerHTML='<div role="alertdialog" style="background:#fff;color:#111;border-radius:16px;padding:20px 16px;width:100%;max-width:380px;max-height:100%;overflow:auto;text-align:center"><div style="font-size:21px;font-weight:900;color:#dc2626">🛠 शॉप पर आना अनिवार्य है</div><div class="kmrbox">'+text(rate())+'</div><button type="button" id="kmry" style="width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:900">'+yes+'</button><button type="button" id="kmrn" style="margin-top:9px;width:100%;background:#eee;color:#222;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700">← वापस</button></div>';
 d.style.display="flex";
 g("kmry").onclick=function(){d.style.display="none";if(onYes)onYes()};
 g("kmrn").onclick=function(){d.style.display="none";if(!onYes)closeBuy()}}
@@ -4960,31 +4972,31 @@ var _draw=drawBy;drawBy=function(){
  if(cur()){byP="शॉप पर पेमेंट";window.BOXV=null}
  var r=_draw.apply(this,arguments),rep=cur(),b=g("kmrinfo"),t=g("byt");
  document.body.classList.toggle("kmrep",rep);
- if(!rep){var s0=g("bysend");if(s0&&s0.textContent==="🔧 बुक करें")s0.textContent="✅ Order Now";if(b)b.remove();if(t&&t.value.indexOf(NOTE)===0)t.value=t.value.slice(NOTE.length).replace(/^ \| /,"");return r}
- force();var sb=g("bysend");if(sb&&!sb.disabled)sb.textContent="🔧 बुक करें";
+ if(!rep){var s0=g("bysend");if(s0&&s0.textContent==="🔧 सर्विस बुक करें")s0.textContent="✅ Order Now";if(b)b.remove();if(t&&t.value.indexOf(NOTE)===0)t.value=t.value.slice(NOTE.length).replace(/^ \| /,"");return r}
+ force();var sb=g("bysend");if(sb&&!sb.disabled)sb.textContent="🔧 सर्विस बुक करें";
  if(!b){b=document.createElement("div");b.id="kmrinfo";b.className="kmrbox";var s=g("bysum");s.parentNode.insertBefore(b,s.nextSibling)}
  var h=text(rate());if(b.getAttribute("data-h")!==h){b.innerHTML=h;b.setAttribute("data-h",h)}
- Array.prototype.forEach.call(document.querySelectorAll("#bypd .byr"),function(x){var s=x.querySelectorAll("span");if(s.length===2&&/^(डिलीवरी|Delivery)/.test(s[0].textContent))s[1].textContent="नहीं – शॉप विज़िट"});
+ Array.prototype.forEach.call(document.querySelectorAll("#bypd .byr"),function(x){var s=x.querySelectorAll("span");if(s.length===2&&/^(डिलीवरी|Delivery)/.test(s[0].textContent))s[1].textContent="उपलब्ध नहीं – शॉप विज़िट"});
  return r};
 var _open=openBuy;openBuy=function(i){var r=_open.apply(this,arguments);if(cur()){drawBy();pop("✅ समझ गया, शॉप पर आऊँगा")}else document.body.classList.remove("kmrep");return r};
 /* रिपेयरिंग बुकिंग में भी पूरा पता ज़रूरी (डिलीवरी फिर भी नहीं) */
-function noAddr(){var L=[["bya",!g("bya").value.trim(),"⚠ मकान नंबर / गली / मोहल्ला लिखिए"],["byc",!g("byc").value.trim(),"⚠ गाँव / शहर लिखिए"],["byp",g("byp").value.replace(/\D/g,"").length!==6,"⚠ पिनकोड 6 अंक का होना चाहिए"]];
+function noAddr(){var L=[["bya",!g("bya").value.trim(),"⚠ कृपया मकान नंबर / गली / मोहल्ला दर्ज करें"],["byc",!g("byc").value.trim(),"⚠ कृपया गाँव / शहर दर्ज करें"],["byp",g("byp").value.replace(/\D/g,"").length!==6,"⚠ कृपया 6 अंकों का सही पिनकोड दर्ज करें"]];
  for(var i=0;i<L.length;i++)if(L[i][1]){g("byerr").textContent=L[i][2];g(L[i][0]).focus();return true}return false}
 var _conf=confirmBuy;confirmBuy=function(){if(!cur())return _conf.apply(this,arguments);force();
  var n=g("byn").value.trim(),m=g("bym").value.replace(/\D/g,"");if(!n||m.length<10){sendBuy();return}
  if(noAddr())return;
- pop("हाँ, 24 घंटे में आऊँगा – बुक करें",function(){sendBuy()})};
+ pop("सहमत हूँ, 24 घंटे में शॉप आऊँगा – बुक करें",function(){sendBuy()})};
 var _send=sendBuy;sendBuy=function(){if(cur()){force();if(g("byn").value.trim()&&noAddr())return}return _send.apply(this,arguments)};
 /* कार्ड, आइटम पेज और बटन पर निशान */
 function badge(){
  Array.prototype.forEach.call(document.querySelectorAll(".cd[data-it]"),function(c){var rep=isRep(items[+c.getAttribute("data-it")]),b=c.querySelector(".kmrb");
-  if(rep&&!b){b=document.createElement("div");b.className="kmrb";b.textContent="🔧 With Repairing – शॉप पर";var k=c.querySelector(".kc");if(k)k.parentNode.insertBefore(b,k.nextSibling);else c.insertBefore(b,c.firstChild)}else if(!rep&&b)b.remove()});
+  if(rep&&!b){b=document.createElement("div");b.className="kmrb";b.textContent="🔧 रिपेयर सर्विस · शॉप पर";var k=c.querySelector(".kc");if(k)k.parentNode.insertBefore(b,k.nextSibling);else c.insertBefore(b,c.firstChild)}else if(!rep&&b)b.remove()});
  var d=g("dti");if(!d||dtI<0)return;var x=g("kmrdt");
  if(!isRep(items[dtI])){if(x)x.remove();return}
- if(!x){x=document.createElement("div");x.id="kmrdt";x.className="kmrbox";x.innerHTML="🔧 With Repairing<br>"+text("");var at=d.querySelector(".dbt");if(at)d.insertBefore(x,at);else d.appendChild(x)}
- var bt=g("dbuy");if(bt&&bt.textContent.indexOf("शॉप")<0)bt.textContent="🔧 बुक करें – शॉप पर कराएँ"}
+ if(!x){x=document.createElement("div");x.id="kmrdt";x.className="kmrbox";x.innerHTML="🔧 रिपेयर सर्विस<br>"+text("");var at=d.querySelector(".dbt");if(at)d.insertBefore(x,at);else d.appendChild(x)}
+ var bt=g("dbuy");if(bt&&bt.textContent.indexOf("रिपेयर सर्विस")<0)bt.textContent="🔧 रिपेयर सर्विस बुक करें"}
 var _dt=drawDt;drawDt=function(){var r=_dt.apply(this,arguments);try{badge()}catch(e){}return r};
-var _od=drawOd;drawOd=function(){var r=_od.apply(this,arguments);try{var o=findOrd(odId),d=g("xod");if(o&&d&&RE.test(String(o.item||"")+" "+String(o.note||""))&&!d.querySelector(".kmrbox")){var x=document.createElement("div");x.className="kmrbox";x.innerHTML="🔧 रिपेयरिंग बुकिंग – होम डिलीवरी नहीं। बुकिंग के <b>24 घंटे के अंदर</b> शॉप पर आइए, वरना बुकिंग रद्द हो जाएगी।";d.insertBefore(x,d.firstChild)}}catch(e){}return r};
+var _od=drawOd;drawOd=function(){var r=_od.apply(this,arguments);try{var o=findOrd(odId),d=g("xod");if(o&&d&&RE.test(String(o.item||"")+" "+String(o.note||""))&&!d.querySelector(".kmrbox")){var x=document.createElement("div");x.className="kmrbox";x.innerHTML="🔧 रिपेयर सर्विस बुकिंग – होम डिलीवरी उपलब्ध नहीं। कृपया बुकिंग के <b>24 घंटे के भीतर</b> शॉप पर पधारें, अन्यथा बुकिंग स्वतः रद्द हो जाएगी।";d.insertBefore(x,d.firstChild)}}catch(e){}return r};
 /* 🚚 सामान्य आइटम: दूरी के हिसाब से डिलीवरी चार्ज साफ़-साफ़ */
 var _dc=drawBy;drawBy=function(){var r=_dc.apply(this,arguments);try{var x=g("kmdcbox"),o=items[byI],p=o?parseFloat(String(o.Rate).replace(/,/g,"")):NaN;
  if(!o||cur()||kmShop()||isNaN(p)){if(x)x.remove();return r}
@@ -5000,12 +5012,12 @@ window.kmRepLbl=function(o,s){if(!repO(o))return SL[s]||s;if(s==="Done")return"D
 var _od2=drawOd;drawOd=function(){var r=_od2.apply(this,arguments);try{var o=findOrd(odId),d=g("xod");if(!o||!d||!repO(o))return r;
  var s=normSt(o.status),dn=s==="Done",cn=s==="Cancelled"||s==="DelCancelled",t=d.querySelector(".xtk"),fd=hget(o).Done||o.upd;
  if(t)t.innerHTML='<div class="xs on'+(dn||cn?' nx':' cur')+'"><i></i>Order Confirmed<small>'+esc(fdt(o.time))+'</small></div><div class="xs'+(dn?' on cur':cn?' bad nx':'')+'"><i></i>'+(dn?'Done':cn?'Cancelled':'Done / Cancel')+((dn||cn)&&fd?'<small>'+esc(fdt(fd))+'</small>':'')+'</div>';
- Array.prototype.forEach.call(d.querySelectorAll(".xbox.g"),function(x){if(/डिलीवर/.test(x.textContent))x.innerHTML="✅ आपका रिपेयरिंग का काम हो गया (Done)। धन्यवाद!"});
+ Array.prototype.forEach.call(d.querySelectorAll(".xbox.g"),function(x){if(/डिलीवर/.test(x.textContent))x.innerHTML="✅ आपकी रिपेयर सर्विस पूर्ण हो गई है। धन्यवाद!"});
  var R=fnum(o.rate),q=fnum(o.qty)||1;
  Array.prototype.forEach.call(d.querySelectorAll(".xkv"),function(x){var p=x.querySelectorAll("span");if(p.length!==2)return;var k=p[0].textContent;
   if(/कैश ऑन डिलीवरी|Cash on Delivery/i.test(k)){x.remove();return}
   if(/^(कुल रकम|Total)/.test(k)&&R!==null)p[1].textContent=inr(R*q);
-  if(/^सामान/.test(k))p[1].textContent="🏪 शॉप पर आकर रिपेयर कराना"})}catch(e){}return r};
+  if(/^सामान/.test(k))p[1].textContent="🏬 शॉप पर रिपेयर सर्विस"})}catch(e){}return r};
 })();
 </script>
 
@@ -5018,7 +5030,7 @@ var _od2=drawOd;drawOd=function(){var r=_od2.apply(this,arguments);try{var o=fin
 <script id="kmrl-js">
 /* With Repairing आइटम: रेट के ऊपर "With Repairing Rs" लिखा आए (आइटम + रिपेयरिंग का कुल रेट) */
 (function(){
-var RE=/with[\s\-_]*repair|विथ\s*रिपेयर/i,LBL="🔧 With Repairing Rs";
+var RE=/with[\s\-_]*repair|विथ\s*रिपेयर/i,LBL="🔧 रिपेयर सहित कुल मूल्य";
 function g(i){return document.getElementById(i)}
 function isRep(o){if(!o)return false;try{return RE.test(String(o.Item||""))||RE.test(String(catLabel(o)||""))}catch(e){return false}}
 function put(host,cls,txt,tag){if(!host)return;var x=host.querySelector(":scope>."+tag);
@@ -5031,12 +5043,12 @@ function run(){
   if(rep)put(pr,"",LBL,"kmrl");else drop(pr,"kmrl")});
  if(typeof dtI!=="undefined"&&dtI>=0){var d=g("dti"),fp=d&&d.querySelector(".fkp"),rep=isRep(items[dtI]);
   if(fp){if(rep){put(fp,"big",LBL,"kmrl");
-   if(!d.querySelector(".kmrn")){var n=document.createElement("div");n.className="kmrn";n.textContent="यह रेट आइटम + रिपेयरिंग (काम पूरा होने) का कुल रेट है।";fp.parentNode.insertBefore(n,fp.nextSibling)}}
+   if(!d.querySelector(".kmrn")){var n=document.createElement("div");n.className="kmrn";n.textContent="यह मूल्य आइटम और रिपेयर सर्विस शुल्क, दोनों को मिलाकर है।";fp.parentNode.insertBefore(n,fp.nextSibling)}}
    else{drop(fp,"kmrl");var o=d.querySelector(".kmrn");if(o)o.remove()}}}
  if(typeof byI!=="undefined"&&byI>=0){var rep2=isRep(items[byI]),sp=document.querySelector("#bysum .bysp"),tot=document.querySelector("#bypd .byr.tot span"),ft=document.querySelector("#byft span");
   if(sp){if(rep2)put(sp,"",LBL,"kmrl");else drop(sp,"kmrl")}
-  if(tot&&(/^कुल रकम/.test(tot.textContent)||/With Repairing/.test(tot.textContent))){tot.textContent=rep2?"कुल रकम (With Repairing Rs)":"कुल रकम"}
-  if(ft&&(/^कुल रकम/.test(ft.textContent)||/With Repairing/.test(ft.textContent))){ft.textContent=rep2?"With Repairing Rs":"कुल रकम"}}
+  if(tot&&(/^कुल रकम/.test(tot.textContent)||/With Repairing|रिपेयर सहित/.test(tot.textContent))){tot.textContent=rep2?"कुल रकम (रिपेयर सहित)":"कुल रकम"}
+  if(ft&&(/^कुल रकम/.test(ft.textContent)||/With Repairing|रिपेयर सहित/.test(ft.textContent))){ft.textContent=rep2?"रिपेयर सहित कुल मूल्य":"कुल रकम"}}
 }
 setInterval(function(){if(!document.hidden)try{run()}catch(e){}},700);
 })();
@@ -5060,8 +5072,8 @@ function repO(o){return !!o&&RE.test(String(o.item||"")+" "+String(o.note||""))}
 function endOf(o){var t=Date.parse(o.time);return isNaN(t)?0:t+WAIT}
 function live(o){if(!repO(o))return false;var s=normSt(o.status);if(s==="Cancelled"||s==="DelCancelled"||s==="Done")return false;return true}
 function fmt(ms){ms=Math.max(0,Math.ceil(ms/1000));var m=Math.floor(ms/60),s=ms%60;return(m<10?"0":"")+m+":"+(s<10?"0":"")+s}
-function msgWait(){return "⏳ कृपया 45 मिनट प्रतीक्षा करें।<br>45 मिनट बाद आपका ऑर्डर मान्य होगा।"}
-function msgOk(){return "✅ आपका ऑर्डर मान्य हो गया है।<br>अब शॉप पर आकर रिपेयरिंग करवाइए।"}
+function msgWait(){return "⏳ कृपया 45 मिनट प्रतीक्षा करें।<br>उसके बाद आपका ऑर्डर पुष्ट (कन्फ़र्म) हो जाएगा।"}
+function msgOk(){return "✅ आपका ऑर्डर पुष्ट हो गया है।<br>अब कृपया शॉप पर आकर रिपेयर सर्विस प्राप्त करें।"}
 var _od=drawOd;
 drawOd=function(){var r=_od.apply(this,arguments);try{
  var o=findOrd(odId),d=g("xod");if(!o||!d||!live(o)||d.querySelector(".kmw45"))return r;
@@ -5080,14 +5092,14 @@ drawOrders=function(){_dl();try{myOrders().forEach(function(o){if(!live(o))retur
 var _ao=window.afterOrder;
 window.afterOrder=function(o){if(_ao)_ao(o);try{if(!repO(o)||document.querySelector("#xok .kokw45"))return;
  var k=document.querySelector("#xok .kok"),m=k&&k.querySelector(".kokm");if(!k)return;
- var x=document.createElement("div");x.className="kokw45";x.innerHTML="⏳ कृपया 45 मिनट प्रतीक्षा करें। 45 मिनट बाद आपका ऑर्डर मान्य होगा।";
+ var x=document.createElement("div");x.className="kokw45";x.innerHTML="⏳ कृपया 45 मिनट प्रतीक्षा करें। उसके बाद आपका ऑर्डर पुष्ट (कन्फ़र्म) हो जाएगा।";
  if(m)m.parentNode.insertBefore(x,m);else k.appendChild(x);
- setTimeout(function(){alert("⚠ ध्यान दें!\n\nयह ऑर्डर दुकान के लिए बुक हुआ है, आपको दुकान पर ही रिपेयर करवाना पड़ेगा।\n\n⏳ 45 मिनट बाद आपका ऑर्डर मान्य होगा।")},400)}catch(e){}};
+ setTimeout(function(){alert("⚠ कृपया ध्यान दें\n\nयह बुकिंग शॉप विज़िट के लिए है। रिपेयर सर्विस केवल हमारे शॉप पर ही उपलब्ध है।\n\n⏳ 45 मिनट बाद आपका ऑर्डर पुष्ट हो जाएगा।")},400)}catch(e){}};
 function tick(){var now=Date.now();
  Array.prototype.forEach.call(document.querySelectorAll(".kmw45"),function(x){var e=+x.getAttribute("data-e"),left=e-now,ok=left<=0,m=x.querySelector(".kmw45m"),t=x.querySelector(".kmw45t");
   x.classList.toggle("ok",ok);var h=ok?msgOk():msgWait();if(m&&m.innerHTML!==h)m.innerHTML=h;if(t)t.style.display=ok?"none":"";if(t&&!ok)t.textContent=fmt(left)});
  Array.prototype.forEach.call(document.querySelectorAll(".kmw45l"),function(x){var e=+x.getAttribute("data-e"),left=e-now,ok=left<=0;
-  x.classList.toggle("ok",ok);var h=ok?"✅ ऑर्डर मान्य":"⏳ प्रतीक्षा "+fmt(left)+" (45 मिनट बाद मान्य)";if(x.textContent!==h)x.textContent=h})}
+  x.classList.toggle("ok",ok);var h=ok?"✅ ऑर्डर पुष्ट":"⏳ प्रतीक्षा "+fmt(left)+" (45 मिनट बाद पुष्ट)";if(x.textContent!==h)x.textContent=h})}
 setInterval(function(){if(!document.hidden)try{tick()}catch(e){}},1000);
 })();
 </script>
