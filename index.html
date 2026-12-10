@@ -3368,10 +3368,10 @@ toast()}
 /* cache me F/B wala rate na jaye */
 window.kStripFb=function(list){return list.map(function(o){if(!o._fbo&&!o._fb)return o;var c={};for(var k in o)c[k]=o[k];var f=c._fbo;if(f){if(f.r===undefined)delete c.Rate;else c.Rate=f.r;if(f.m===undefined)delete c.MRate;else c.MRate=f.m}delete c._fb;delete c._fbo;delete c._fbs;return c})};
 /* dikhane wale tukde */
-window.fbBadge=function(o){var e=o&&o._fb;if(!e)return"";return'<div class="kfb"><span class="fi">\uD83D\uDD25</span><span>F/B</span><b data-fbt="'+esc(e.k)+'">'+fmtT(left(e))+'</b>'+(e.pcs>0?'<span class="kfp">'+Math.max(0,e.pcs-e.sold)+' piece बचे</span>':'')+'</div>'};
-window.fbBox=function(o){var e=o&&o._fb;if(!e)return"";return'<div class="kfbx"><div class="kfbh"><span class="fi">\uD83D\uDD25</span> F/B ऑफर चालू</div><div class="kfbm">ये आइटम सिर्फ़ <b>'+minTxt(e.tot)+'</b> के लिए है'+(e.pcs>0?' · कुल <b>'+e.pcs+' piece</b>':'')+'</div><div class="kfbt">⏱ बाकी समय: <b data-fbt="'+esc(e.k)+'">'+fmtT(left(e))+'</b>'+(e.pcs>0?' &nbsp;·&nbsp; \uD83D\uDED2 शेष दिन: <b>'+Math.max(0,e.pcs-e.sold)+'</b> piece':'')+'</div></div>'};
+window.fbBadge=function(o){var e=o&&o._fb;if(!e)return"";return'<div class="kfb"><span class="fi">\uD83D\uDD25</span><span>F/B</span><b data-fbt="'+esc(e.k)+'">'+fmtT(left(e))+'</b>'+'</div>'};
+window.fbBox=function(o){var e=o&&o._fb;if(!e)return"";return'<div class="kfbx"><div class="kfbh"><span class="fi">\uD83D\uDD25</span> F/B ऑफर चालू</div><div class="kfbm">ये आइटम सिर्फ़ <b>'+minTxt(e.tot)+'</b> के लिए है'+'</div><div class="kfbt">⏱ बाकी समय: <b data-fbt="'+esc(e.k)+'">'+fmtT(left(e))+'</b>'+'</div></div>'};
 window.fbLive=function(o){return!!(o&&o._fb&&live(o._fb))};
-window.fbMini=function(o){var e=o&&o._fb;if(!e)return"";return'<div class="cbtm">\u23F1 <b data-fbt="'+esc(e.k)+'">'+fmtT(left(e))+'</b>'+(e.pcs>0?' \u00B7 '+Math.max(0,e.pcs-e.sold)+' piece':'')+'</div>'};
+window.fbMini=function(o){var e=o&&o._fb;if(!e)return"";return'<div class="cbtm">\u23F1 <b data-fbt="'+esc(e.k)+'">'+fmtT(left(e))+'</b></div>'};
 /* F/B wale item hamesha sabse upar (baaki sab pehle jaisa) */
 window.fbFirst=function(order,t){var L=liveList();if(!L.length)return order;
 L.sort(function(a,b){return a.end-b.end||(a.k<b.k?-1:1)});
@@ -3395,10 +3395,10 @@ if(el.getAttribute("data-k")!==e.k){el.setAttribute("data-k",e.k);
  el.innerHTML='<div class="ic fi">\uD83D\uDD25</div><div class="bd"><div class="t1">F/B ऑफर चालू!</div><div class="t2"></div><div class="t3"></div></div><button class="x" type="button" aria-label="बंद">✕</button>';
  el.querySelector(".t3").innerHTML=canP?'<a href="#" data-fbperm="1">\uD83D\uDD14 फोन Notification चालू करें</a>':'छूने पर आइटम खुलेगा'}
 el.style.display="flex";
-el.querySelector(".t2").innerHTML=esc(nameOf(e))+' — <b>₹'+fmtN(e.r)+'</b> · ⏱ <b>'+fmtT(left(e))+'</b>'+(e.pcs>0?' · '+Math.max(0,e.pcs-e.sold)+' piece':'')}
+el.querySelector(".t2").innerHTML=esc(nameOf(e))+' — <b>₹'+fmtN(e.r)+'</b> · ⏱ <b>'+fmtT(left(e))+'</b>'}
 /* phone ka system notification (jahan browser/app allow kare) */
 function sysNote(e){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
-var t="\uD83D\uDD25 F/B ऑफर: "+nameOf(e),b="₹"+fmtN(e.r)+" • "+minTxt(e.tot)+(e.pcs>0?" • "+Math.max(0,e.pcs-e.sold)+" piece":"");
+var t="\uD83D\uDD25 F/B ऑफर: "+nameOf(e),b="₹"+fmtN(e.r)+" • "+minTxt(e.tot);
 var tg="fb"+e.k;
 if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(g){if(g&&g.showNotification)g.showNotification(t,{body:b,tag:tg});else new Notification(t,{body:b,tag:tg})}).catch(function(){try{new Notification(t,{body:b,tag:tg})}catch(x){}})}else new Notification(t,{body:b,tag:tg})}catch(x){}}
 function notifyNew(){var seen={};try{seen=JSON.parse(localStorage.getItem("kms_fb_seen")||"{}")||{}}catch(e){}var ch=false;
@@ -4947,7 +4947,7 @@ function isRep(o){if(!o)return false;try{return RE.test(String(o.Item||""))||RE.
 function cur(){return byI>=0&&isRep(items[byI])}
 function g(i){return document.getElementById(i)}
 function rate(){var o=items[byI],r=o?kmPlus(numOf(o.Rate)):null;return r===null?"":inr((r-offPU(r,byQ))*byQ)}
-function text(amt){return "यह <b>रिपेयरिंग वाला आइटम</b> है। <b>यह घर पर डिलीवर नहीं होगा।</b><br>रिपेयरिंग सिर्फ़ शॉप पर उपलब्ध है, इसलिए आपको <b>शॉप पर आकर</b> यह काम करवाना होगा।<br>यहाँ से बुक कीजिए और शॉप पर इसी रेट"+(amt?" <b>("+amt+")</b>":"")+" में रिपेयर होकर मिलेगा।<br>⏰ <b>24 घंटे के अंदर आइए</b>, वरना बुकिंग अपने-आप रद्द हो जाएगी।<br>पेमेंट शॉप पर ही होगा।<br>📍 KING MOBILE SHOP, हुसैनगंज"}
+function text(amt){return "यह <b>रिपेयरिंग वाला आइटम</b> है। <b>यह घर पर डिलीवर नहीं होगा।</b><br>रिपेयरिंग सिर्फ़ शॉप पर उपलब्ध है, इसलिए आपको <b>शॉप पर आकर</b> यह काम करवाना होगा।<br>यहाँ से बुक कीजिए और शॉप पर इसी रेट"+(amt?" <b>("+amt+")</b>":"")+" में रिपेयर होकर मिलेगा।<br>⏰ <b>24 घंटे के अंदर आइए</b>, वरना बुकिंग अपने-आप रद्द हो जाएगी।<br>पेमेंट शॉप पर ही होगा।<br><b style=\"color:#dc2626\">⚠ यह आपको दुकान पर ही रिपेयर करवाना पड़ेगा।<br>⏳ बुक करने के 45 मिनट बाद आपका ऑर्डर मान्य होगा।</b><br>📍 KING MOBILE SHOP, हुसैनगंज"}
 function pop(yes,onYes){var d=g("kmrpop");if(!d){d=document.createElement("div");d.id="kmrpop";d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto";document.body.appendChild(d)}
 d.innerHTML='<div role="alertdialog" style="background:#fff;color:#111;border-radius:16px;padding:20px 16px;width:100%;max-width:380px;max-height:100%;overflow:auto;text-align:center"><div style="font-size:21px;font-weight:900;color:#dc2626">⚠ शॉप पर आना ज़रूरी है</div><div class="kmrbox">'+text(rate())+'</div><button type="button" id="kmry" style="width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:900">'+yes+'</button><button type="button" id="kmrn" style="margin-top:9px;width:100%;background:#eee;color:#222;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700">← वापस</button></div>';
 d.style.display="flex";
@@ -5081,7 +5081,8 @@ var _ao=window.afterOrder;
 window.afterOrder=function(o){if(_ao)_ao(o);try{if(!repO(o)||document.querySelector("#xok .kokw45"))return;
  var k=document.querySelector("#xok .kok"),m=k&&k.querySelector(".kokm");if(!k)return;
  var x=document.createElement("div");x.className="kokw45";x.innerHTML="⏳ कृपया 45 मिनट प्रतीक्षा करें। 45 मिनट बाद आपका ऑर्डर मान्य होगा।";
- if(m)m.parentNode.insertBefore(x,m);else k.appendChild(x)}catch(e){}};
+ if(m)m.parentNode.insertBefore(x,m);else k.appendChild(x);
+ setTimeout(function(){alert("⚠ ध्यान दें!\n\nयह ऑर्डर दुकान के लिए बुक हुआ है, आपको दुकान पर ही रिपेयर करवाना पड़ेगा।\n\n⏳ 45 मिनट बाद आपका ऑर्डर मान्य होगा।")},400)}catch(e){}};
 function tick(){var now=Date.now();
  Array.prototype.forEach.call(document.querySelectorAll(".kmw45"),function(x){var e=+x.getAttribute("data-e"),left=e-now,ok=left<=0,m=x.querySelector(".kmw45m"),t=x.querySelector(".kmw45t");
   x.classList.toggle("ok",ok);var h=ok?msgOk():msgWait();if(m&&m.innerHTML!==h)m.innerHTML=h;if(t)t.style.display=ok?"none":"";if(t&&!ok)t.textContent=fmt(left)});
