@@ -947,7 +947,7 @@ function fmtN(n){return(Math.round(Number(n)*100)/100).toLocaleString("en-IN")}
 function hasR(o){return o&&o.Rate!==undefined&&o.Rate!==null&&o.Rate!==""}
 function effRate(r){var n=parseFloat(String(r==null?"":r).replace(/,/g,""));return isNaN(n)?null:Math.max(0,n)}
 function kmMktUp(n){return Math.round(n*(n<=5000?1.20:n<=15000?1.15:1.10))}
-function mkStr(o){var e=effRate(o.Rate);return e===null?o.Rate:fmtN(kmMktUp(e))}
+function mkStr(o){var e=effRate(o._fb&&o._fbo&&o._fbo.r!==undefined?o._fbo.r:o.Rate);return e===null?o.Rate:fmtN(kmMktUp(e))}
 function offPct(o){if(!hasR(o))return 0;var m=parseFloat(String(mkStr(o)).replace(/,/g,"")),e=effRate(o.Rate);return(m>0&&e!==null&&m>e)?Math.round((m-e)/m*100):0}
 function offLbl(){return ""}   /* ऑफर की छूट सिर्फ़ पेमेंट (कीमत का ब्योरा) में दिखती है, आइटम की कीमत हर जगह वही रहती है */
 /* ===== माल की सिंक: KING_MOBILE.html वाली वही Google Sheet (Items) -> यह पेज ===== */
