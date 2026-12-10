@@ -561,7 +561,7 @@ var st=document.createElement("style");st.textContent=".kadlk{background:#f3f4f6
 <div id="wlc"></div>
 </header>
 <div id="kaddr"> </div>
-<div id="kmtrust" aria-label="भरोसे की बात"><div class="kmtrk"><span>🤝 “कमिंग सून” वाले सभी आइटम हमारी दुकान पर रखे नहीं होते — इन्हें मार्केट के बड़े थोक व्यापारियों और हमारे बिज़नेस पार्टनरों से उनका सही रेट लेकर आप तक पहुँचाया जाता है। इसलिए “कमिंग सून” आइटम का ऑर्डर आप बेफिक्र होकर कीजिए। अगर माल बड़े व्यापारियों के पास उपलब्ध है, तो आपका हर ऑर्डर थोड़ी ही देर में कन्फर्म कर दिया जाता है। सारा सामान कंपनी और बड़े थोक व्यापारियों से उचित रेट पर दिलाया जाता है, इसलिए रेट की कोई चिंता न करें। ✅ भरोसा, ईमानदारी और सही दाम — यही हमारी पहचान है।</span></div></div>
+<div id="kmtw"><div id="kmtrust" aria-label="भरोसे की बात"><div class="kmtrk"><span>🤝 “कमिंग सून” श्रेणी के आइटम हमारे स्टोर पर उपलब्ध नहीं होते। इन्हें हम बाज़ार के प्रमुख थोक विक्रेताओं एवं अपने व्यावसायिक साझेदारों से, उनके उचित दर पर, आप तक पहुँचाते हैं। अतः आप “कमिंग सून” आइटम का ऑर्डर निश्चिंत होकर दे सकते हैं। यदि माल हमारे थोक साझेदारों के पास उपलब्ध है, तो आपका ऑर्डर शीघ्र ही कन्फर्म कर दिया जाता है। सभी उत्पाद कंपनी तथा प्रमुख थोक विक्रेताओं से उचित मूल्य पर उपलब्ध कराए जाते हैं, इसलिए मूल्य को लेकर कोई चिंता न करें। ✅ विश्वास, ईमानदारी और उचित मूल्य — यही हमारी पहचान है।</span></div></div></div>
 <div id="sbar"><button aria-label="Menu" id="mbtn" type="button">☰</button><div class="sw"><span>🔍</span><input autocomplete="off" id="q" placeholder="Search item" type="search"/></div></div>
 <div id="ap"></div>
 <div id="catw"><div id="cats"></div></div>
@@ -1393,7 +1393,7 @@ var sq=stkOf(o.Qty),sb=sq==="Yes"?'<div class="sbd yes">✔ Stock है</div>':
 /* ek SKU/item ke kai rang: kitne rang Stock me hain (jaise 2/5), baaki khatam = auto Out of Stock */
 if(x.vars&&x.vars.length>1){var _ni=x.vars.filter(function(j){return inStk(items[j])}).length;sb=_ni>0?'<div class="sbd yes">✔ Stock है ('+_ni+'/'+x.vars.length+' रंग)</div>':'<div class="sbd no">Coming Soon</div>'}
 var pinned=pinPos(o)>=0;
-CARDS.push('<div class="cw"'+(x.gs?' style="grid-column:1"':'')+'><div class="cd'+(pl.length&&!vids.length?' hp':'')+'" data-it="'+i+'">'+(o.About?'<button type="button" class="abtb" data-about="'+i+'" aria-label="About" title="About">ⓘ</button>':'')+'<div class="kc">'+esc(catLabel(o))+'</div><div class="'+(vids.length?'pw vd':pl.length?'pw':'pw np')+'">'+ph+'</div><div class="ov"><div class="ln"><div class="nm">'+esc(_n)+'</div><div class="prw">'+pr+'</div><div class="sub r3"><span class="sk">'+sk+'</span>'+(_cm?'<span class="cmp">'+esc(_cm)+'</span>':'')+'</div>'+cvs+'</div><div class="sbr">'+sb+(o.Warranty?'<span class="wb">🛡️ '+esc(o.Warranty)+'</span>':'')+'</div>'+ofl+'</div>'+(vids.length?'<div class="br"><button class="b2" data-vdel="'+i+'" aria-label="वीडियो हटाएँ">🗑</button></div>':'')+'</div></div>');
+CARDS.push('<div class="cw"'+(x.gs?' style="grid-column:1"':'')+'><div class="cd'+(pl.length&&!vids.length?' hp':'')+'" data-it="'+i+'">'+'<div class="kc">'+esc(catLabel(o))+'</div><div class="'+(vids.length?'pw vd':pl.length?'pw':'pw np')+'">'+ph+'</div><div class="ov"><div class="ln"><div class="nm">'+esc(_n)+'</div><div class="prw">'+pr+'</div><div class="sub r3"><span class="sk">'+sk+'</span>'+(_cm?'<span class="cmp">'+esc(_cm)+'</span>':'')+'</div>'+cvs+'</div><div class="sbr">'+sb+(o.Warranty?'<span class="wb">🛡️ '+esc(o.Warranty)+'</span>':'')+'</div>'+ofl+'</div>'+(vids.length?'<div class="br"><button class="b2" data-vdel="'+i+'" aria-label="वीडियो हटाएँ">🗑</button></div>':'')+'</div></div>');
 });
 vUrls.forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});vUrls=[];
 if(!t&&curCat==="\u0938\u092d\u0940"&&!onlyNo&&CARDS.length>=8){try{CARDS=kFk(CARDS)}catch(e){}}
@@ -4256,6 +4256,19 @@ html body #dti#dti .fkp .fkm{order:1;color:#555!important}
 html body #dti#dti .fkp .fkr{order:2}
 html body #dti#dti .fkp .fko{order:3;margin-left:auto!important;font-size:20px!important}
 html body .dgp .dgm,html body .dgp .dgr,html body .bysp .dgm,html body .bysp .dgr{font-size:19px!important;font-weight:900!important}
+</style>
+<style id="kmtwcss">
+/* कमिंग सून पट्टी: चारों तरफ की सफ़ेद जगह हटाकर लाल बैकग्राउंड; टेक्स्ट सिर्फ नीले बॉर्डर के अंदर चलता है */
+html body #kmtw{background:linear-gradient(180deg,#e5513a 0%,#ea5f47 100%)!important;padding:6px 6px 6px!important;margin:0!important;border:0!important}
+html body #kmtrust{margin:0!important}
+body.nh #kmtw,body.srch #kmtw{display:none!important}
+</style>
+<style id="kmaboutfix">
+/* About: कार्ड पर बाहर का ⓘ बटन नहीं दिखेगा; आइटम खुलने / ऑर्डर पेज में About अपने डिब्बे में ही स्क्रॉल होगा, बाकी पेज अपनी जगह रहेगा */
+.cd .abtb{display:none!important}
+.fkd .abd,.abd.bya{max-height:32vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box;max-width:100%;min-width:0}
+.abd .abl{max-width:100%;min-width:0;white-space:normal;word-break:break-word;overflow-wrap:anywhere}
+.abd.bya{padding-bottom:8px}
 </style>
 </body>
 </html>
