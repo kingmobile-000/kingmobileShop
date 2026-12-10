@@ -2160,7 +2160,7 @@ f();window.addEventListener("resize",f)})();
 var OVL=".xpg.on,#xod.on,#dt.on,#by.on,#xcf.on,#xlg.on,#ps.on,#sk.on,#md.on,#xok.on,#pv.on";
 function Y(){return window.pageYOffset||document.documentElement.scrollTop||0}
 function ovOn(){try{return !!document.querySelector(OVL)}catch(e){return false}}
-var homeY=Y();
+var homeY=Y();window.__kHome=function(y){if(typeof y==="number")homeY=y;return homeY};
 /* Home ka scroll: koi bhi page/popup khula ho to peeche ka Home hilna nahi chahiye */
 window.addEventListener("scroll",function(){if(ovOn()){if(Math.abs(Y()-homeY)>1)window.scrollTo(0,homeY)}else if(!window.__kRl)homeY=Y()},{passive:true});
 /* Item/Order/Page band hote hi agar Home upar (0) pahunch gaya ho to wapas wahin le jao jahan the */
@@ -4325,6 +4325,51 @@ body{overflow-x:clip!important;max-width:100%!important;position:relative;oversc
  window.addEventListener("resize",fix);
  try{if(window.visualViewport)window.visualViewport.addEventListener("scroll",fix)}catch(e){}
  document.addEventListener("DOMContentLoaded",fix);
+})();
+</script>
+<script id="kmdtback">
+/* ===== FIX: Item kholne par Home list wahin rahe + phone ke Back button se item band ho ===== */
+(function(){
+var OTHER="#rcq.on,#rcd.on,#pv.on,#xcf.on,#xok.on,#xlg.on,#ps.on,#sk.on,#md.on,#by.on,#xod.on,.xpg.on";
+function dtEl(){return document.getElementById("dt")}
+function dtOn(){var e=dtEl();return !!(e&&e.classList.contains("on"))}
+function Y(){return window.pageYOffset||document.documentElement.scrollTop||0}
+function otherOn(){try{return !!document.querySelector(OTHER)}catch(e){return false}}
+try{history.scrollRestoration="manual"}catch(e){}
+var pushed=false,swallow=0,savedY=0,tms=[];
+function stopRestore(){tms.forEach(clearTimeout);tms=[]}
+function restore(y){stopRestore();
+ function go(){if(dtOn()||otherOn())return;if(Math.abs(Y()-y)>1){try{window.scrollTo(0,y)}catch(e){}}}
+ go();try{requestAnimationFrame(go)}catch(e){}
+ [40,120,300,700].forEach(function(t){tms.push(setTimeout(go,t))})}
+["touchstart","wheel","mousedown"].forEach(function(ev){window.addEventListener(ev,stopRestore,{passive:true,capture:true})});
+function canPush(){try{var s=history.state;return !!(s&&s.kb)}catch(e){return false}}
+function doPush(){if(pushed||swallow||!canPush())return;try{history.pushState({kb:"guard",dt:1},"");pushed=true}catch(e){}}
+/* item khulne se pehle ki jagah yaad rakho (user ke tap ke time) */
+if(typeof window.openDt==="function"){var _o=window.openDt;window.openDt=function(i){
+ var was=dtOn();
+ if(!was&&!otherOn()){savedY=Y();try{if(window.__kHome)window.__kHome(savedY)}catch(e){}}
+ var r=_o.apply(this,arguments);
+ if(!was&&dtOn()){if(swallow){setTimeout(function(){if(dtOn())doPush()},80)}else doPush()}
+ return r}}
+/* item band hone ke baad (arrow se ho ya Back se): jagah wapas + history ki extra entry hatao */
+function onClosed(){
+ if(pushed){pushed=false;swallow++;try{history.back()}catch(e){swallow=0}
+  setTimeout(function(){swallow=0},600)}
+ if(!otherOn())restore(savedY)}
+function watch(){var e=dtEl();if(!e)return;var was=dtOn();
+ new MutationObserver(function(){var n=dtOn();if(was&&!n)onClosed();was=n}).observe(e,{attributes:true,attributeFilter:["class"]})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);else watch();
+/* phone ka Back: upar koi aur popup/page na ho to seedha item band */
+window.addEventListener("popstate",function(ev){
+ if(swallow){swallow=0;ev.stopImmediatePropagation();return}
+ if(!pushed)return;
+ pushed=false;
+ if(dtOn()&&!otherOn()&&!document.getElementById("kmblk")&&!document.getElementById("offmsg")){
+  ev.stopImmediatePropagation();
+  try{closeDt()}catch(x){var e=dtEl();if(e)e.classList.remove("on")}
+ }else{try{kbStep()}catch(x){}}
+},true);
 })();
 </script>
 </body>
