@@ -3333,7 +3333,7 @@ body.nh #kfbn{display:none!important}
 /* ===== F/B (Fire Besh): dukan jo item F/B par lagaye, uska rate kuch der ke liye badal jata hai; time/piece khatam hote hi rate pehle jaisa ===== */
 var FB_URL_DEFAULT="https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec?fb=1";   /* F/B ab KING_ALL_IN_ONE.gs ke andar hi hai: wahi /exec link + ?fb=1 */
 (function(){
-var FB_URL=FB_URL_DEFAULT;try{FB_URL=localStorage.getItem("kms_fb_url")||FB_URL}catch(e){}
+var FB_URL=FB_URL_DEFAULT;
 var FBL={},OFF=0,busy=false,DIS={};
 try{DIS=JSON.parse(sessionStorage.getItem("kms_fb_x")||"{}")||{}}catch(e){DIS={}}
 function sKey(o){var s=String(o&&o.SKU!=null?o.SKU:"").trim();if(s)return"S:"+s.toLowerCase();return"N:"+String(o&&o.Item!=null?o.Item:"").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g,"")}
