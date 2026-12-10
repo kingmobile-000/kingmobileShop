@@ -4270,6 +4270,26 @@ body.nh #kmtw,body.srch #kmtw{display:none!important}
 .abd .abl{max-width:100%;min-width:0;white-space:normal;word-break:break-word;overflow-wrap:anywhere}
 .abd.bya{padding-bottom:8px}
 </style>
+<style id="kmnoslide">
+/* सिर्फ़ ऊपर-नीचे स्क्रॉल: पूरा पेज / नीचे का बार / अंदर के पेज दाएँ-बाएँ नहीं खिसकेंगे */
+html{overflow-x:hidden!important;max-width:100%!important;overscroll-behavior-x:none!important}
+body{overflow-x:clip!important;max-width:100%!important;position:relative;overscroll-behavior-x:none!important}
+#kmtw,#kmtrust{max-width:100%!important;overflow:hidden!important;contain:paint}
+#xnav{max-width:calc(100% - 20px)!important;box-sizing:border-box}
+#dt,#by,#xod,.xpg{overflow-x:hidden!important;max-width:100%!important;box-sizing:border-box;overscroll-behavior-x:none}
+#dt img,#by img,#xod img,.xpg img{max-width:100%}
+</style>
+<script id="kmnoslidejs">
+(function(){
+ function fix(){try{var de=document.documentElement,b=document.body;
+  if(window.pageXOffset||de.scrollLeft||(b&&b.scrollLeft)){window.scrollTo(0,window.pageYOffset||de.scrollTop||0);de.scrollLeft=0;if(b)b.scrollLeft=0}}catch(e){}}
+ window.addEventListener("scroll",fix,{passive:true});
+ window.addEventListener("touchend",fix,{passive:true});
+ window.addEventListener("resize",fix);
+ try{if(window.visualViewport)window.visualViewport.addEventListener("scroll",fix)}catch(e){}
+ document.addEventListener("DOMContentLoaded",fix);
+})();
+</script>
 </body>
 </html>
 
