@@ -1,4 +1,3 @@
-
 importScripts("https://www.gstatic.com/firebasejs/13.0.0/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/13.0.0/firebase-messaging-compat.js");
 
@@ -14,15 +13,19 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || "King Mobile Shop";
+  const title = payload.data?.title || payload.notification?.title || "King Mobile Shop";
   const options = {
-    body: payload.notification?.body || "आपके लिए नया अपडेट है।",
-    icon: "/favicon.ico",
+    body: payload.data?.body || payload.notification?.body || "आपके लिए नया अपडेट है।",
+    icon: payload.data?.icon || "/favicon.ico",
+    tag: payload.data?.tag || "fb-offer",
+    renotify: false,
+    actions: [{ action: "book", title: "🛒 अभी देखें" }],
     data: {
-      url: payload.fcmOptions?.link || "/"
+      url: payload.data?.url || payload.fcmOptions?.link || "/"
     }
   };
 
+  if (payload.data?.image) options.image = payload.data.image;
   self.registration.showNotification(title, options);
 });
 
