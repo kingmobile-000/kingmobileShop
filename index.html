@@ -74,6 +74,7 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" name="viewport"/><meta content="#d9432a" name="theme-color"/><style>html,body{background:#fff}</style><meta content="yes" name="mobile-web-app-capable"/><meta content="yes" name="apple-mobile-web-app-capable"/>
 <link href="https://script.google.com" rel="preconnect"/><link crossorigin="" href="https://script.googleusercontent.com" rel="preconnect"/><link crossorigin="" href="https://lh3.googleusercontent.com" rel="preconnect"/>
 <script>/* TURANT ITEM: page parse hone se pehle hi items ki request chalu (itTick pehli baar isi ka jawab leta hai) */try{if(navigator.onLine!==false)window.__kmP=fetch("https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec?action=items&v=&t="+Date.now(),{cache:"no-store"})}catch(e){}</script>
+<script>/* F/B list bhi page parse hone se pehle mangwa lo (items ke saath hi aaye) */window.__kmT0=Date.now();try{if(navigator.onLine!==false)window.__kmFbP=fetch("https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec?fb=1&action=list&t="+Date.now(),{cache:"no-store"})}catch(e){}</script>
 <title>KING MOBILE</title>
 <script id="emb" type="application/json">{"t":0,"items":[]}</script>
 <style>
@@ -1082,7 +1083,7 @@ var KDBG=/[?&]dbg=1/.test(location.search),itShrink=0;
 function itSay(t){try{console.warn("ITEMS:",t)}catch(e){}if(KDBG)status(t);else status(items.length?"":"⏳ ऑनलाइन डेटा लोड हो रहा है…")}
 function itOffline(){kldFail();
 /* internet / server ki dikkat me purani saved copy SCREEN PAR bani rehti hai - kuch nahi hatta; net aate hi apne-aap naya data aa jata hai */
-if(items.length){try{kldOk()}catch(e){}}
+if(items.length){try{kldOk(true)}catch(e){}}
 itSay("⚠ इंटरनेट/सर्वर से जुड़ नहीं पाया — saved copy दिख रही है, अपने-आप दोबारा कोशिश चल रही है")}
 function itTick(){
 if(document.hidden||itemBusy||!GAS||Date.now()<itemNext)return;
@@ -1090,9 +1091,9 @@ if(navigator.onLine===false){itOffline();return}
 itemBusy=true;
 try{(function(){var p=window.__kmP;window.__kmP=null;return(p&&itemV==null)?p:fetch(GAS+"?action=items&v="+encodeURIComponent(itemV==null?"":itemV)+"&t="+Date.now(),{cache:"no-store"})})().then(function(r){return r.json()}).then(function(d){
 itemBusy=false;
-if(d&&d.ok&&d.same){itemFails=0;if(!items.length){itemV=null;itemNext=Date.now()+3000;itSay("⚠ सर्वर ने 'डेटा वही है' कहा पर पेज खाली है — पूरा डेटा दोबारा माँग रहे हैं…");return}kldOk();return}
+if(d&&d.ok&&d.same){itemFails=0;if(!items.length){itemV=null;itemNext=Date.now()+3000;itSay("⚠ सर्वर ने 'डेटा वही है' कहा पर पेज खाली है — पूरा डेटा दोबारा माँग रहे हैं…");return}window.__kmItOk=1;kldOk();return}
 if(!d||!d.ok||!d.items){itemFails++;itSay("⚠ सर्वर (Google Script) से गलत जवाब आया"+(d&&d.error?": "+d.error:"")+" — Script को New Deployment (Anyone) से दोबारा Deploy कीजिए");itemNext=Date.now()+Math.min(30000,3000*Math.pow(2,Math.max(0,itemFails-1)));if(itemFails>=3)itOffline();return}
-itemFails=0;kldOk();
+itemFails=0;window.__kmItOk=1;kldOk();
 if((d.v!==undefined&&d.v===itemV)||itOverlay())return;
 var L=d.items.filter(function(x){return String(x&&x.Item).indexOf("~~")!==0}).map(norm);
 if(!L.length){itSay("⚠ सर्वर जुड़ गया पर Google Sheet के Items टैब से 0 आइटम आए — Sheet में डेटा / Script की Sheet जाँचिए");return}
@@ -1101,15 +1102,15 @@ if(items.length>=20&&L.length<items.length*0.5&&itShrink<3){itShrink++;itSay("�
 itShrink=0;itApply(L);itemV=d.v;
 status("")
 }).catch(function(e){itemBusy=false;itemFails++;try{console.error("ITEMS FETCH ERROR",e)}catch(x){}itSay("⚠ डेटा नहीं आ सका: "+(e&&e.message?e.message:e));if(itemFails>=3)itOffline();itemNext=Date.now()+Math.min(30000,3000*Math.pow(2,Math.max(0,itemFails-1)))})}catch(e){itemBusy=false;itSay("⚠ Error: "+(e&&e.message?e.message:e))}}
-var kldDone=false,kldTm=null;
+var kldDone=false,kldTm=null,kldPoll=null;function kldReady(){return !!window.__kmItOk&&(!!window.__kmFbOk||Date.now()-(window.__kmT0||0)>3000)}
 function kldSlow(){if(kldDone)return;var m=document.getElementById("klm");if(!m)return;m.textContent="सर्वर स्लो है";m.style.display="block"}
 function kldWait(){if(kldDone||kldTm)return;kldTm=setTimeout(kldSlow,60000)}
 function kldFail(){}
-function kldOk(){if(kldDone)return;kldDone=true;clearTimeout(kldTm);var e=document.getElementById("kld"),r=document.getElementById("klr");if(!e)return;if(r)r.style.transform="scale("+(Math.hypot(window.innerWidth,window.innerHeight)/20+6)+")";e.className="go";setTimeout(function(){e.className="gone"},650)}
+function kldOk(f){if(kldDone)return;if(!f&&!kldReady()){if(!kldPoll)kldPoll=setInterval(function(){if(kldReady())kldOk()},150);return}clearInterval(kldPoll);kldDone=true;clearTimeout(kldTm);var e=document.getElementById("kld"),r=document.getElementById("klr");if(!e)return;if(r)r.style.transform="scale("+(Math.hypot(window.innerWidth,window.innerHeight)/20+6)+")";e.className="go";setTimeout(function(){e.className="gone"},650)}
 kldWait();bnrCheck();welcomeDraw();
 /* Keep the active app session alive: no automatic midnight/date-change page reload.
    Fresh carousel picks happen naturally on a full app reopen; polling continues for live data. */
-function kcStart(){if(items.length){try{drawCats()}catch(e){}try{render()}catch(e){}try{kldOk()}catch(e){}}itTick();setInterval(itTick,ITEM_POLL_MS)}
+function kcStart(){if(items.length){try{drawCats()}catch(e){}try{render()}catch(e){}setTimeout(function(){try{kldOk(true)}catch(e){}},5000)}itTick();setInterval(itTick,ITEM_POLL_MS)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(kcStart,0)});else setTimeout(kcStart,0);
 window.addEventListener("offline",itOffline);
 
@@ -3337,7 +3338,8 @@ body.nh #kfbn{display:none!important}
 var FB_URL_DEFAULT="https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec?fb=1";   /* F/B ab KING_ALL_IN_ONE.gs ke andar hi hai: wahi /exec link + ?fb=1 */
 (function(){
 var FB_URL=FB_URL_DEFAULT;
-var FBL={},OFF=0,busy=false,DIS={};
+var FBL={},OFF=0,busy=false,DIS={},FBK="kms_fbl_v2";
+try{var _fc=JSON.parse(localStorage.getItem(FBK)||"null");if(_fc&&_fc.list&&Date.now()-(_fc.t||0)<21600000){FBL=_fc.list;OFF=Number(_fc.off)||0}}catch(e){}
 try{DIS=JSON.parse(sessionStorage.getItem("kms_fb_x")||"{}")||{}}catch(e){DIS={}}
 function sKey(o){var s=String(o&&o.SKU!=null?o.SKU:"").trim();if(s)return"S:"+s.toLowerCase();return"N:"+String(o&&o.Item!=null?o.Item:"").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g,"")}
 window.fbKey=sKey;
@@ -3363,6 +3365,7 @@ if(live(e)){
  delete o._fb;delete o._fbo;delete o._fbs;ch=true}
 });return ch}
 window.fbApply0=apply;
+try{if(Object.keys(FBL).length)apply()}catch(e){}   /* saved F/B list pehle render se pehle hi lag jaye */
 function refresh(){var ch=false;try{ch=apply()}catch(e){}
 if(ch){try{render()}catch(e){}
 try{if(document.getElementById("dt").classList.contains("on"))drawDt()}catch(e){}
@@ -3411,8 +3414,8 @@ liveList().forEach(function(e){var id=e.k+"|"+Math.round((e.end-(e.tot||0)*60000
 if(ch){var n=0,o={};Object.keys(seen).sort(function(a,b){return seen[b]-seen[a]}).slice(0,30).forEach(function(k){o[k]=seen[k]});try{localStorage.setItem("kms_fb_seen",JSON.stringify(o))}catch(e){}}}
 /* server se F/B list */
 function pull(){if(!FB_URL||document.hidden||busy)return;busy=true;
-try{fetch(FB_URL+(FB_URL.indexOf("?")<0?"?":"&")+"action=list&t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){busy=false;if(!j||!j.ok)return;
- OFF=(Number(j.now)||Date.now())-Date.now();var m={};(j.list||[]).forEach(function(e){if(e&&e.k)m[e.k]=e});FBL=m;refresh();notifyNew()}).catch(function(){busy=false})}catch(e){busy=false}}
+try{(window.__kmFbP?(function(){var q=window.__kmFbP;window.__kmFbP=null;return q})():fetch(FB_URL+(FB_URL.indexOf("?")<0?"?":"&")+"action=list&t="+Date.now(),{cache:"no-store"})).then(function(r){return r.json()}).then(function(j){busy=false;if(!j||!j.ok)return;
+ OFF=(Number(j.now)||Date.now())-Date.now();var m={};(j.list||[]).forEach(function(e){if(e&&e.k)m[e.k]=e});FBL=m;window.__kmFbOk=1;try{localStorage.setItem(FBK,JSON.stringify({list:m,off:OFF,t:Date.now()}))}catch(x){}refresh();notifyNew()}).catch(function(){busy=false})}catch(e){busy=false}}
 /* order hote hi piece ginti */
 window.fbBook=function(o,q){try{var e=o&&o._fb;if(!e||!FB_URL)return;q=Math.max(1,parseInt(q,10)||1);e.sold=(e.sold||0)+q;refresh();
 fetch(FB_URL+(FB_URL.indexOf("?")<0?"?":"&")+"action=book&key="+encodeURIComponent(e.k)+"&q="+q+"&t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(){pull()}).catch(function(){setTimeout(pull,3000)})}catch(x){}};
@@ -3423,7 +3426,8 @@ function tick(){try{var now=Date.now()+OFF,exp=false;
  var els=document.querySelectorAll("[data-fbt]");for(var i=0;i<els.length;i++){var f=FBL[els[i].getAttribute("data-fbt")];if(f)els[i].textContent=fmtT(f.end-now)}
  var el=document.getElementById("kfbn");if(el&&el.style.display!=="none"){var kk=el.getAttribute("data-k"),f2=FBL[kk];if(f2){var t2=el.querySelector(".t2");if(t2){var bs=t2.querySelectorAll("b");if(bs[1])bs[1].textContent=fmtT(f2.end-now)}}}
  if(Math.floor(Date.now()/1000)%6===0)toast()}catch(x){}}
-function go(){pull();setInterval(pull,10000);setInterval(tick,10000);document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});window.addEventListener("online",pull)}
+function go(){setInterval(pull,10000);setInterval(tick,10000);document.addEventListener("visibilitychange",function(){if(!document.hidden)pull()});window.addEventListener("online",pull)}
+try{pull()}catch(e){}   /* load ka intezaar nahi - turant */
 if(document.readyState==="complete")setTimeout(go,300);else window.addEventListener("load",function(){setTimeout(go,300)});
 })();
 </script>
