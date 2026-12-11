@@ -516,6 +516,7 @@ header{margin-bottom:0!important;padding-bottom:4px!important}
 .xpg .xbar{gap:6px!important}
 .xpg .xbar>.xbk{flex:none;width:40px;height:40px;margin-left:-8px;border:0;background:none;color:#fff;font-size:28px;line-height:1;padding:0}
 </style>
+<style id="kmph">#bysum .bysi{position:relative;cursor:pointer}#bysum .bysi .bph{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.72);color:#fff;font:700 10px/1 sans-serif;padding:3px 5px;border-radius:9px;font-style:normal}</style>
 </head>
 <body>
 <script id="kadjs">
@@ -1506,6 +1507,8 @@ function showPhoto(i,pos){document.getElementById("pv").classList.remove("tmp");
 /* Order / Complaint ki photo par click: poori photo khule (catalog ki badi photo, na mile to order me bachi chhoti photo) */
 function ordFullPhotos(o,isCmp){var ph=[];if(!isCmp){var k=-1;items.forEach(function(x,j){if(k<0&&String(x.Item)===String(o.item)&&x.Photos&&x.Photos.length)k=j});if(k<0&&o.sku!==""&&o.sku!=null)items.forEach(function(x,j){if(k<0&&String(x.SKU)===String(o.sku)&&x.Photos&&x.Photos.length)k=j});if(k>=0)ph=items[k].Photos.slice()}
 if(!ph.length&&o.thumb)ph=[o.thumb];return ph}
+/* बुकिंग पेज पर आइटम की फोटो दबाने से सारी फोटो खुलें (swipe करके) */
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("#bysum .bysi");if(!b)return;var o=items[byI];if(!o||!o.Photos||!o.Photos.length)return;pvTmp=o.Photos.slice();pIdx=-2;pPos=0;var v=document.getElementById("pv");v.classList.add("tmp");drawPv();v.classList.add("on")});
 function openOrdPhoto(o,isCmp){var ph=ordFullPhotos(o,isCmp);if(!ph.length)return false;pvTmp=ph;pIdx=-2;pPos=0;var v=document.getElementById("pv");v.classList.add("tmp");drawPv();v.classList.add("on");return true}
 document.addEventListener("click",function(e){var im=e.target&&e.target.closest&&e.target.closest("#xpo .xi, #xod .xi");if(!im||!im.querySelector("img"))return;
 var rec=null,cmp=false,od=e.target.closest("#xod");
@@ -1775,7 +1778,7 @@ e.innerHTML='<div class="qrb"><div class="qrh">📲 UPI से पेमें�
 function drawBy(){var o=items[byI];if(!o){return}
 var im=(o.Photos&&o.Photos.length)?'<img src="'+esc(kth(o.Photos[0]))+'" alt="">':'<span>📷</span>';
 var M=(hasR(o)?numOf(mkStr(o)):null),R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));
-document.getElementById("bysum").innerHTML='<div class="bys1"><div class="bysi">'+im+'</div><div class="bysd"><div class="bysn">'+esc(kSplit(o).n)+'</div><div class="bysk">'+(kSplit(o).c?'\uD83C\uDFE2 '+esc(kSplit(o).c)+' &nbsp;':'')+'\uD83D\uDCC2 '+esc(kSplit(o).cat)+'</div><div class="bysp">'+(hasR(o)?'<span class="dgm">₹'+esc(mkStr(o))+'</span> <span class="dgr">₹'+fmtN(R0===null?R:R0)+'</span>':'')+'</div>'+((hasR(o)&&offLbl())?'<div class="ofl">'+offLbl()+'</div>':'')+(window.fbBadge&&o._fb?fbBadge(o):'')+'<div class="bysk">SKU: '+esc(o.SKU!==undefined&&o.SKU!==null&&o.SKU!==""?o.SKU:0)+(o.Warranty?' · 🛡 '+esc(o.Warranty):'')+'</div></div></div>'+(o.About?'<div class="abd bya">'+kmAboutHtml(o.About)+'</div>':'');
+document.getElementById("bysum").innerHTML='<div class="bys1"><div class="bysi">'+im+((o.Photos&&o.Photos.length>1)?'<i class="bph">📷 '+o.Photos.length+'</i>':'')+'</div><div class="bysd"><div class="bysn">'+esc(kSplit(o).n)+'</div><div class="bysk">'+(kSplit(o).c?'\uD83C\uDFE2 '+esc(kSplit(o).c)+' &nbsp;':'')+'\uD83D\uDCC2 '+esc(kSplit(o).cat)+'</div><div class="bysp">'+(hasR(o)?'<span class="dgm">₹'+esc(mkStr(o))+'</span> <span class="dgr">₹'+fmtN(R0===null?R:R0)+'</span>':'')+'</div>'+((hasR(o)&&offLbl())?'<div class="ofl">'+offLbl()+'</div>':'')+(window.fbBadge&&o._fb?fbBadge(o):'')+'<div class="bysk">SKU: '+esc(o.SKU!==undefined&&o.SKU!==null&&o.SKU!==""?o.SKU:0)+(o.Warranty?' · 🛡 '+esc(o.Warranty):'')+'</div></div></div>'+(o.About?'<div class="abd bya">'+kmAboutHtml(o.About)+'</div>':'');
 document.getElementById("byqv").textContent=byQ;
 byD="home";
 document.getElementById("byaddr").style.display=byD==="home"?"block":"none";
@@ -5201,12 +5204,18 @@ function kvPost(){if(typeof dtI==="undefined"||dtI<0)return;var o=items[dtI],d=d
   fp.parentNode.replaceChild(x,fp)}
  kvDots()}
 function kvPaint(i){var el=document.getElementById("dtdots");if(!el)return;var a=el.children;for(var k=0;k<a.length;k++){var d=Math.abs(k-i);a[k].className="kdt"+(d===0?" on":d===1?" n1":d===2?" n2":" n3")}}
-function kvDots(){var g=document.getElementById("dtg");if(!g)return;var n=g.querySelectorAll(".dsl:not(.dno)").length,el=document.getElementById("dtdots");
+function kvSetStart(g){var w=g.clientWidth;if(w>0){g.style.scrollSnapType="none";g.scrollLeft=w;requestAnimationFrame(function(){g.style.scrollSnapType=""});g._fix=0}}
+function kvDots(){var g=document.getElementById("dtg");if(!g)return;var n=g.querySelectorAll(".dsl:not(.dno):not(.dcl)").length,el=document.getElementById("dtdots");
  if(!el){el=document.createElement("div");el.id="dtdots";g.parentNode.insertBefore(el,g.nextSibling);
-  el.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-kd]");if(t)g.scrollTo({left:(+t.getAttribute("data-kd"))*g.clientWidth,behavior:"smooth"})})}
+  el.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-kd]");if(t)g.scrollTo({left:((+t.getAttribute("data-kd"))+(g.querySelector(".dcl")?1:0))*g.clientWidth,behavior:"smooth"})})}
  if(n<2){el.style.display="none";el.innerHTML="";return}
  var h="";for(var k=0;k<n;k++)h+='<span class="kdt" data-kd="'+k+'"></span>';el.innerHTML=h;el.style.display="flex";kvPaint(0);
- if(!g._kvb){g._kvb=1;g.addEventListener("scroll",function(){kvPaint(Math.round(g.scrollLeft/Math.max(1,g.clientWidth)))},{passive:true})}}
+ /* लूप: आख़िरी फोटो के बाद पहली, और पहली से पीछे जाने पर आख़िरी फोटो आती है */
+ if(!g.querySelector(".dcl")){var sl=g.querySelectorAll(".dsl:not(.dno)"),ca=sl[sl.length-1].cloneNode(true),cb=sl[0].cloneNode(true);ca.classList.add("dcl");cb.classList.add("dcl");g.insertBefore(ca,g.firstChild);g.appendChild(cb);g._fix=1;kvSetStart(g);setTimeout(function(){if(g._fix)kvSetStart(g)},300);setTimeout(function(){if(g._fix)kvSetStart(g)},1200)}
+ if(!g._kvb){g._kvb=1;
+  g.addEventListener("scroll",function(){var w=Math.max(1,g.clientWidth),c=g.querySelector(".dcl")?1:0,nn=g.querySelectorAll(".dsl:not(.dno):not(.dcl)").length,i=Math.round(g.scrollLeft/w)-c;if(i<0)i=nn-1;if(i>=nn)i=0;kvPaint(i);
+   if(c){clearTimeout(g._kvt);g._kvt=setTimeout(function(){var j=Math.round(g.scrollLeft/w);if(j!==0&&j!==nn+1)return;g.style.scrollSnapType="none";g.scrollLeft=(j===0?nn:1)*w;requestAnimationFrame(function(){g.style.scrollSnapType=""})},90)}},{passive:true});
+  g.addEventListener("touchstart",function(){if(g._fix)kvSetStart(g)},{passive:true})}}
 var _dF=drawDt;drawDt=function(){var r=_dF.apply(this,arguments);try{kvPost()}catch(e){}return r};
 window.kvParse=kvParse;
 })();
