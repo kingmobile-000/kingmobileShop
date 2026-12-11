@@ -12,22 +12,30 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-/* Google Script data-only संदेश भेजती है, इसलिए नोटिफिकेशन सिर्फ़ यहीं से एक बार दिखता है (डबल नहीं)।
-   tag एक ही रखा है, इसलिए नया घंटे वाला नोटिफिकेशन पुराने की जगह आता है, ढेर नहीं लगता। */
 messaging.onBackgroundMessage((payload) => {
-  const d = payload.data || {};
-  const n = payload.notification || {};
-  self.registration.showNotification(d.title || n.title || "King Mobile Shop", {
-    body: d.body || n.body || "आपके लिए नया अपडेट है।",
-    icon: "/favicon.ico",
-    tag: d.tag || undefined,
-    renotify: !!d.tag,
-    data: { url: d.url || (payload.fcmOptions && payload.fcmOptions.link) || "/" }
-  });
+  const title = payload.data?.title || payload.notification?.title || "King Mobile Shop";
+  const options = {
+    body: payload.data?.body || payload.notification?.body || "आपके लिए नया अपडेट है।",
+    icon: payload.data?.icon || "/favicon.ico",
+    tag: payload.data?.tag || "fb-offer",
+    renotify: false,
+    actions: [{ action: "book", title: "🛒 अभी देखें" }],
+    data: {
+      url: payload.data?.url || payload.fcmOptions?.link || "/"
+    }
+  };
+
+  if (payload.data?.image) options.image = payload.data.image;
+  self.registration.showNotification(title, options);
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+
+  const target = new URL(
+    event.notification.data?.url || "/",
+    self.location.origin
+  ).href;
+
   event.waitUntil(clients.openWindow(target));
 });
