@@ -557,6 +557,47 @@ saveAd:function(m,n,ad){put(String(m),n,ad)}};
 var st=document.createElement("style");st.textContent=".kadlk{background:#f3f4f6!important;color:#374151!important}";document.head.appendChild(st);
 })();
 </script>
+<script id="kadmulti">
+/* ऑर्डर पेज: पुराना "ठीक है / बदलना है" popup हटा। सीधे पूरा फॉर्म, पहले का पता भरा हुआ और वहीं बदला जा सकता है। पता 1/2/3 चिप से अलग-अलग पते; "एड्रेस जोड़ें" से नया पता। हर ऑर्डर (F/B या सामान्य) पर यही नियम। */
+(function(){
+if(!window.kAd)return;
+var ST="उत्तर प्रदेश",DT="फतेहपुर",KEY="kms_addrs",F=["a","k","c","p"],pre="by",bound=false,delArm=false;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function um(){try{var u=JSON.parse(localStorage.getItem("kms_user")||"null");return u&&u.m?String(u.m):"0"}catch(e){return"0"}}
+function rd(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){return{}}}
+function wr(db){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function blank(){return{a:"",k:"",c:"",p:""}}
+function load(){var m=um(),db=rd(),r=db[m];
+if(!r||!r.l||!r.l.length){var v=null;try{v=kAd.get(m)}catch(e){}r={l:[v?{a:v.a||"",k:v.k||"",c:v.c||"",p:String(v.p||"")}:blank()],s:0}}
+if(!(r.s>=0&&r.s<r.l.length))r.s=0;return r}
+function save(r){var db=rd();db[um()]=r;wr(db)}
+function read(){var o={};F.forEach(function(x){var e=$(pre+x);o[x]=e?e.value.trim():""});return o}
+function fill(v){F.forEach(function(x){var e=$(pre+x);if(e){e.readOnly=false;e.classList.remove("kadlk");e.value=(v&&v[x])||""}});
+var d=$(pre+"d"),s=$(pre+"s");if(d){d.value=DT;d.readOnly=true;d.classList.add("kadlk")}if(s){s.value=ST;s.readOnly=true;s.classList.add("kadlk")}}
+function cur(){var r=load();return r}
+function keep(){var r=cur();r.l[r.s]=read();save(r);return r}
+function lbl(v){var t=String(v.c||"").split(" (")[0].split(",")[0].trim();return t||"नया पता"}
+function draw(){var r=cur(),h="";var box=$("kadchips");if(!box)return;
+r.l.forEach(function(v,i){h+='<button type="button" class="kadc'+(i===r.s?' on':'')+'" data-i="'+i+'">पता '+(i+1)+'<small>'+esc(lbl(v))+'</small></button>'});
+h+='<button type="button" class="kadc add" data-add="1">＋ एड्रेस जोड़ें</button>';
+box.innerHTML=h;var dl=$("kaddel");if(dl){dl.style.display=r.l.length>1?"":"none";dl.textContent="🗑 यह पता हटाएँ";delArm=false}}
+function build(){var host=$("byaddr");if(!host||$("kadchips"))return;
+var t=document.createElement("div");t.id="kadwrap";t.innerHTML='<div class="kadh">📍 मेरे पते (जहाँ मँगवाना है वो चुनिए)</div><div id="kadchips"></div><div id="kadsv"></div>';
+var h=host.querySelector(".byh");if(h&&h.nextSibling)host.insertBefore(t,h.nextSibling);else host.insertBefore(t,host.firstChild);
+var rw=host.lastElementChild;var b=document.createElement("button");b.type="button";b.id="kaddel";b.textContent="🗑 यह पता हटाएँ";host.appendChild(b);
+$("kadwrap").addEventListener("click",function(e){var c=e.target.closest(".kadc");if(!c)return;var r=keep();
+if(c.getAttribute("data-add")){r.l.push(blank());r.s=r.l.length-1}else r.s=+c.getAttribute("data-i");save(r);fill(r.l[r.s]);draw();$("kadsv").textContent="";
+if(c.getAttribute("data-add")){try{$(pre+"a").focus()}catch(x){}}});
+b.addEventListener("click",function(){var r=cur();if(r.l.length<2)return;if(!delArm){delArm=true;b.textContent="⚠ पक्का हटाएँ? (दोबारा दबाइए)";return}
+r.l.splice(r.s,1);r.s=0;save(r);fill(r.l[0]);draw()})}
+function bind(){if(bound)return;bound=true;F.forEach(function(x){var e=$(pre+x);if(e)e.addEventListener("input",function(){var r=cur();r.l[r.s]=read();save(r);var s=$("kadsv");if(s)s.textContent="✔ बदलाव इसी पते में सेव हो गया";if(x==="c"){var c=document.querySelector("#kadchips .kadc.on small");if(c)c.textContent=lbl(r.l[r.s])}})})}
+var o0=kAd.saveBuy;
+kAd.init=function(p){pre=p||"by";var old=$("kadask");if(old)old.remove();build();bind();var r=cur();fill(r.l[r.s]);draw();var s=$("kadsv");if(s)s.textContent=""};
+kAd.saveBuy=function(o){try{var r=cur();r.l[r.s]={a:o.a||"",k:o.k||"",c:o.c||"",p:String(o.p||"")};save(r)}catch(e){}return o0.apply(this,arguments)};
+var st=document.createElement("style");st.textContent="#kadwrap{margin:2px 0 8px}.kadh{font-size:14px;font-weight:800;margin:6px 0}#kadchips{display:flex;gap:8px;flex-wrap:wrap}.kadc{border:1.5px solid #d1d5db;background:#fff;color:#172033;border-radius:12px;padding:8px 11px;font-size:13px;font-weight:800;display:flex;flex-direction:column;gap:1px;text-align:left;font-family:inherit;min-width:0}.kadc small{font-weight:500;color:#6b7280;font-size:11px}.kadc.on{background:#16a34a;border-color:#16a34a;color:#fff}.kadc.on small{color:#eaffea}.kadc.add{border-style:dashed;color:#1a73e8;justify-content:center}#kadsv{font-size:12px;color:#16a34a;font-weight:700;min-height:14px;margin-top:4px}#kaddel{background:none;border:0;color:#dc2626;font-size:12px;font-weight:700;padding:6px 0;font-family:inherit}";document.head.appendChild(st);
+})();
+</script>
 <div id="kld"><div class="klr" id="klr"></div><div id="klw"><div class="klh1">KING MOBILE</div><div class="klh2">आपका स्वागत करता है</div></div><div class="kls"></div><div class="klt" id="klt">डेटा आ रहा है…</div><div class="klm" id="klm"></div></div>
 <header>
 <div id="tg" role="button">KING MOBILE</div>
@@ -3461,6 +3502,63 @@ if(document.readyState==="complete")setTimeout(go,300);else window.addEventListe
 })();
 </script>
 <script id="kcbjs">(function(){if(typeof render!=="function")return;var r0=render;render=function(){var r=r0.apply(this,arguments);try{drawCombo()}catch(e){}return r}})();</script>
+<style id="kfbtopcss">
+#cb{display:none!important}
+.kfg{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 6px 12px;isolation:isolate}
+.kfc{position:relative;border-radius:18px;padding:7px;background:linear-gradient(180deg,#a50000,#e10600 55%,#ff3300);color:#fff;animation:kfglow 1.1s ease-in-out infinite alternate;cursor:pointer;min-width:0}
+.kfc.full{grid-column:1/-1}
+.kfc::before{content:"";position:absolute;inset:-5px;border-radius:22px;z-index:-1;background:conic-gradient(from 0deg,#ff2a00,#ffb300,#ff2a00,#ffd000,#ff2a00);filter:blur(7px);animation:kfspin 3s linear infinite;opacity:.9;will-change:transform}
+@keyframes kfspin{to{transform:rotate(360deg)}}
+@keyframes kfglow{from{box-shadow:0 0 8px #ff4d00,0 0 16px #ff2a00}to{box-shadow:0 0 14px #ffb300,0 0 28px #ff4d00}}
+.kft{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px;font-weight:900;font-size:12px}
+.kft .kff{background:#fff;color:#d10000;border-radius:8px;padding:2px 7px;display:flex;gap:3px;align-items:center}
+.kft .kfm{background:rgba(0,0,0,.35);border-radius:8px;padding:2px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kfw{position:relative;height:130px;border-radius:12px;overflow:hidden;background:#ffe27a;isolation:isolate}
+.kfc.full .kfw{height:200px}
+.kfw .kfx{position:absolute;inset:-30% -10% -10%;z-index:0;background:radial-gradient(ellipse 22% 55% at 10% 100%,#ff3d00 0,transparent 70%),radial-gradient(ellipse 22% 70% at 32% 100%,#ff9100 0,transparent 70%),radial-gradient(ellipse 22% 60% at 55% 100%,#ff3d00 0,transparent 70%),radial-gradient(ellipse 22% 75% at 78% 100%,#ff9100 0,transparent 70%),radial-gradient(ellipse 22% 55% at 98% 100%,#ff3d00 0,transparent 70%),radial-gradient(ellipse 90% 70% at 50% 100%,#ffe600 0,#ffb300 45%,#ff6a00 100%);animation:kfburn .7s ease-in-out infinite alternate;transform-origin:50% 100%}
+.kfw .kfx.b{animation-duration:1.05s;animation-direction:alternate-reverse;opacity:.55;mix-blend-mode:screen;transform:scaleX(-1)}
+@keyframes kfburn{0%{transform:scaleY(.92) skewX(-3deg);filter:hue-rotate(-8deg)}100%{transform:scaleY(1.12) skewX(3deg);filter:hue-rotate(10deg) brightness(1.1)}}
+.kfw .kfi{position:absolute;inset:6px;z-index:1;display:flex;align-items:center;justify-content:center;font-size:62px}
+.kfw .kfi img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;display:block}
+.kfc .kfn{font-size:13px;font-weight:800;line-height:1.3;margin:7px 1px 4px;color:#fff;word-break:break-word}
+.kfc.full .kfn{font-size:17px}
+.kfc .kfr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kfc .kfr s{font-size:12px;opacity:.9;color:#fff}
+.kfc .kfr b{background:#fff;color:#c40000;border-radius:9px;padding:1px 8px;font-size:16px}
+.kfc.full .kfr b{font-size:22px}
+.kfc .kfr em{font-style:normal;font-size:11px;font-weight:900;background:#16a34a;border-radius:7px;padding:1px 6px;color:#fff}
+.kfc .kfs{font-size:10.5px;opacity:.95;margin-top:4px;color:#fff}
+</style>
+<script id="kfbtopjs">
+/* F/B wale sabhi item Home ke sabse upar, naye laal-aag design me: pehla poori chaudai (sabse mahanga), phir sabse sasta, phir badhte rate me 2-2. Combo Dhamaka hata diya. */
+(function(){
+var TOP=[];
+window.drawCombo=drawCombo=function(){var el=document.getElementById("cb");if(el&&el.innerHTML){el.innerHTML="";el.removeAttribute("data-sig")}};
+window.kCbSink=function(order,t){window.kCbVis={};return order};
+window.fbFirst=function(order,t){TOP=[];var inT={},rest=[],lv=window.fbLive;
+if(!lv||typeof items==="undefined")return order;
+order.forEach(function(x){var o=items[x[0]];if(o&&lv(o)){if(!inT[x[0]]){inT[x[0]]=1;TOP.push(x[0])}}else rest.push(x)});
+var home=!t&&(typeof curCat==="undefined"||curCat==="\u0938\u092d\u0940")&&!(typeof onlyNo!=="undefined"&&onlyNo);
+if(home)items.forEach(function(o,i){if(!inT[i]&&o&&lv(o)){inT[i]=1;TOP.push(i)}});
+var pr=function(i){var r=effRate(items[i].Rate);return r==null?-1:r};
+TOP.sort(function(a,b){return pr(a)-pr(b)||a-b});
+if(TOP.length>1)TOP.unshift(TOP.pop());
+return rest};
+function draw(){var L=document.getElementById("list");if(!L)return;var old=L.querySelector(".kfg");if(old)old.remove();
+if(!TOP.length)return;var h="",n=TOP.length;
+TOP.forEach(function(i,k){var o=items[i],pl=o.Photos||[],full=(k===0||(k===n-1&&n>1&&(n-1)%2===1)),
+im=pl.length?'<img '+(k<4?'fetchpriority="high" ':'loading="lazy" ')+'decoding="async" src="'+esc(kth(pl[0]))+'" alt="">':'<span>\uD83D\uDCE6</span>',
+tm=(window.fbMini?(window.fbMini(o).match(/<b[^>]*>[^<]*<\/b>/)||[""])[0]:""),
+pc=hasR(o)?offPct(o):0,
+pr=hasR(o)?'<div class="kfr"><s>\u20B9'+esc(mkStr(o))+'</s><b>\u20B9'+fmtN(effRate(o.Rate))+'</b>'+(pc?'<em>\u25BC '+pc+'% \u0921\u093E\u0909\u0928</em>':'')+'</div>':'',
+sq=stkOf(o.Qty),sb=sq==="Yes"?" \u00B7 \u2714 Stock \u0939\u0948":(sq==="NO"?" \u00B7 Coming Soon":"");
+h+='<div class="kfc'+(full?' full':'')+'" data-ab="'+i+'"><div class="kft"><span class="kff"><i class="fi" style="font-style:normal">\uD83D\uDD25</i>F/B</span><span class="kfm">\u23F1 '+tm+'</span></div><div class="kfw"><div class="kfx"></div><div class="kfx b"></div><div class="kfi">'+im+'</div></div><div class="kfn">'+esc(kSplit(o).n)+'</div>'+pr+'<div class="kfs">SKU: '+esc(o.SKU!==undefined&&o.SKU!==null&&o.SKU!==""?o.SKU:0)+sb+'</div></div>'});
+L.insertAdjacentHTML("afterbegin",'<div class="kfg">'+h+'</div>');
+var em=L.querySelector(".empty");if(em)em.remove()}
+var r1=render;render=function(){var r=r1.apply(this,arguments);try{draw()}catch(e){}return r};
+try{drawCombo()}catch(e){}
+})();
+</script>
 <script id="kphotojs">
 /* Notification ka link ...?sku=005 -> bilkul wahi SKU wala item Book Now par. Galat/milta-julta item kabhi nahi kholta.
    (?photo=link sirf tab, jab wo photo sirf EK hi item me ho) */
