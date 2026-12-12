@@ -876,9 +876,16 @@ header::before,header::after{display:none!important}
 #cb .big .cbpr span{font-size:clamp(15px,7cqw,38px);text-align:center;border-radius:14px;padding:4px 2px}
 #cb .big .cbpr i{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(48px,19cqw,105px);background:#fff3e6;border-radius:24px}
 @media (max-width:700px){#cb .cbg:has(.cbt.fb){grid-auto-columns:calc(94% - 6px)}}
+/* Combo Dhamaka: poori screen chaudai (side ka khali hissa hata), side-scroll jyon ka tyon */
+#cb{margin-left:-10px;margin-right:-10px}
+#cb .cbh{border-radius:0;padding:10px 12px}
+#cb .cbg{border-radius:0;padding:0 8px 10px;scroll-padding:0 8px}
+@media (max-width:700px){#cb .cbg:has(.cbt.fb){grid-auto-columns:calc(95% - 6px)}}
 /* F/B ke baaki items "आपके लिए खास" me 2-2 (single ho to poori chaudai) */
 html body #list .fks.f2{grid-template-columns:repeat(2,minmax(0,1fr))}
 html body #list .fks.f2 .cw:last-child:nth-child(odd){grid-column:1/-1}
+html body #list .fks.f2 .cd .pr .pf{background:#16a34a!important;color:#fff!important;border-radius:6px;padding:1px 6px;font-weight:900}
+html body #list .fks.f2 .cd .kfb{font-size:12px}
 #sg{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 6px;font-size:20px;font-weight:900;color:#111}
 #sg i{font-style:normal;background:#2874f0;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px}
 body.srch #hm{display:none!important}
@@ -1042,7 +1049,7 @@ kFk._photoKeys=upperChosen.map(function(x){return kTopKey(inf(C[x]))})}
 
 s3=upperChosen.map(function(x){return T(C[x])});
 sm=pk.map(function(x){return T(C[x])});
-var fbRestCards=FBREST.map(function(i){return byIt[i]}).filter(Boolean).map(T);
+var fbRestCards=FBALL.map(function(i){return byIt[i]}).filter(Boolean).map(T).map(function(c){return c.replace(/(<span class="pf">)(\d+)% off/,'$1\u25BC $2% \u0921\u093E\u0909\u0928')});
 sm=FBALL.map(function(i){return byIt[i]}).filter(Boolean).map(T).concat(sm);
 var usedPhoto={};upperChosen.forEach(function(x){usedPhoto[x]=1});
 rem=C.filter(function(c,x){return!topSet[x]&&!usedPhoto[x]}).map(T);
@@ -3354,7 +3361,7 @@ body.nh #kfbn{display:none!important}
 var FB_URL_DEFAULT="https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec?fb=1";   /* F/B ab KING_ALL_IN_ONE.gs ke andar hi hai: wahi /exec link + ?fb=1 */
 (function(){
 var FB_URL=FB_URL_DEFAULT;
-var FBL={},OFF=0,busy=false,DIS={},FBK="kms_fbl_v2";
+var FBL={},OFF=0,busy=false,DIS={},FBK="kms_fbl_v2",KST=Date.now();
 try{var _fc=JSON.parse(localStorage.getItem(FBK)||"null");if(_fc&&_fc.list&&Date.now()-(_fc.t||0)<21600000){FBL=_fc.list;OFF=Number(_fc.off)||0}}catch(e){}
 try{DIS=JSON.parse(sessionStorage.getItem("kms_fb_x")||"{}")||{}}catch(e){DIS={}}
 function sKey(o){var s=String(o&&o.SKU!=null?o.SKU:"").trim();if(s)return"S:"+s.toLowerCase();return"N:"+String(o&&o.Item!=null?o.Item:"").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g,"")}
@@ -3410,7 +3417,7 @@ function toast(){var el=document.getElementById("kfbn"),L=liveList().filter(func
 if(!L.length){if(el)el.style.display="none";return}
 var e=L[Math.floor(Date.now()/6000)%L.length];
 if(!el){el=document.createElement("div");el.id="kfbn";document.body.appendChild(el);
- el.addEventListener("click",function(ev){var x=ev.target.closest&&ev.target.closest(".x");if(x){var k=el.getAttribute("data-k");DIS[k]=Date.now();try{sessionStorage.setItem("kms_fb_x",JSON.stringify(DIS))}catch(a){}toast();return}
+ el.addEventListener("click",function(ev){var x=ev.target.closest&&ev.target.closest(".x");if(x){var k=el.getAttribute("data-k");var _n=Date.now();liveList().forEach(function(q){DIS[q.k]=_n});DIS[k]=_n;try{kClearNotes()}catch(_e){}try{sessionStorage.setItem("kms_fb_x",JSON.stringify(DIS))}catch(a){}toast();return}
  var p=ev.target.closest&&ev.target.closest("[data-fbperm]");if(p){ev.preventDefault();try{Notification.requestPermission().then(function(){toast()})}catch(a){}return}
  var b=ev.target.closest&&ev.target.closest(".bd,.ic");if(b)fbOpen(el.getAttribute("data-k"))});}
 if(el.getAttribute("data-k")!==e.k){el.setAttribute("data-k",e.k);
@@ -3419,16 +3426,20 @@ if(el.getAttribute("data-k")!==e.k){el.setAttribute("data-k",e.k);
  el.querySelector(".t3").innerHTML=canP?'<a href="#" data-fbperm="1">\uD83D\uDD14 फोन Notification चालू करें</a>':'छूने पर आइटम खुलेगा'}
 el.style.display="flex";
 el.querySelector(".t2").innerHTML=esc(nameOf(e))+' — <b>₹'+fmtN(e.r)+'</b> · ⏱ <b>'+fmtT(left(e))+'</b>'}
+/* ek hi click/tap par saare F/B notification phone se hat jaayein */
+function kClearNotes(){try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(g){try{g.getNotifications().then(function(a){a.forEach(function(n){try{n.close()}catch(_e){}})})}catch(_e){}})})}}catch(_e){}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden){try{kClearNotes()}catch(_e){}}});
 /* phone ka system notification (jahan browser/app allow kare) */
 function sysNote(e){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
 var t="\uD83D\uDD25 F/B ऑफर: "+nameOf(e),b="₹"+fmtN(e.r)+" • "+minTxt(e.tot);
 var tg="fb"+e.k;
-var im="";try{var _o=itemOf(e);var _p=_o&&_o.Photos&&_o.Photos[0];if(_p&&/^https?:/i.test(_p))im=String(_p).replace(/=w\d+$/,"=w600")}catch(x){}
-var op={body:b,tag:tg};if(im){op.image=im;op.icon=im}
-function mk(){var n=new Notification(t,op);n.onclick=function(){window.focus();fbOpen(e.k);n.close()}}
+var im="";try{var _o=itemOf(e);var _p=_o&&_o.Photos&&_o.Photos[0];if(_p){var _u=String(_p);if(!/^(https?:|data:)/i.test(_u)){try{_u=new URL(_u,location.href).href}catch(z){_u=""}}if(/^https?:/i.test(_u))im=_u.replace(/=w\d+$/,"=w1000")}}catch(x){}
+var _su="/";try{if(/^S:/.test(e.k))_su="/?sku="+encodeURIComponent(e.k.slice(2))}catch(z){}
+var op={body:b,tag:tg,renotify:true,data:{url:_su}};if(im){op.image=im;op.icon=im.replace(/=w\d+$/,"=w256")}
+function mk(){var n=new Notification(t,op);n.onclick=function(){window.focus();fbOpen(e.k);n.close();try{kClearNotes()}catch(_e){}}}
 if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(g){if(g&&g.showNotification)g.showNotification(t,op);else mk()}).catch(function(){try{mk()}catch(x){}})}else mk()}catch(x){}}
 function notifyNew(){var seen={};try{seen=JSON.parse(localStorage.getItem("kms_fb_seen")||"{}")||{}}catch(e){}var ch=false;
-liveList().forEach(function(e){var id=e.k+"|"+Math.round((e.end-(e.tot||0)*60000)/60000);if(!seen[id]){seen[id]=Date.now();ch=true;sysNote(e)}});
+liveList().forEach(function(e){if(!itemOf(e)&&Date.now()-KST<30000)return;/* item/photo load hone do, tabhi notification (nahi to bina photo ke jaata tha) */var id=e.k+"|"+Math.round((e.end-(e.tot||0)*60000)/60000);if(!seen[id]){seen[id]=Date.now();ch=true;sysNote(e)}});
 if(ch){var n=0,o={};Object.keys(seen).sort(function(a,b){return seen[b]-seen[a]}).slice(0,30).forEach(function(k){o[k]=seen[k]});try{localStorage.setItem("kms_fb_seen",JSON.stringify(o))}catch(e){}}}
 /* server se F/B list */
 function pull(){if(!FB_URL||document.hidden||busy)return;busy=true;
