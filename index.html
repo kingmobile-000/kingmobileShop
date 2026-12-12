@@ -876,6 +876,9 @@ header::before,header::after{display:none!important}
 #cb .big .cbpr span{font-size:clamp(15px,7cqw,38px);text-align:center;border-radius:14px;padding:4px 2px}
 #cb .big .cbpr i{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(48px,19cqw,105px);background:#fff3e6;border-radius:24px}
 @media (max-width:700px){#cb .cbg:has(.cbt.fb){grid-auto-columns:calc(94% - 6px)}}
+/* F/B ke baaki items "आपके लिए खास" me 2-2 (single ho to poori chaudai) */
+html body #list .fks.f2{grid-template-columns:repeat(2,minmax(0,1fr))}
+html body #list .fks.f2 .cw:last-child:nth-child(odd){grid-column:1/-1}
 #sg{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 6px;font-size:20px;font-weight:900;color:#111}
 #sg i{font-style:normal;background:#2874f0;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px}
 body.srch #hm{display:none!important}
@@ -1008,8 +1011,13 @@ KTOP.ord.forEach(function(c){
 if(dirty){try{localStorage.setItem("kms_topseen",JSON.stringify(seen))}catch(e){}}
 return res}
 /* ===== Home ka layout (video jaisa): pehle 3-3 item, phir bade-chhote, phir neeche 2-2 item ===== */
-function kFk(C){var VC=[],VV=window.kCbVis||{};if(Object.keys(VV).length){C=C.filter(function(c){var m=/data-it="(\d+)"/.exec(c);if(m&&VV[+m[1]]){VC.push(c);return false}return true})}
-var n=C.length;if(n<8)return C.concat(VC);
+function kFk(C){var CALL=C.slice(),FBALL=[],FBREST=[],FBI={},VC=[],VV=window.kCbVis||{};
+try{var _FM=kCbModel();FBALL=_FM.fb.slice();FBREST=_FM.fbRest.slice();FBALL.forEach(function(i){FBI[i]=1})}catch(e){}
+var byIt={};CALL.forEach(function(c){var m=/data-it="(\d+)"/.exec(c);if(m)byIt[+m[1]]=c});
+var fbOut=function(c){var m=/data-it="(\d+)"/.exec(c);return!!(m&&FBI[+m[1]])};
+if(Object.keys(VV).length){C=C.filter(function(c){var m=/data-it="(\d+)"/.exec(c);if(m&&VV[+m[1]]){VC.push(c);return false}return true})}
+if(FBALL.length){C=C.filter(function(c){return!fbOut(c)});VC=VC.filter(function(c){return!fbOut(c)})}
+var n=C.length;if(n<8)return FBALL.map(function(i){return byIt[i]}).filter(Boolean).concat(C,VC);
 function T(s){return s.replace('<div class="cw" style="grid-column:1">','<div class="cw">')}
 function inf(c){var m=/data-it="(\d+)"/.exec(c);return(m&&items[+m[1]])||{}}
 function H(t,x){return '<div class="fkh"><span>'+t+'</span>'+(x||"")+'</div>'}
@@ -1034,10 +1042,12 @@ kFk._photoKeys=upperChosen.map(function(x){return kTopKey(inf(C[x]))})}
 
 s3=upperChosen.map(function(x){return T(C[x])});
 sm=pk.map(function(x){return T(C[x])});
+var fbRestCards=FBREST.map(function(i){return byIt[i]}).filter(Boolean).map(T);
+sm=FBALL.map(function(i){return byIt[i]}).filter(Boolean).map(T).concat(sm);
 var usedPhoto={};upperChosen.forEach(function(x){usedPhoto[x]=1});
 rem=C.filter(function(c,x){return!topSet[x]&&!usedPhoto[x]}).map(T);
 /* Keep the regular catalog below intact; only the featured and deal carousels use photo-only selections. */
-o.push(H("आपके लिए खास")+'<div class="fks f3">'+s3.join("")+'</div>');
+o.push(H("आपके लिए खास")+(fbRestCards.length?'<div class="fks f2">'+fbRestCards.join("")+'</div>':'')+'<div class="fks f3">'+s3.join("")+'</div>');
 o.push(H("टॉप डील्स")+'<div class="fks fm">'+sm.map(function(c,i){var k=(i===sm.length-1&&sm.length%2===1)?"fw":((i%4===0||i%4===3)?"fb":"fl");return c.replace('<div class="cw">','<div class="cw '+k+'">')}).join("")+'</div>');o.push('<div id="rcslot"></div>');
 /* har category ki alag patti (side me sarakne wali) + rate ke hisab se section: neeche tak dekhne ko bahut kuch */
 var cats={},ord=[],take={},rails=[],R=[],P=[];
@@ -1380,12 +1390,12 @@ function drawAp(){var h="";catList().forEach(function(c,i){h+='<div class="apt'+
 /* Combo Dhamaka: pehle F/B (offer) wale sabhi item (naya design), phir normal discount wale item. Side me sarakne wala card. */
 function kCbModel(){var fb=[],nm=[],V={},isF={},i,o,lv=window.fbLive||function(x){return !!(x&&x._fb)};
 for(i=0;i<items.length;i++){o=items[i];if(!o||!hasR(o))continue;if(lv(o)){isF[i]=1;if(stkOf(o.Qty)!=="NO")fb.push(i)}}
-fb.sort(function(x,y){var p=items[x]._fb,q=items[y]._fb;return((p&&q)?p.end-q.end:0)||x-y});
+fb.sort(function(x,y){var p=items[x]._fb,q=items[y]._fb,a=effRate(items[x].Rate),b=effRate(items[y].Rate);a=(a==null?1e12:a);b=(b==null?1e12:b);return(a-b)||((p&&q)?p.end-q.end:0)||x-y});
 for(i=0;i<items.length;i++){if(isF[i])continue;o=items[i];var p=offPct(o);if(p>0&&(typeof isStk!=="function"||isStk(o.Qty)))nm.push([i,p])}
 nm.sort(function(x,y){return y[1]-x[1]});nm=nm.slice(0,8);
-var all=fb.slice();nm.forEach(function(r){all.push(r[0])});
+var fbTop=fb.slice(0,2),fbRest=fb.slice(2),all=fbTop.slice();nm.forEach(function(r){all.push(r[0])});
 all.slice(0,4).forEach(function(j){V[j]=1});
-return{fb:fb,nm:nm,all:all,vis:V}}
+return{fb:fb,fbRest:fbRest,nm:nm,all:all,vis:V}}
 /* jo item card ke pehle dikhne wale hisse me hain, wo neeche list me sabse neeche chale jaate hain (taaki card ke theek neeche wahi item na dikhe) */
 window.kCbSink=function(order,t){var home=!t&&(typeof curCat==="undefined"||curCat==="\u0938\u092d\u0940")&&!(typeof onlyNo!=="undefined"&&onlyNo);window.kCbVis={};if(!home)return order;
 var V=kCbModel().vis;order.forEach(function(x){if(x.vars&&x.vars.some(function(j){return V[j]}))V[x[0]]=1});window.kCbVis=V;
@@ -3413,8 +3423,10 @@ el.querySelector(".t2").innerHTML=esc(nameOf(e))+' — <b>₹'+fmtN(e.r)+'</b> �
 function sysNote(e){try{if(!("Notification" in window)||Notification.permission!=="granted")return;
 var t="\uD83D\uDD25 F/B ऑफर: "+nameOf(e),b="₹"+fmtN(e.r)+" • "+minTxt(e.tot);
 var tg="fb"+e.k;
-function mk(){var n=new Notification(t,{body:b,tag:tg});n.onclick=function(){window.focus();fbOpen(e.k);n.close()}}
-if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(g){if(g&&g.showNotification)g.showNotification(t,{body:b,tag:tg});else mk()}).catch(function(){try{mk()}catch(x){}})}else mk()}catch(x){}}
+var im="";try{var _o=itemOf(e);var _p=_o&&_o.Photos&&_o.Photos[0];if(_p&&/^https?:/i.test(_p))im=String(_p).replace(/=w\d+$/,"=w600")}catch(x){}
+var op={body:b,tag:tg};if(im){op.image=im;op.icon=im}
+function mk(){var n=new Notification(t,op);n.onclick=function(){window.focus();fbOpen(e.k);n.close()}}
+if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(g){if(g&&g.showNotification)g.showNotification(t,op);else mk()}).catch(function(){try{mk()}catch(x){}})}else mk()}catch(x){}}
 function notifyNew(){var seen={};try{seen=JSON.parse(localStorage.getItem("kms_fb_seen")||"{}")||{}}catch(e){}var ch=false;
 liveList().forEach(function(e){var id=e.k+"|"+Math.round((e.end-(e.tot||0)*60000)/60000);if(!seen[id]){seen[id]=Date.now();ch=true;sysNote(e)}});
 if(ch){var n=0,o={};Object.keys(seen).sort(function(a,b){return seen[b]-seen[a]}).slice(0,30).forEach(function(k){o[k]=seen[k]});try{localStorage.setItem("kms_fb_seen",JSON.stringify(o))}catch(e){}}}
