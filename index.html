@@ -1757,9 +1757,15 @@ if(e.target.closest("#dstk")){var si=dtI;phPw("Stock बदलने के ल�
 });
 var _r0=render;render=function(){_r0();if(dtI>=0)drawDt()};
 
+/* ===== कॉम्बो ऑफर + वायर (मीटर): Category में "Combo Offer N" हो तो कम से कम N बुक होगा, उसके ऊपर +1 +1; वायर में मात्रा के आगे "मीटर" ===== */
+function kmCat(o){var s=String(o&&o.Item==null?"":o.Item),k=s.lastIndexOf(" \u2013 ");return k>=0?s.slice(k+3):s}
+function kmWireMin(o){try{var m=/(?:^|[^a-z])meters?\s+(\d{1,3})(?!\d)/i.exec(kmCat(o));if(!m)return 0;var n=parseInt(m[1],10);return n>1?n:2}catch(e){return 0}}
+function kmComboMin(o){try{var w=kmWireMin(o);if(w)return w;var m=/(?:combo|कॉम्बो)\s*(?:offers?|ऑफर्?)\s*(\d{1,3})?/i.exec(kmCat(o));if(!m)return 0;var n=parseInt(m[1],10);return n>1?n:2}catch(e){return 0}}
+function kmIsWire(x){try{return typeof x==="string"?false:kmWireMin(x)>0}catch(e){return false}}
+function kmUnit(x){try{return(typeof x==="string"?kmWireMin({Item:x}):kmWireMin(x))>0?" मीटर":""}catch(e){return""}}
 var byI=-1,byQ=1,byD="shop",byP="UPI",pendNo="";
 function drawNo(t){var e=document.getElementById("byno");if(e)e.innerHTML=t?'<div class="byh">🧾 ऑर्डर नंबर</div><div style="font-size:24px;font-weight:900;color:#e63c1f;letter-spacing:.5px">'+esc(t)+'</div><div style="font-size:12px;color:#555;font-weight:700">यह नंबर संभालकर रखिए – इसी से आपका ऑर्डर मिलेगा</div>':'<div class="byh">🧾 ऑर्डर नंबर</div><div style="font-size:14px;color:#555;font-weight:700">ऑर्डर भेजते ही नंबर बन जाएगा</div>'}
-function openBuy(i){var o=items[i];if(!o)return;if(!getUser()){pendingBuy=i;openLogin("पहले Login कीजिए, फिर ऑर्डर होगा");return}byI=i;byQ=1;byD="home";byP="UPI";pendFail=false;
+function openBuy(i){var o=items[i];if(!o)return;if(!getUser()){pendingBuy=i;openLogin("पहले Login कीजिए, फिर ऑर्डर होगा");return}byI=i;byQ=(kmComboMin(o)||1);byD="home";byP="UPI";pendFail=false;
 var sv={};try{sv=JSON.parse(localStorage.getItem("kms_buyer")||"{}")}catch(e){}
 document.getElementById("byn").value=sv.n||"";document.getElementById("bym").value=sv.m||"";document.getElementById("bya").value=sv.a||"";document.getElementById("byc").value=sv.c||"";document.getElementById("byp").value=sv.p||"";document.getElementById("byk").value=sv.k||"";document.getElementById("byd").value=sv.d||"";document.getElementById("bys").value=sv.s||"Uttar Pradesh";document.getElementById("byt").value="";
 document.getElementById("byerr").textContent="";applyUserToBuy();kmLoanFetch();drawBy();document.getElementById("byno").style.display="none";var b=document.getElementById("by");b.classList.add("on");b.scrollTop=0;try{kAd.init("by")}catch(e){}}
@@ -1780,12 +1786,12 @@ function drawBy(){var o=items[byI];if(!o){return}
 var im=(o.Photos&&o.Photos.length)?'<img src="'+esc(kth(o.Photos[0]))+'" alt="">':'<span>📷</span>';
 var M=(hasR(o)?numOf(mkStr(o)):null),R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));
 document.getElementById("bysum").innerHTML='<div class="bys1"><div class="bysi">'+im+((o.Photos&&o.Photos.length>1)?'<i class="bph">📷 '+o.Photos.length+'</i>':'')+'</div><div class="bysd"><div class="bysn">'+esc(kSplit(o).n)+'</div><div class="bysk">'+(kSplit(o).c?'\uD83C\uDFE2 '+esc(kSplit(o).c)+' &nbsp;':'')+'\uD83D\uDCC2 '+esc(kSplit(o).cat)+'</div><div class="bysp">'+(hasR(o)?'<span class="dgm">₹'+esc(mkStr(o))+'</span> <span class="dgr">₹'+fmtN(R0===null?R:R0)+'</span>':'')+'</div>'+((hasR(o)&&offLbl())?'<div class="ofl">'+offLbl()+'</div>':'')+(window.fbBadge&&o._fb?fbBadge(o):'')+'<div class="bysk">SKU: '+esc(o.SKU!==undefined&&o.SKU!==null&&o.SKU!==""?o.SKU:0)+(o.Warranty?' · 🛡 '+esc(o.Warranty):'')+'</div></div></div>'+(o.About?'<div class="abd bya">'+kmAboutHtml(o.About)+'</div>':'');
-document.getElementById("byqv").textContent=byQ;
+document.getElementById("byqv").textContent=byQ+kmUnit(o);
 byD="home";
 document.getElementById("byaddr").style.display=byD==="home"?"block":"none";
 ["Cash","UPI"].forEach(function(k){document.getElementById("bp"+k).classList.toggle("on",byP===k)});
-var h='<div class="byh">कीमत का ब्योरा</div>';
-if(R!==null){h+='<div class="byr"><span>कीमत ('+byQ+' आइटम)</span><span>'+inr((M!==null&&M>R0?M:R0)*byQ)+'</span></div>';
+var h='<div class="byh">कीमत का ब्योरा</div>';if(kmIsWire(o))h+='<div class="byr g"><span>📏 वायर: कम से कम '+kmComboMin(o)+' मीटर से बिकती है, इसके ऊपर 1-1 मीटर बढ़ा सकते हैं (हर मीटर का रेट वही)</span></div>';else if(kmComboMin(o))h+='<div class="byr g"><span>🎁 कॉम्बो ऑफर: कम से कम '+kmComboMin(o)+' पीस लेना होगा, इसके ऊपर जितना चाहें बढ़ाएँ</span></div>';
+if(R!==null){h+='<div class="byr"><span>कीमत ('+byQ+(kmIsWire(o)?' मीटर':' आइटम')+')</span><span>'+inr((M!==null&&M>R0?M:R0)*byQ)+'</span></div>';
 if(M!==null&&M>R0)h+='<div class="byr g"><span>छूट</span><span>− '+inr((M-R0)*byQ)+'</span></div>';
 if(window.BOXV)h+='<div class="byr"><span>🎁 ऑफर बॉक्स वाउचर ₹'+fmtN(BOXV.amt)+' लगा है</span><button class="offt on" data-boxx="1">हटाएँ</button></div>';;
 if(R0>R)h+='<div class="byr g"><span>ऑफर ₹'+fmtN((R0-R)*byQ)+' की छूट</span><span>− '+inr((R0-R)*byQ)+'</span></div>';
@@ -1797,7 +1803,7 @@ function closeBuy(){window.BOXV=null;byI=-1;document.getElementById("by").classL
 document.getElementById("byx").addEventListener("click",closeBuy);
 document.getElementById("by").addEventListener("click",function(e){
 if(e.target.closest("[data-boxx]")){window.BOXV=null;drawBy();return}
-var q=e.target.closest("[data-bq]");if(q){byQ=Math.max(1,Math.min(99,byQ+Number(q.getAttribute("data-bq"))));drawBy();return}
+var q=e.target.closest("[data-bq]");if(q){byQ=Math.max((kmComboMin(items[byI])||1),Math.min(99,byQ+Number(q.getAttribute("data-bq"))));drawBy();return}
 var d=e.target.closest("[data-bd]");if(d){byD=d.getAttribute("data-bd");drawBy();return}
 var p=e.target.closest("[data-bp]");if(p){byP=p.getAttribute("data-bp");drawBy();return}
 if(e.target.closest("#bysend")){confirmBuy()}});
@@ -1856,9 +1862,9 @@ if(ord.boxv){setTimeout(function(){try{obLoad()}catch(e){}},2500);setTimeout(fun
 btn.disabled=false;btn.textContent="✅ Order Now";closeBuy()})}
 var ORDER_URL="https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec";
 function mkThumb(u,cb0){var _d=false,cb=function(v){if(_d)return;_d=true;cb0(v)};setTimeout(function(){cb("")},3000);if(!u){cb("");return}var im=new Image();if(!/^data:/.test(u))im.crossOrigin="anonymous";im.onload=function(){try{var f=140/Math.max(im.width,im.height,1),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*f));c.height=Math.max(1,Math.round(im.height*f));c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",0.6))}catch(e){cb("")}};im.onerror=function(){cb("")};im.src=u}
-function pushOrder(ord,photo){mkThumb(photo,function(t){ord.thumb=t;
+function pushOrder(ord,photo,cb){mkThumb(photo,function(t){ord.thumb=t;
 try{var a=JSON.parse(localStorage.getItem("kms_orders")||"[]");a.unshift(ord);localStorage.setItem("kms_orders",JSON.stringify(a.slice(0,200)))}catch(e){}
-if(ORDER_URL){var _addB=JSON.stringify({action:"add",order:ord});var _addP=function(){return fetch(ORDER_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:_addB})};try{_addP().catch(function(){setTimeout(function(){try{_addP().catch(function(){})}catch(e){}},4000)})}catch(e){}}if(window.afterOrder)window.afterOrder(ord)})}
+if(ORDER_URL){var _addB=JSON.stringify({action:"add",order:ord});var _addP=function(){return fetch(ORDER_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:_addB})};try{_addP().catch(function(){setTimeout(function(){try{_addP().catch(function(){})}catch(e){}},4000)})}catch(e){}}if(typeof cb==="function")cb(ord);else if(window.afterOrder)window.afterOrder(ord)})}
 
 /* ===================== Login + neeche ka menu + My Orders ===================== */
 var UKEY="kms_user",OKEY="kms_orders",curPg="home",odId=null,pendingBuy=null;
@@ -1941,7 +1947,7 @@ h+='</div>';
 var M=fnum(o.mrate),R=fnum(o.rate),q=fnum(o.qty)||1,tot=fnum(o.total);if(tot===null&&R!==null)tot=R*q;
 h+='<div class="xsec"><div class="xh2">🛒 आइटम की पूरी जानकारी</div><div style="display:flex;gap:12px"><div class="xi" style="flex:none;width:92px;height:92px;border-radius:10px;background:#eceef1;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px">'+(o.thumb?'<img alt="" style="width:100%;height:100%;object-fit:contain" src="'+esc(o.thumb)+'">':'📦')+'</div><div style="min-width:0"><div class="xn" style="-webkit-line-clamp:4;font-size:16px">'+esc(o.item)+'</div>'
 +'<div style="margin-top:4px">'+(M!==null?'<span style="text-decoration:line-through;color:#555;font-weight:700;margin-right:6px">'+inr(M)+'</span>':'')+(R!==null?'<span style="font-size:20px;font-weight:900;color:#000">'+inr(R)+'</span>':'')+'</div></div></div>'
-+'<div style="margin-top:10px">'+(o.sku!==""&&o.sku!=null?'<div class="xkv"><span>SKU</span><span>'+esc(o.sku)+'</span></div>':'')+(o.warranty?'<div class="xkv"><span>Warranty</span><span>🛡 '+esc(o.warranty)+'</span></div>':'')+'<div class="xkv"><span>मात्रा</span><span>'+esc(o.qty||1)+'</span></div>'+(fnum(o.cod)>0?'<div class="xkv"><span>कैश ऑन डिलीवरी चार्ज</span><span>'+inr(fnum(o.cod))+'</span></div>':'')+(tot!==null?'<div class="xkv"><span>कुल रकम</span><span style="font-size:18px">'+inr(tot)+'</span></div>':'')+'</div></div>';
++'<div style="margin-top:10px">'+(o.sku!==""&&o.sku!=null?'<div class="xkv"><span>SKU</span><span>'+esc(o.sku)+'</span></div>':'')+(o.warranty?'<div class="xkv"><span>Warranty</span><span>🛡 '+esc(o.warranty)+'</span></div>':'')+'<div class="xkv"><span>मात्रा</span><span>'+esc(o.qty||1)+esc(kmUnit(o.item))+'</span></div>'+(fnum(o.cod)>0?'<div class="xkv"><span>कैश ऑन डिलीवरी चार्ज</span><span>'+inr(fnum(o.cod))+'</span></div>':'')+(tot!==null?'<div class="xkv"><span>कुल रकम</span><span style="font-size:18px">'+inr(tot)+'</span></div>':'')+'</div></div>';
 h+='<div class="xsec"><div class="xh2">👤 आपकी जानकारी</div><div class="xkv"><span>नाम</span><span>'+esc(o.name)+'</span></div><div class="xkv"><span>मोबाइल</span><span>'+esc(m)+'</span></div><div class="xkv"><span>सामान</span><span>'+"🚚 घर पर मँगवाना"+'</span></div>'
 +(o.delivery==="घर"?'<div class="xkv"><span>पता</span><span>'+esc(o.address)+(o.city?', '+esc(o.city):'')+(o.pin?' - '+esc(o.pin):'')+'</span></div>':'')
 +'<div class="xkv"><span>पेमेंट</span><span>'+esc(o.payment||"—")+'</span></div>'+(o.note?'<div class="xkv"><span>नोट</span><span>'+esc(o.note)+'</span></div>':'')+'</div>';
@@ -2002,7 +2008,7 @@ if(u){ni.value=u.n||ni.value;mi.value=u.m;mi.readOnly=true}else mi.readOnly=fals
 /* Order bhejte hi: Orders page par jao */
 window.afterOrder=function(ord){closeBuy();closeDt();showPg("orders");
 kmOkDraw({pending:false,no:ord.no,item:ord.item,qty:ord.qty,total:fnum(ord.total),photo:ord.thumb||"",paid:/PAID Online/.test(ord.note||"")||ord.payment==="UPI",home:ord.delivery==="घर",addr:ord.address})};
-function kmOkPending(o,paid){var R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));kmOkDraw({pending:true,item:(window.kvItemName?kvItemName(o):o.Item),qty:byQ,total:(R===null?null:((!paid&&byP!=="UPI")?kmTot(R):Math.round(((R*byQ+kmDel())+kmDel())*100)/100)),photo:(o.Photos&&o.Photos[0])||"",paid:!!paid||byP==="UPI",home:byD==="home"})}
+function kmOkPending(o,paid){var R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));kmOkDraw({pending:true,item:(window.kvItemName?kvItemName(o):o.Item),qty:byQ,total:(R===null?null:kmTot(R)),photo:(o.Photos&&o.Photos[0])||"",paid:!!paid||byP==="UPI",home:byD==="home"})}
 function kmOkHide(){var d=document.getElementById("xok");d.classList.remove("on");d.innerHTML=""}
 var kmOkTm=null;
 function kmOkDraw(f){var d=document.getElementById("xok");clearTimeout(kmOkTm);
@@ -2012,7 +2018,7 @@ d.innerHTML='<div class="xsh2 kok"><div class="kokc"><svg viewBox="0 0 52 52" wi
 +(f.paid?'<div class="kokpd">✔ Payment मिल गया</div>':'')
 +'<div class="xl">ऑर्डर नंबर</div>'
 +(f.no?'<div class="xno" id="kokno">'+esc(f.no)+'</div>':(f.pending?'<div class="kokwt"><i></i>ऑर्डर नंबर बन रहा है…</div>':'<div class="xl">ऑर्डर नंबर थोड़ी देर में आपके Orders में दिख जाएगा</div>'))
-+'<div class="kokrow">'+img+'<div class="kokd"><div class="kokn">'+esc(String(f.item).split("=")[0].trim())+'</div><div class="koks">'+(f.qty?'x'+esc(f.qty):'')+(f.total!==null&&f.total!==undefined?' · <b>'+inr(f.total)+'</b>':'')+'</div></div></div>'
++'<div class="kokrow">'+img+'<div class="kokd"><div class="kokn">'+esc(String(f.item).split("=")[0].trim())+'</div><div class="koks">'+(f.qty?'x'+esc(f.qty)+esc(kmUnit(f.item)):'')+(f.total!==null&&f.total!==undefined?' · <b>'+inr(f.total)+'</b>':'')+'</div></div></div>'
 +'<div class="kokm">'+(f.paid?'💳 Online Paid ✔':'💵 Cash on Delivery – माल मिलने पर दीजिए')+'</div>'
 +(f.pending?'':'<button class="xbtn" id="xoko">📦 मेरे Orders देखें</button><button class="xbtn g" id="xokc">Shopping जारी रखें</button>')+'</div>';
 d.classList.add("on");
@@ -2778,10 +2784,10 @@ sendBuy=function(){
   try{if(kmLocalBlocked(m)){kmShowBlock();return}}catch(e){}
   var R0=kmPlus(numOf(o.Rate));
   if(R0===null){er("⚠ इस आइटम का रेट दुकान पर तय होगा — कृपया Cash on Delivery चुनें।");return}
-  var R=R0-offPU(R0,byQ),total=Math.round((R*byQ+kmDel())*100)/100;
+  var R=R0-offPU(R0,byQ),total=kmTot(R);
   if(!(total>=1)){er("⚠ रकम सही नहीं है");return}
   er("");busy=true;bt(true,"⏳ पेमेंट खुल रहा है…");
-  (function try1(left){return post("/api/create-order",{amount:total,item:(window.kvItemName?kvItemName(o):o.Item),sku:o.SKU==null?"":o.SKU,qty:byQ,name:n,mobile:m}).then(function(j){if(j&&!j.orderId&&/keys set nahi|Server error|HTTP 5/i.test(String(j.error||""))&&left>0)return new Promise(function(r){setTimeout(r,1200)}).then(function(){return try1(left-1)});return j},function(e){if(left>0)return new Promise(function(r){setTimeout(r,1200)}).then(function(){return try1(left-1)});throw e})})(2).then(function(j){
+  (function try1(left){return post("/api/create-order",{amount:total,item:(window.kmComboItem?kmComboItem(o):(window.kvItemName?kvItemName(o):o.Item)),sku:o.SKU==null?"":o.SKU,qty:(window.kmComboQty?kmComboQty():byQ),name:n,mobile:m}).then(function(j){if(j&&!j.orderId&&/keys set nahi|Server error|HTTP 5/i.test(String(j.error||""))&&left>0)return new Promise(function(r){setTimeout(r,1200)}).then(function(){return try1(left-1)});return j},function(e){if(left>0)return new Promise(function(r){setTimeout(r,1200)}).then(function(){return try1(left-1)});throw e})})(2).then(function(j){
     if(!j||!j.orderId)throw new Error(j&&j.error||"order");
     bt(false,"✅ Order Now");openRzp(j,n,m,o)
   }).catch(function(e){busy=false;bt(false,"✅ Order Now");
@@ -4241,12 +4247,12 @@ function kmShop(){var u=getUser();return !!(u&&t10(u.m)===KM_SET.shopMobile)}
 function kmPlus(n){return(n===null||!kmShop())?n:n+KM_SET.shopExtra}
 function kmCharge(price,km){var k=price<=KM_SET.limit1?KM_SET.perKm1:price<=KM_SET.limit2?KM_SET.perKm2:KM_SET.perKm3;
 return Math.round(k*km*100)/100}
-function kmDel(){KM_KM=kmDist();if(kmShop()||!KM_KM||byI<0||!items[byI])return 0;var p=parseFloat(String(items[byI].Rate).replace(/,/g,""));return isNaN(p)?0:kmCharge(p,KM_KM)}
+function kmDel(){KM_KM=kmDist();if(kmShop()||!KM_KM||byI<0||!items[byI])return 0;if(window.kmFreeDel&&kmFreeDel())return 0;var p=parseFloat(String(items[byI].Rate).replace(/,/g,""));if(isNaN(p))return 0;var m=window.kmCartMaxRate?kmCartMaxRate():0;if(m>p)p=m;return kmCharge(p,KM_KM)}
 (function(){
 var e0=effRate;effRate=function(r){return kmPlus(e0(r))};
 var t0=kmTot;kmTot=function(R){return Math.round((t0(R)+kmDel())*100)/100};
 var d0=drawBy;drawBy=function(){var r=d0.apply(this,arguments);Array.prototype.forEach.call(document.querySelectorAll("#bypd .byr"),function(x){var s=x.querySelectorAll("span");
-if(s.length===2&&/^(डिलीवरी|Delivery)$/.test(s[0].textContent))s[1].textContent=kmShop()?"दुकान से – कोई चार्ज नहीं":(kmDist()?"+ "+inr(kmDel())+" ("+KM_KM+" km)":"गाँव चुनिए")});return r};
+if(s.length===2&&/^(डिलीवरी|Delivery)$/.test(s[0].textContent))s[1].textContent=kmShop()?"दुकान से – कोई चार्ज नहीं":(kmDist()?((window.kmFreeDel&&kmFreeDel())?"🎉 फ्री (पिछले ऑर्डर के साथ)":"+ "+inr(kmDel())+" ("+KM_KM+" km)"+((window.kmCartLines&&kmCartLines().length)?" · एक ही बार":"")):"गाँव चुनिए")});return r};
 var last=0;function redraw(){var k=kmDist();if(k!==last&&byI>=0){last=k;drawBy()}}
 var c=document.getElementById("byc");c.addEventListener("change",redraw);c.addEventListener("input",redraw);setInterval(redraw,500);
 var u0=setUser;setUser=function(u){var r=u0.apply(this,arguments);try{render()}catch(e){}return r};
@@ -5009,7 +5015,7 @@ var _dc=drawBy;drawBy=function(){var r=_dc.apply(this,arguments);try{var x=g("km
  if(!o||cur()||kmShop()||isNaN(p)){if(x)x.remove();return r}
  if(!x){x=document.createElement("div");x.id="kmdcbox";x.style.cssText="margin:10px 0;border:2px solid #2874f0;background:#eff6ff;color:#0f2a5c;border-radius:12px;padding:12px;font-size:14px;font-weight:800;line-height:1.7";var at=g("bypd");at.parentNode.insertBefore(x,at)}
  var d=kmDel(),R0=kmPlus(numOf(o.Rate)),R=R0-offPU(R0,byQ);
- var h="🚚 <b>डिलीवरी चार्ज (दूरी के हिसाब से)</b><br>"+(d?"आपकी दूरी: <b>"+KM_KM+" km</b><br>डिलीवरी चार्ज: <b style=\"font-size:19px\">"+inr(d)+"</b><br>कुल रकम <b>"+inr(kmTot(R))+"</b> में यह जुड़ा हुआ है।":"अपना गाँव चुनिए, आपका चार्ज यहाँ दिखेगा।");
+ var h="🚚 <b>डिलीवरी चार्ज (दूरी के हिसाब से)</b><br>"+(d?"आपकी दूरी: <b>"+KM_KM+" km</b><br>डिलीवरी चार्ज: <b style=\"font-size:19px\">"+inr(d)+"</b><br>कुल रकम <b>"+inr(kmTot(R))+"</b> में यह जुड़ा हुआ है।"+((window.kmCartLines&&kmCartLines().length)?"<br>🛒 बास्केट के सभी आइटम की डिलीवरी का यह <b>एक ही चार्ज</b> है।":""):((window.kmFreeDel&&kmFreeDel())?"🎉 <b>डिलीवरी फ्री!</b><br>1 घंटे के अंदर इसी नंबर और इसी पते से आपका ऑर्डर पहले ही बुक हो चुका है, उसी गाड़ी के साथ यह भी आएगा।":"अपना गाँव चुनिए, आपका चार्ज यहाँ दिखेगा।"));
  if(x.getAttribute("data-h")!==h){x.innerHTML=h;x.setAttribute("data-h",h)}}catch(e){}return r};
 setInterval(function(){if(!document.hidden)try{badge()}catch(e){}},700);
 /* 🔧 रिपेयरिंग ऑर्डर: ग्राहक को सिर्फ़ 3 स्थिति – Order Confirmed → Done या Cancelled (Shipped / Out For Delivery नहीं);
@@ -5057,6 +5063,31 @@ function run(){
   if(tot&&(/^कुल रकम/.test(tot.textContent)||/With Repairing|रिपेयर सहित/.test(tot.textContent))){tot.textContent=rep2?"कुल रकम (रिपेयर सहित)":"कुल रकम"}
   if(ft&&(/^कुल रकम/.test(ft.textContent)||/With Repairing|रिपेयर सहित/.test(ft.textContent))){ft.textContent=rep2?"रिपेयर सहित कुल मूल्य":"कुल रकम"}}
 }
+setInterval(function(){if(!document.hidden)try{run()}catch(e){}},700);
+})();
+</script>
+
+<!-- ===== KM PATCH: Combo Offer / Wire meter label ===== -->
+<style id="kmcb-css">
+.kmcb{flex:0 0 100%;order:-1;display:block;font-size:11px;font-weight:900;color:#14532d;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:6px;padding:2px 7px;margin:0 0 3px;line-height:1.35;width:fit-content;max-width:100%;box-sizing:border-box}
+.kmcb.big{font-size:13px;padding:3px 10px;margin:0 0 6px}
+</style>
+<script id="kmcb-js">
+/* कॉम्बो ऑफर आइटम पर "कम से कम N" और वायर पर "मीटर के हिसाब से" का लेबल (कार्ड + आइटम खुलने पर) */
+(function(){
+function g(i){return document.getElementById(i)}
+function txt(o){var n=kmComboMin(o),w=kmIsWire(o),R=null;try{R=kmPlus(numOf(o.Rate))}catch(e){}
+ var tot=(R!==null&&R!==undefined)?Math.round(R*n*100)/100:null;
+ if(w)return "📏 "+n+" मीटर से शुरू"+(R!==null&&R!==undefined?" – ₹"+Math.round(R*100)/100+" प्रति मीटर (₹"+tot+" के "+n+" मीटर)":"");
+ if(n)return "🎁 कॉम्बो ऑफर – कम से कम "+n+" पीस"+(tot!==null?" (₹"+tot+")":"");
+ return ""}
+function put(host,cls,t){if(!host)return;var x=host.querySelector(":scope>.kmcb");
+ if(!t){if(x)x.remove();return}
+ if(!x){x=document.createElement("span");x.className="kmcb "+cls;host.insertBefore(x,host.firstChild)}
+ if(x.textContent!==t)x.textContent=t}
+function run(){
+ Array.prototype.forEach.call(document.querySelectorAll("#list .cd[data-it]"),function(c){var pr=c.querySelector(".pr");if(pr)put(pr,"",txt(items[+c.getAttribute("data-it")]))});
+ if(typeof dtI!=="undefined"&&dtI>=0){var d=g("dti"),fp=d&&d.querySelector(".fkp");if(fp)put(fp,"big",txt(items[dtI]))}}
 setInterval(function(){if(!document.hidden)try{run()}catch(e){}},700);
 })();
 </script>
@@ -5265,5 +5296,201 @@ var _sB=sendBuy;sendBuy=function(){var o=items[byI];if(o&&kvMulti(o)&&!sel(o)){v
 var _dB=drawBy;drawBy=function(){var r=_dB.apply(this,arguments);try{var o=items[byI],e=document.getElementById("bysum");if(o&&e&&kvMulti(o)){var s0=sel(o);e.insertAdjacentHTML("beforeend",'<div class="kvby"><div class="kvh">\uD83C\uDFA8 \u0930\u0902\u0917: <b>'+(s0?esc(s0):'<span class="kneed">\u091A\u0941\u0928\u093F\u090F</span>')+'</b></div><div class="kvr kmcr">'+chips(o)+'</div></div>')}}catch(x){}return r};
 /* order ho jaane ke baad chuna hua rang saaf, agli baar phir se chunna hoga */
 var _pO=pushOrder;pushOrder=function(ord,ph){var r=_pO.apply(this,arguments);try{var o=items[byI];if(o)delete SEL[key(o)]}catch(x){}return r};
+})();
+</script>
+
+<style id="kmcartcss">
+#kcbox{margin:0}
+#kcbox .kch{font-size:15px;font-weight:900;color:#0f2a5c;margin-bottom:8px}
+#kcbox .kcr{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #bfdbfe;border-radius:12px;padding:8px;margin-bottom:6px}
+#kcbox .kci{flex:none;width:46px;height:46px;border-radius:8px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
+#kcbox .kci img{width:100%;height:100%;object-fit:contain}
+#kcbox .kct{flex:1;min-width:0}
+#kcbox .kct b{display:block;font-size:13.5px;line-height:1.3;word-break:break-word;color:#111}
+#kcbox .kct small{display:block;font-size:12.5px;font-weight:800;color:#555;margin-top:2px}
+#kcbox button{flex:none;border:0;border-radius:8px;font-family:inherit;font-weight:900;font-size:12.5px;padding:8px 9px}
+#kcbox .kce{background:#eff6ff;color:#1d4ed8}
+#kcbox .kcx{background:#fee2e2;color:#b91c1c}
+#kcbox .kcn{background:#ecfdf5;border:1px solid #86efac;color:#14532d;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:800;line-height:1.55;margin-top:4px}
+#kcadd .kcab{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:2px dashed #2874f0;background:#f5f9ff;color:#0f2a5c;border-radius:12px;padding:12px;font-family:inherit}
+#kcadd .kcab i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;background:#2874f0;color:#fff;font-size:24px;line-height:1;font-weight:900;display:flex;align-items:center;justify-content:center}
+#kcadd .kcab span{flex:1;min-width:0;font-size:16px;font-weight:900}
+#kcadd .kcab small{display:block;font-size:12px;font-weight:700;color:#475569;margin-top:2px;line-height:1.45}
+#bypd .byr.kcl{color:#0f2a5c}
+#kcbar{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 16px);max-width:560px;bottom:calc(var(--knv,84px) + 8px);z-index:14;display:none;align-items:center;gap:8px;background:#0f2a5c;color:#fff;border-radius:14px;padding:9px 10px 9px 14px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#kcbar.on{display:flex}
+html.kbd #kcbar{display:none!important}
+#kcbar .kcl{flex:1;min-width:0;line-height:1.3}
+#kcbar .kcl b{display:block;font-size:14px}
+#kcbar .kcl small{display:block;font-size:11.5px;font-weight:700;opacity:.85}
+#kcbar button{flex:none;border:0;font-family:inherit;font-weight:900}
+#kcbar #kcgo{background:#fb641b;color:#fff;border-radius:10px;padding:11px 12px;font-size:14px}
+#kcbar #kcclr{background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:32px;height:32px;font-size:15px}
+#kctoast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--knv,84px) + 74px);z-index:2147483000;max-width:88%;background:#111;color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:800;line-height:1.5;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.4);display:none}
+</style>
+<script id="kmcart">
+/* ===== 🛒 बास्केट: एक साथ कई आइटम, एक ऑर्डर नंबर, एक पेमेंट, डिलीवरी (पेट्रोल) चार्ज सिर्फ़ एक बार
+   + 1 घंटे के अंदर उसी नंबर और उसी पते से दूसरा ऑर्डर हो तो डिलीवरी फ्री ===== */
+(function(){
+var CK="kms_cart2",TTL=6*3600*1000,cart=[],form=null,FREE_MS=3600*1000;
+function g(i){return document.getElementById(i)}
+function rd(n){return Math.round(n*100)/100}
+function load(){try{var j=JSON.parse(localStorage.getItem(CK)||"null");cart=(j&&Array.isArray(j.l)&&Date.now()-j.t<TTL)?j.l:[]}catch(e){cart=[]}}
+function save(){try{if(cart.length)localStorage.setItem(CK,JSON.stringify({t:Date.now(),l:cart}));else localStorage.removeItem(CK)}catch(e){}}
+function nmOf(o){try{return String(window.kvItemName?kvItemName(o):o.Item)}catch(e){return String(o.Item||"")}}
+function isRep(){return document.body.classList.contains("kmrep")}
+function findIdx(k){for(var j=0;j<items.length;j++){if(itKey(items[j])===k)return j}return -1}
+/* बास्केट की लाइनें (जो आइटम अब भी मौजूद हैं और जिनका रेट तय है) */
+function lines(){if(!cart.length||isRep()||window.BOXV)return[];var out=[];
+ cart.forEach(function(e,ci){var j=findIdx(e.k);if(j<0)return;var o=items[j],R=kmPlus(numOf(o.Rate));if(R===null)return;
+  out.push({ci:ci,e:e,j:j,o:o,q:e.q,R:R,amt:rd(R*e.q),nm:e.nm||nmOf(o)})});return out}
+function sum(){var t=0;lines().forEach(function(x){t+=x.amt});return rd(t)}
+window.kmCartLines=lines;
+window.kmCartMaxRate=function(){var m=0;lines().forEach(function(x){var p=numOf(x.o.Rate);if(p!==null&&p>m)m=p});return m};
+window.kmComboItem=function(o){var L=lines();if(!L.length)return nmOf(o);return L.map(function(x){return x.nm+" x"+x.q}).concat([nmOf(o)+" x"+byQ]).join(" + ")};
+window.kmComboQty=function(){var L=lines(),t=byQ;L.forEach(function(x){t+=x.q});return t};
+/* ---------- 1 घंटे में उसी नंबर + उसी पते से पिछला ऑर्डर -> डिलीवरी फ्री ---------- */
+function norm(t){return String(t==null?"":t).toLowerCase().replace(/[^a-z0-9ऀ-ॿ]/g,"")}
+function locStr(){var v=function(i){var e=g(i);return e?e.value.trim():""};
+ var a=v("bya"),k=v("byk"),c=v("byc"),d=v("byd"),s=v("bys"),pc=(g("byp")?g("byp").value:"").replace(/\D/g,"");
+ if(!a||!c||pc.length!==6)return"";
+ return norm(a+(k?", Landmark: "+k:"")+(c+(d?", "+d:"")+(s?", "+s:"")+", पिन "+pc))}
+function mob(){var e=g("bym"),m=e?t10(e.value):"";if(m.length!==10){var u=getUser();m=u?t10(u.m):""}return m}
+window.kmFreeDel=function(){try{if(byI<0||byD!=="home")return false;var m=mob(),key=locStr();if(m.length!==10||!key)return false;var now=Date.now();
+ return readAll().some(function(o){if(t10(o.mobile)!==m||o.delivery!=="घर")return false;var st=normSt(o.status);if(st==="Cancelled"||st==="DelCancelled")return false;
+  var t=Date.parse(o.time);if(!isFinite(t)||now-t>=FREE_MS||now-t<-120000)return false;
+  if(!/डिलीवरी \d+(\.\d+)? km ₹/.test(String(o.note||"")))return false;   /* सिर्फ़ वह ऑर्डर गिना जाएगा जिसमें डिलीवरी चार्ज लगा था */
+  return norm(String(o.address||"")+String(o.city||""))===key})}catch(e){return false}};
+/* ---------- फ़ॉर्म याद रखना (पता वगैरह दोबारा न भरना पड़े) ---------- */
+var FI=["bya","byk","byc","byd","byp","bys","byt"];
+function stash(){form={};FI.forEach(function(i){var e=g(i);if(e)form[i]=e.value});form.pay=byP}
+function restore(){if(!form)return;FI.forEach(function(i){var e=g(i);if(e&&form[i]!==undefined)e.value=form[i]});if(form.pay)byP=form.pay}
+/* ---------- छोटा संदेश ---------- */
+var tt=null;function toast(t){var d=g("kctoast");if(!d){d=document.createElement("div");d.id="kctoast";document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(tt);tt=setTimeout(function(){d.style.display="none"},3500)}
+/* ---------- नीचे की बास्केट पट्टी ---------- */
+function bar(){var b=g("kcbar"),L=lines();
+ if(!b){b=document.createElement("div");b.id="kcbar";b.innerHTML='<div class="kcl"></div><button type="button" id="kcgo">ऑर्डर पूरा करें →</button><button type="button" id="kcclr" aria-label="बास्केट खाली करें">✕</button>';document.body.appendChild(b)}
+ var show=L.length>0&&byI<0;
+ b.classList.toggle("on",show);
+ if(show){var h='<b>🛒 बास्केट: '+L.length+' आइटम</b><small>आइटम ₹'+fmtN(sum())+' · डिलीवरी पूरे ऑर्डर की एक ही बार</small>';var c=b.firstChild;if(c.getAttribute("data-h")!==h){c.innerHTML=h;c.setAttribute("data-h",h)}}}
+/* ---------- ऑर्डर शीट के अंदर बास्केट + "और आइटम जोड़ें" ---------- */
+function ui(){var by=g("by");if(!by||byI<0||!items[byI])return;var o=items[byI],L=lines();
+ by.classList.toggle("kcart",L.length>0);
+ var box=g("kcbox"),sum0=g("bysum");
+ if(!L.length){if(box)box.remove()}
+ else{if(!box){box=document.createElement("div");box.id="kcbox";box.className="bysec";sum0.parentNode.insertBefore(box,sum0.nextSibling)}
+  var h='<div class="kch">🛒 आपकी बास्केट – '+L.length+' आइटम पहले से जुड़े हैं</div>';
+  L.forEach(function(x){var im=(x.o.Photos&&x.o.Photos.length)?'<img src="'+esc(kth(x.o.Photos[0]))+'" alt="">':'📦';
+   h+='<div class="kcr"><div class="kci">'+im+'</div><div class="kct"><b>'+esc(x.nm)+'</b><small>'+x.q+esc(kmUnit(x.o))+' × ₹'+fmtN(x.R)+' = ₹'+fmtN(x.amt)+'</small></div><button type="button" class="kce" data-kcswap="'+x.ci+'">✏ बदलें</button><button type="button" class="kcx" data-kcdel="'+x.ci+'" aria-label="हटाएँ">✕</button></div>'});
+  h+='<div class="kcn">✅ नीचे जो आइटम खुला है, वह भी इसी ऑर्डर में जुड़ेगा।<br>🚚 पूरी बास्केट का डिलीवरी चार्ज सिर्फ़ एक बार लगेगा · एक ऑर्डर नंबर · एक ही पेमेंट।</div>';
+  if(box.getAttribute("data-h")!==h){box.innerHTML=h;box.setAttribute("data-h",h)}}
+ var R0=kmPlus(numOf(o.Rate)),ok=!isRep()&&R0!==null&&hasR(o)&&!window.BOXV,b=g("kcadd"),pay=g("bypay");
+ if(!ok){if(b)b.remove()}
+ else if(!b&&pay){b=document.createElement("div");b.id="kcadd";b.className="bysec";
+  b.innerHTML='<button type="button" class="kcab" id="kcaddb"><i>+</i><span>और आइटम जोड़ें<small>जो कुछ और मँगाना हो, यहीं जोड़ते जाइए – सब एक साथ एक ही ऑर्डर नंबर और एक ही डिलीवरी चार्ज में आएगा</small></span></button>';
+  pay.parentNode.insertBefore(b,pay)}
+ /* कीमत के ब्योरे में बास्केट के आइटम (वही ढंग: कीमत ऊपर, कुल छूट एक लाइन में) */
+ var pd=g("bypd");if(pd&&L.length){var hh=pd.querySelector(".byh");
+  if(hh&&!pd.querySelector(".byr.kcl")){var rows="",dsc=0;
+   L.forEach(function(x){var M=hasR(x.o)?numOf(mkStr(x.o)):null,pr=(M!==null&&M>x.R)?M:x.R;if(pr>x.R)dsc+=(pr-x.R)*x.q;
+    rows+='<div class="byr kcl"><span>🛒 '+esc(x.nm)+' × '+x.q+esc(kmUnit(x.o))+'</span><span>'+inr(rd(pr*x.q))+'</span></div>'});
+   hh.insertAdjacentHTML("afterend",rows);
+   var first=pd.querySelectorAll(".byr:not(.kcl)")[0];if(first){var sp=first.querySelectorAll("span");if(sp.length===2&&/^कीमत \(/.test(sp[0].textContent))sp[0].textContent="🛒 "+nmOf(o)+" × "+byQ+kmUnit(o)}
+   dsc=rd(dsc);
+   if(dsc>0){var done=false;Array.prototype.forEach.call(pd.querySelectorAll(".byr"),function(r){var c=r.querySelectorAll("span");if(!done&&c.length===2&&c[0].textContent==="छूट"){var prev=numOf(String(c[1].textContent).replace(/[^\d.]/g,""))||0;c[1].textContent="− "+inr(rd(prev+dsc));done=true}});
+    if(!done){var dr=null;Array.prototype.forEach.call(pd.querySelectorAll(".byr"),function(r){var c=r.querySelectorAll("span");if(!dr&&c.length===2&&/^(डिलीवरी|Delivery)/.test(c[0].textContent))dr=r});
+     var ne='<div class="byr g"><span>छूट</span><span>− '+inr(dsc)+'</span></div>';if(dr)dr.insertAdjacentHTML("beforebegin",ne)}}}}}
+/* ---------- कार्य ---------- */
+function addMore(){var o=items[byI];if(!o)return;if(kmPlus(numOf(o.Rate))===null){toast("इस आइटम का रेट दुकान पर तय होगा, इसे अलग से बुक कीजिए");return}
+ var k=itKey(o),nm=nmOf(o),f=null;cart.forEach(function(e){if(!f&&e.k===k&&e.nm===nm)f=e});
+ if(f)f.q+=byQ;else cart.push({k:k,q:byQ,nm:nm});
+ stash();save();
+ try{closeBuy()}catch(e){}try{closeDt()}catch(e){}try{showPg("home")}catch(e){}
+ bar();toast("✅ बास्केट में जुड़ गया – अब दूसरा आइटम चुनिए")}
+/* किसी आइटम को "अभी खुला आइटम" बनाना (बास्केट वाला वापस खुले आइटम की जगह आ जाता है) */
+function swapIn(ci){var e=cart[ci];if(!e)return;var j=findIdx(e.k);if(j<0){cart.splice(ci,1);save();drawBy();return}
+ var cur=items[byI];if(!cur)return;
+ cart[ci]={k:itKey(cur),q:byQ,nm:nmOf(cur)};save();
+ byI=j;byQ=Math.max(e.q,kmComboMin(items[j])||1);
+ drawBy();try{g("by").scrollTop=0}catch(x){}}
+function checkout(){var L=lines();if(!L.length){cart=[];save();bar();return}var x=L[L.length-1];openBuy(x.j)}
+function clearCart(){if(!cart.length)return;if(!confirm("बास्केट खाली कर दें?"))return;cart=[];form=null;save();bar();drawBy()}
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
+ var d=t.closest("[data-kcdel]");if(d){e.preventDefault();var i=+d.getAttribute("data-kcdel");cart.splice(i,1);save();if(!cart.length)form=null;drawBy();bar();return}
+ var s=t.closest("[data-kcswap]");if(s){e.preventDefault();swapIn(+s.getAttribute("data-kcswap"));return}
+ if(t.closest("#kcaddb")){e.preventDefault();addMore();return}
+ if(t.closest("#kcgo")){e.preventDefault();checkout();return}
+ if(t.closest("#kcclr")){e.preventDefault();clearCart();return}});
+/* ---------- मौजूदा फ़ंक्शन में जोड़ ---------- */
+var _kt=kmTot;kmTot=function(R){return rd(_kt.apply(this,arguments)+sum())};
+var _db=drawBy;drawBy=function(){var r=_db.apply(this,arguments);try{ui();bar()}catch(e){}return r};
+var _ob=openBuy;
+openBuy=function(i){var o=items[i],ent=-1;
+ if(o&&cart.length){
+  if(window.BOXV){toast("ऑफर वाउचर अलग ऑर्डर पर लगता है – बास्केट सुरक्षित है")}
+  if(kmPlus(numOf(o.Rate))===null){toast("इस आइटम का रेट दुकान पर तय होगा, इसे अलग से बुक कीजिए – बास्केट सुरक्षित है");return}
+  var k=itKey(o),nm=nmOf(o);cart.forEach(function(e,ci){if(ent<0&&e.k===k&&e.nm===nm)ent=ci})}
+ var had=cart.length>0,r=_ob.apply(this,arguments);
+ try{if(had&&byI===i&&o){
+   var q=ent>=0?cart[ent].q:0;if(ent>=0){cart.splice(ent,1);save()}
+   if(q)byQ=Math.max(q,kmComboMin(o)||1);
+   restore();drawBy();
+   if(isRep())toast("🔧 रिपेयरिंग सर्विस अलग से बुक होती है – आपकी बास्केट सुरक्षित है")}
+  else if(byI===i&&o){form=null}
+  bar()}catch(e){}
+ return r};
+/* पुष्टि वाला बॉक्स: सभी आइटम और कुल रकम */
+var _cf=confirmBuy;confirmBuy=function(){var r=_cf.apply(this,arguments);try{var L=lines(),d=g("kcf"),o=items[byI];
+ if(L.length&&d&&d.style.display!=="none"&&d.firstChild&&d.firstChild.children.length>=3){var bx=d.firstChild,R0=kmPlus(numOf(o.Rate)),R=R0-offPU(R0,byQ),h="";
+  L.forEach(function(x){h+='<div style="margin:3px 0">• '+esc(x.nm)+' × '+x.q+esc(kmUnit(x.o))+' = '+inr(x.amt)+'</div>'});
+  h+='<div style="margin:3px 0">• '+esc(nmOf(o))+' × '+byQ+esc(kmUnit(o))+' = '+inr(rd(R*byQ))+'</div>';
+  var dl=kmDel(),dt=dl?'<div style="margin-top:6px;font-size:13px;color:#555">🚚 डिलीवरी '+inr(dl)+' (पूरे ऑर्डर की एक ही बार)</div>':(kmFreeDel()?'<div style="margin-top:6px;font-size:13px;color:#15803d;font-weight:800">🎉 डिलीवरी फ्री</div>':"");
+  bx.children[1].style.cssText="margin:12px 0 4px;font-size:14.5px;font-weight:700;word-break:break-word;text-align:left";bx.children[1].innerHTML=h;
+  bx.children[2].innerHTML=(L.length+1)+' आइटम · कुल रकम: <b>'+inr(kmTot(R))+'</b>'+dt}}catch(e){}return r};
+/* ऑर्डर नंबर बनने वाला पॉपअप */
+var _kop=kmOkPending;kmOkPending=function(o,paid){var L=lines();if(!L.length)return _kop.apply(this,arguments);
+ var R0=kmPlus(numOf(o.Rate)),R=R0===null?null:R0-offPU(R0,byQ);
+ kmOkDraw({pending:true,item:"🛒 "+(L.length+1)+" आइटम का ऑर्डर",qty:0,total:R===null?null:kmTot(R),photo:(o.Photos&&o.Photos[0])||"",paid:!!paid||byP==="UPI",home:byD==="home"})};
+/* ऑर्डर भेजना: हर आइटम की अलग लाइन, पर एक ही ऑर्डर नंबर; डिलीवरी सिर्फ़ पहली लाइन में */
+var _po=pushOrder;
+pushOrder=function(ord,photo,cb){
+ if(typeof cb==="function"||byI<0||!items[byI]||ord.sku==="RECHARGE"||String(ord.delivery)!=="घर"&&!lines().length)return _po.apply(this,arguments);
+ var L=lines(),free=false;try{free=kmFreeDel()}catch(e){}
+ var note0=String(ord.note||"");
+ if(!L.length){if(free&&ord.delivery==="घर"&&!/डिलीवरी फ्री/.test(note0))ord.note=(note0?note0+" | ":"")+"डिलीवरी फ्री (1 घंटे में उसी नंबर और पते से पिछला ऑर्डर)";return _po.apply(this,arguments)}
+ if(ord.rate===""||ord.rate===null||ord.rate===undefined)return _po.apply(this,arguments);
+ var o0=items[byI],G=fnum(ord.total),N=L.length+1,t0=Date.parse(ord.time)||Date.now(),del=kmDel();
+ var curAmt=rd(Number(ord.rate)*Number(ord.qty)+Number(ord.cod||0));
+ var names=L.map(function(x){return x.nm+" x"+x.q}).concat([ord.item+" x"+ord.qty]);
+ var seq=L.map(function(x){return{o:x.o,q:x.q,R:x.R,nm:x.nm}}).concat([{cur:true,o:o0}]),rows=[],acc=0;
+ seq.forEach(function(s,i){var r=JSON.parse(JSON.stringify(ord)),amt;
+  if(!s.cur){var o=s.o,st=stkOf(o.Qty);
+   r.item=s.nm;r.sku=(o.SKU==null?"":String(o.SKU));r.warranty=o.Warranty||"";
+   r.mrate=(hasR(o)?String(mkStr(o)).replace(/,/g,""):(o.MRate==null?"":o.MRate));
+   r.rate=s.R;r.qty=s.q;r.cod=0;r.offer=0;r.stock=(st==="Yes"?"है":st==="NO"?"नहीं है":"");amt=rd(s.R*s.q)}
+  else amt=curAmt;
+  var tot=rd(amt+(i===0?del:0));if(i===N-1&&G!==null&&N>1)tot=rd(G-acc);acc=rd(acc+tot);
+  r.total=tot;r.id=i===0?ord.id:ord.id+(i+1);r.time=new Date(t0-i).toISOString();
+  var nt=String(ord.note||"");
+  if(i>0)nt=nt.replace(/\s*\|?\s*डिलीवरी \d+(\.\d+)? km ₹\d+(\.\d+)?/,"").replace(/^\s*\|\s*/,"");
+  var tags=[];
+  if(i>0)tags.push("डिलीवरी फ्री (कॉम्बो में पहली लाइन के साथ)");
+  else if(!del&&free)tags.push("डिलीवरी फ्री (1 घंटे में उसी नंबर और पते से पिछला ऑर्डर)");
+  tags.push("🛒 कॉम्बो ऑर्डर "+(i+1)+"/"+N+" · कुल ₹"+fmtN(G)+" · "+names.join(" + "));
+  r.note=(nt?nt+" | ":"")+tags.join(" | ");
+  rows.push({ord:r,photo:i===N-1?photo:((s.o.Photos&&s.o.Photos[0])||"")})});
+ var paid=/PAID Online/.test(note0)||ord.payment==="UPI",firstPh=rows[0].photo;
+ /* बास्केट तुरंत खाली (दोबारा ऑर्डर न हो) */
+ cart=[];form=null;save();bar();
+ L.forEach(function(x){try{if(x.o._fb&&window.fbBook)fbBook(x.o,x.q)}catch(e){}});
+ (function step(i){
+  if(i>=rows.length){
+   try{window.afterOrder(rows[0].ord)}catch(e){}
+   try{kmOkDraw({pending:false,no:ord.no,item:"🛒 "+N+" आइटम: "+names.map(function(t){return t.replace(/ x\d+$/,"")}).join(", "),qty:0,total:G,photo:firstPh,paid:paid,home:ord.delivery==="घर",addr:ord.address})}catch(e){}
+   return}
+  _po.call(window,rows[i].ord,rows[i].photo,function(){setTimeout(function(){step(i+1)},250)})})(0)};
+load();setInterval(function(){try{if(!document.hidden)bar()}catch(e){}},900);
+/* पता/नंबर बदलते ही "फ्री डिलीवरी" अपने-आप जाँचना */
+var sig="";setInterval(function(){try{if(document.hidden||byI<0)return;var s=mob()+"|"+locStr()+"|"+byD+"|"+(kmFreeDel()?1:0)+"|"+cart.length;if(s!==sig){sig=s;drawBy()}}catch(e){}},700);
 })();
 </script>
