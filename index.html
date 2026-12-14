@@ -3,22 +3,43 @@
 <html lang="hi">
 <head>
 <style id="kld-crit">
-#kld{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;overflow:hidden}
-#kld>*{position:relative;z-index:1}
+#kld{position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:linear-gradient(180deg,#c62d12 0,#e63c1f 55%,#f0501f 100%);overflow:hidden;opacity:1}
 #kld.gone{display:none}
 #kld:not(.go):not(.gone)~*{visibility:hidden!important}
-#kld .klr{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#e8260a;transform:scale(0);transition:transform .5s ease-out;z-index:0}
-#klw{width:100%;font-size:20px;font-weight:800;color:#e8260a;line-height:1.4}
-#klw .klh1{font-size:38px;font-weight:900;color:#e8260a;letter-spacing:1px;line-height:1.15}
-#klw .klh2{font-size:26px;font-weight:900;color:#111;margin-top:6px}
-#klw .klh3{font-size:30px;font-weight:900;color:#1a237e;margin-top:6px;word-break:break-word;text-transform:capitalize}
-#kld .kls{width:56px;height:56px;border-radius:50%;border:6px solid #e3e8f5;border-top-color:#e8260a;margin-top:18px;animation:kspin .9s linear infinite}
-@keyframes kspin{to{transform:rotate(360deg)}}
-#kld .klt{font-size:22px;font-weight:900;color:#111}
-#kld .klm{display:none;font-size:17px;font-weight:800;line-height:1.5;color:#555;max-width:320px}
-#kld.go{opacity:0;transition:opacity .45s ease 1.75s}
-#kld.go .kls{opacity:0;transition:opacity .3s}
-#kld.go #klw .klh1,#kld.go #klw .klh2,#kld.go #klw .klh3,#kld.go .klt{color:#fff;transition:color .4s .25s}
+#kld .klr,#kld .kls,#kld .klt{display:none}
+#klb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .25s ease}
+#kld.sk #klb{opacity:0;pointer-events:none}
+.kllogo{width:118px;height:118px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.28));animation:klpop .55s cubic-bezier(.2,1.4,.4,1) both,klbeat 1.6s ease-in-out .6s infinite}
+@keyframes klpop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes klbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#klw{width:100%;color:#fff;line-height:1.3;animation:klfade .5s ease .25s both}
+#klw .klh1{font-size:30px;font-weight:900;color:#fff;letter-spacing:2px}
+#klw .klh2{font-size:15px;font-weight:700;color:rgba(255,255,255,.92);margin-top:4px}
+#klw .klh3{font-size:22px;font-weight:900;color:#ffe600;margin-top:6px;word-break:break-word;text-transform:capitalize}
+@keyframes klfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.klbar{width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:6px}
+.klbar i{display:block;width:45%;height:100%;border-radius:4px;background:#fff;animation:klslide 1s ease-in-out infinite}
+@keyframes klslide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+#klsk{position:absolute;inset:0;background:#f1f2f6;opacity:0;pointer-events:none;transition:opacity .25s ease;overflow:hidden}
+#kld.sk #klsk{opacity:1}
+#klsk .sh{background:linear-gradient(90deg,#e6e8ee 25%,#f6f7fa 50%,#e6e8ee 75%);background-size:200% 100%;animation:klsh 1.2s linear infinite;border-radius:10px}
+@keyframes klsh{from{background-position:200% 0}to{background-position:-200% 0}}
+#klsk .hd{background:linear-gradient(180deg,#c62d12,#e63c1f);padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 12px}
+#klsk .hd .t{height:50px;border-radius:22px;background:rgba(255,230,0,.55)}
+#klsk .hd .s{height:40px;border-radius:10px;background:rgba(255,255,255,.9);margin-top:12px}
+#klsk .ct{display:flex;gap:12px;padding:12px 12px 4px;background:#fff;overflow:hidden}
+#klsk .ct b{flex:none;width:54px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#klsk .ct b i{width:46px;height:46px;border-radius:50%}
+#klsk .ct b u{width:40px;height:8px}
+#klsk .bn{height:120px;margin:10px 10px 6px;border-radius:14px}
+#klsk .gr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 8px}
+#klsk .cd{background:#fff;border-radius:12px;padding:8px}
+#klsk .cd i{display:block;height:130px;border-radius:8px}
+#klsk .cd u{display:block;height:10px;margin-top:9px;width:85%}
+#klsk .cd u+u{width:55%}
+#kld .klm{display:none;position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);margin:0 auto;text-align:center;font-size:16px;font-weight:800;color:#555;z-index:3}
+#kld.go{opacity:0;pointer-events:none;transition:opacity .3s ease}
+@media (prefers-reduced-motion:reduce){.kllogo,.klbar i,#klsk .sh{animation:none}}
 </style>
 <script id="km-speed-boost">
 /* KING MOBILE SPEED PATCH: reduce busy polling, avoid background work, adapt refresh to slow networks */
@@ -520,6 +541,7 @@ header{margin-bottom:0!important;padding-bottom:4px!important}
 <style id="kmph">#bysum .bysi{position:relative;cursor:pointer}#bysum .bysi .bph{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.72);color:#fff;font:700 10px/1 sans-serif;padding:3px 5px;border-radius:9px;font-style:normal}</style>
 </head>
 <body>
+<div id="kld"><div class="klr" id="klr"></div><div id="klsk"><div class="hd"><div class="t"></div><div class="s"></div></div><div class="ct"><b><i class="sh"></i><u class="sh"></u></b><b><i class="sh"></i><u class="sh"></u></b><b><i class="sh"></i><u class="sh"></u></b><b><i class="sh"></i><u class="sh"></u></b><b><i class="sh"></i><u class="sh"></u></b><b><i class="sh"></i><u class="sh"></u></b><b><i class="sh"></i><u class="sh"></u></b></div><div class="bn sh"></div><div class="gr"><div class="cd"><i class="sh"></i><u class="sh"></u><u class="sh"></u></div><div class="cd"><i class="sh"></i><u class="sh"></u><u class="sh"></u></div><div class="cd"><i class="sh"></i><u class="sh"></u><u class="sh"></u></div><div class="cd"><i class="sh"></i><u class="sh"></u><u class="sh"></u></div></div></div><div id="klb"><svg class="kllogo" viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="30" fill="#fff"/><path d="M30 64 L24 34 L44 49 L60 27 L76 49 L96 34 L90 64 Z" fill="#f5b301" stroke="#b97f00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="24" cy="32" r="4.5" fill="#f5b301" stroke="#b97f00" stroke-width="2"/><circle cx="60" cy="25" r="4.5" fill="#f5b301" stroke="#b97f00" stroke-width="2"/><circle cx="96" cy="32" r="4.5" fill="#f5b301" stroke="#b97f00" stroke-width="2"/><text x="60" y="101" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="34" font-weight="900" fill="#d9432a" letter-spacing="1">KM</text></svg><div id="klw"><div class="klh1">KING MOBILE</div><div class="klh2">आपका स्वागत करता है</div></div><div class="klbar"><i></i></div></div><div class="klt" id="klt"></div><div class="klm" id="klm"></div></div>
 <script id="kadjs">
 /* पता हर मोबाइल नंबर के हिसाब से इसी फ़ोन में याद रहता है; राज्य/जिला फिक्स; पुराना पता हो तो "यही सही है या बदलना है" पूछता है */
 (function(){
@@ -598,7 +620,6 @@ kAd.saveBuy=function(o){try{var r=cur();r.l[r.s]={a:o.a||"",k:o.k||"",c:o.c||"",
 var st=document.createElement("style");st.textContent="#kadwrap{margin:2px 0 8px}.kadh{font-size:14px;font-weight:800;margin:6px 0}#kadchips{display:flex;gap:8px;flex-wrap:wrap}.kadc{border:1.5px solid #d1d5db;background:#fff;color:#172033;border-radius:12px;padding:8px 11px;font-size:13px;font-weight:800;display:flex;flex-direction:column;gap:1px;text-align:left;font-family:inherit;min-width:0}.kadc small{font-weight:500;color:#6b7280;font-size:11px}.kadc.on{background:#16a34a;border-color:#16a34a;color:#fff}.kadc.on small{color:#eaffea}.kadc.add{border-style:dashed;color:#1a73e8;justify-content:center}#kadsv{font-size:12px;color:#16a34a;font-weight:700;min-height:14px;margin-top:4px}#kaddel{background:none;border:0;color:#dc2626;font-size:12px;font-weight:700;padding:6px 0;font-family:inherit}";document.head.appendChild(st);
 })();
 </script>
-<div id="kld"><div class="klr" id="klr"></div><div id="klw"><div class="klh1">KING MOBILE</div><div class="klh2">आपका स्वागत करता है</div></div><div class="kls"></div><div class="klt" id="klt">डेटा आ रहा है…</div><div class="klm" id="klm"></div></div>
 <header>
 <div id="tg" role="button">KING MOBILE</div>
 <div id="wlc"></div>
@@ -1160,15 +1181,19 @@ if(items.length>=20&&L.length<items.length*0.5&&itShrink<3){itShrink++;itSay("�
 itShrink=0;itApply(L);itemV=d.v;
 status("")
 }).catch(function(e){itemBusy=false;itemFails++;try{console.error("ITEMS FETCH ERROR",e)}catch(x){}itSay("⚠ डेटा नहीं आ सका: "+(e&&e.message?e.message:e));if(itemFails>=3)itOffline();itemNext=Date.now()+Math.min(30000,3000*Math.pow(2,Math.max(0,itemFails-1)))})}catch(e){itemBusy=false;itSay("⚠ Error: "+(e&&e.message?e.message:e))}}
-var kldDone=false,kldTm=null,kldPoll=null;function kldReady(){return !!window.__kmItOk&&(!!window.__kmFbOk||Date.now()-(window.__kmT0||0)>3000)}
-function kldSlow(){if(kldDone)return;var m=document.getElementById("klm");if(!m)return;m.textContent="सर्वर स्लो है";m.style.display="block"}
-function kldWait(){if(kldDone||kldTm)return;kldTm=setTimeout(kldSlow,60000)}
+var kldDone=false,kldTm=null,kldPoll=null,kldSk=null,KLD_MIN=900;
+function kldReady(){return !!window.__kmItOk||(typeof items!=="undefined"&&items.length>0)}
+function kldEl(){return document.getElementById("kld")}
+function kldShowSk(){if(kldDone)return;var e=kldEl();if(e&&!/\bgo\b|\bgone\b/.test(e.className))e.classList.add("sk")}
+function kldSlow(){if(kldDone)return;kldShowSk();var m=document.getElementById("klm");if(!m)return;m.textContent="सर्वर स्लो है";m.style.display="block"}
+function kldWait(){if(kldDone)return;if(!kldTm)kldTm=setTimeout(kldSlow,12000);if(!kldSk){var w=KLD_MIN-(Date.now()-(window.__kmT0||Date.now()));kldSk=setTimeout(function(){if(!kldDone&&!kldReady())kldShowSk()},Math.max(0,w))}}
 function kldFail(){}
-function kldOk(f){if(kldDone)return;if(!f&&!kldReady()){if(!kldPoll)kldPoll=setInterval(function(){if(kldReady())kldOk()},150);return}clearInterval(kldPoll);kldDone=true;clearTimeout(kldTm);var e=document.getElementById("kld"),r=document.getElementById("klr");if(!e)return;if(r)r.style.transform="scale("+(Math.hypot(window.innerWidth,window.innerHeight)/20+6)+")";e.className="go";setTimeout(function(){e.className="gone"},650)}
+function kldFinish(){if(kldDone)return;clearInterval(kldPoll);clearTimeout(kldTm);clearTimeout(kldSk);kldDone=true;var e=kldEl();if(!e)return;e.className="go";setTimeout(function(){e.className="gone"},420)}
+function kldOk(f){if(kldDone)return;if(!f&&!kldReady()){if(!kldPoll)kldPoll=setInterval(function(){if(kldReady())kldOk()},120);return}clearInterval(kldPoll);kldPoll=null;var w=KLD_MIN-(Date.now()-(window.__kmT0||Date.now()));if(w>30)setTimeout(kldFinish,w);else kldFinish()}
 kldWait();bnrCheck();welcomeDraw();
 /* Keep the active app session alive: no automatic midnight/date-change page reload.
    Fresh carousel picks happen naturally on a full app reopen; polling continues for live data. */
-function kcStart(){if(items.length){try{drawCats()}catch(e){}try{render()}catch(e){}setTimeout(function(){try{kldOk(true)}catch(e){}},5000)}itTick();setInterval(itTick,ITEM_POLL_MS)}
+function kcStart(){if(items.length){try{drawCats()}catch(e){}try{render()}catch(e){}try{kldOk(true)}catch(e){}}itTick();setInterval(itTick,ITEM_POLL_MS)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(kcStart,0)});else setTimeout(kcStart,0);
 window.addEventListener("offline",itOffline);
 
@@ -2796,7 +2821,7 @@ var _kmSU0=setUser;setUser=function(u){var r=_kmSU0.apply(this,arguments);try{if
 try{var _kmU=getUser();if(_kmU)kmLogReg(_kmU)}catch(e){}
 </script>
 <div id="kmpol" style="text-align:center;font-size:12px;line-height:2;padding:12px 8px 20px;color:#666"><a href="contact.html" style="color:#e63c1f;margin:0 6px">Contact Us</a>|<a href="refund-policy.html" style="color:#e63c1f;margin:0 6px">Refund &amp; Return</a>|<a href="shipping-policy.html" style="color:#e63c1f;margin:0 6px">Shipping</a>|<a href="privacy-policy.html" style="color:#e63c1f;margin:0 6px">Privacy</a>|<a href="terms-and-conditions.html" style="color:#e63c1f;margin:0 6px">Terms</a></div>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script id="krzp">
 /* ===== Razorpay Online Payment ===== */
 (function(){
