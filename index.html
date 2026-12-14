@@ -1826,7 +1826,7 @@ items.forEach(function(x,k){if(k===dtI||catOf(x)!==cat||(x.Videos&&x.Videos.leng
 var im=(x.Photos&&x.Photos.length)?'<img class="dbl" aria-hidden="true" alt="" src="'+esc(kth(x.Photos[0]))+'"><img class="dmi" alt="" src="'+esc(kdt(x.Photos[0]))+'">':'<span class="dpi">📷</span>';
 sh+='<div class="dgc" data-dk="'+k+'"><div class="dgh">'+im+'</div><div class="dgn">'+esc(x.Item)+'</div><div class="dgp">'+(hasR(x)?'<span class="dgm">₹'+esc(mkStr(x))+'</span><span class="dgr">₹'+fmtN(effRate(x.Rate))+'</span>':'')+'</div><div class="dgs '+(stkOf(x.Qty)==="Yes"?'y':'n')+'">'+(stkOf(x.Qty)==="Yes"?'✔ Stock है':stkOf(x.Qty)==="NO"?'Coming Soon':'')+'</div></div>';if(cnt<=4){top+=sh.slice(h0);sh=sh.slice(0,h0)}});
 var head='<div class="dot">इसी कैटेगरी ('+esc(cat)+') के और आइटम</div>';
-document.getElementById("dto").innerHTML=sh?head+'<div class="dgg">'+sh+'</div>':'';
+document.getElementById("dto").innerHTML='';
 var pl=o.Photos||[],g="";
 if(pl.length){pl.forEach(function(u,k){g+='<div class="dsl"><img class="dbl" aria-hidden="true" alt="" src="'+esc(kth(u))+'"><img class="dmi" data-dp="'+k+'" alt="फोटो" '+(k>0?'loading="lazy" ':'')+'src="'+esc(kdt(u))+'"></div>'});if(pl.length>1)g+=''}
 else g='<div class="dsl dno"></div>';
@@ -1842,7 +1842,6 @@ var i=colorRow(o)
 +(window.fbBox?fbBox(o):"")+((rr&&offLbl())?'<div class="ofl big">'+offLbl()+'</div>':'')
 +'<div class="fks">'+sbd+(o.Warranty?'<span class="fkw">\uD83D\uDEE1 '+esc(o.Warranty)+'</span>':'')+(pl.length>1?'<span class="fkw">'+pl.length+' \u092B\u094B\u091F\u094B</span>':'')+'</div>'
 +'<div class="fkd"><div class="fkdh">Product Details</div>'+_dr('Item',esc(_k.n))+(_k.c?_dr('Company',esc(_k.c)):'')+_dr('Category',esc(_k.cat))+(colorOf(o)?_dr('Color',esc(colorOf(o))):'')+_dr('SKU',skv,' data-dsku="1"')+(o.Warranty?_dr('Warranty',esc(o.Warranty)):'')+'</div>'
-+(top?head+'<div class="dgg">'+top+'</div>':'')
 +(o.About?'<div class="fkd"><div class="fkdh">About</div><div class="abd">'+kmAboutHtml(o.About)+'</div></div>':'')
 +'<div class="dbt"><button class="bn" id="dbuy">Buy now'+(rr?' at \u20B9'+fmtN(effRate(o.Rate)):'')+'</button></div>';
 document.getElementById("dti").innerHTML=i}
