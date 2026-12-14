@@ -5381,7 +5381,7 @@ function kvRow(o){
    G.forEach(function(j){var x=items[j];if(lc(colorOf(x))!==lc(c))return;
     var sc=(j===oi?8:0)+(kvParse(x).label===v0?4:0)+(inStk(x)?2:0);if(best<0||sc>best.sc)best={j:j,sc:sc}});
    var x=items[best.j],no=!inStk(x),on=lc(c)===lc(c0);
-   th+='<button type="button" class="kcl'+(on?' on':'')+(no?' no':'')+'" data-cv="'+best.j+'">'+((x.Photos&&x.Photos.length)?'<img src="'+esc(kth(x.Photos[0]))+'" alt="">':'<span class="kph">'+esc(c)+'</span>')+'<small>'+esc(c)+(no?' <i class="csn">Coming Soon</i>':'')+'</small></button>'});
+   th+='<button type="button" class="kcl'+(on?' on':'')+(no?' no':'')+'" data-cv="'+best.j+'">'+((x.Photos&&x.Photos.length)?'<img src="'+esc(kth(x.Photos[0]))+'" alt="">':'<span class="kph">'+esc(c)+'</span>')+'<small>'+esc(c)+'</small></button>'});
   h+='<div class="kvs"><div class="kvh">Selected Color: <b>'+esc(c0)+'</b></div><div class="kvr">'+th+'</div></div>'}
  if(v0){
   var vs=[];
