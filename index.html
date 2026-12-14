@@ -5337,7 +5337,7 @@ body.nh #kmtrust{display:none!important}
 #dti .kcl img{display:block;width:100%;height:82px;object-fit:contain;border-radius:8px;background:#f3f4f6}
 #dti .kcl .kph{display:flex;align-items:center;justify-content:center;height:82px;border-radius:8px;background:#f3f4f6;font-size:11px;font-weight:800;padding:2px;word-break:break-word}
 #dti .kcl small{display:block;font-size:10.5px;font-weight:700;line-height:1.2;margin-top:3px;word-break:break-word}
-#dti .kcl.no{opacity:.7}
+#dti .kcl.no{opacity:1}
 #dti .kvc{flex:none;min-width:138px;border:1.5px solid #d3d6dc;border-radius:12px;padding:10px 12px;background:#fff;text-align:left;color:#111}
 #dti .kvc.on{border:2.5px solid #333;background:#f4f4f4;padding:9px 11px}
 #dti .kvc .t{font-size:16px;font-weight:600;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #e3e5e9;white-space:nowrap}
@@ -5381,7 +5381,7 @@ function kvRow(o){
    G.forEach(function(j){var x=items[j];if(lc(colorOf(x))!==lc(c))return;
     var sc=(j===oi?8:0)+(kvParse(x).label===v0?4:0)+(inStk(x)?2:0);if(best<0||sc>best.sc)best={j:j,sc:sc}});
    var x=items[best.j],no=!inStk(x),on=lc(c)===lc(c0);
-   th+='<button type="button" class="kcl'+(on?' on':'')+(no?' no':'')+'" data-cv="'+best.j+'">'+((x.Photos&&x.Photos.length)?'<img src="'+esc(kth(x.Photos[0]))+'" alt="">':'<span class="kph">'+esc(c)+'</span>')+'<small>'+esc(c)+'</small></button>'});
+   th+='<button type="button" class="kcl'+(on?' on':'')+(no?' no':'')+'" data-cv="'+best.j+'">'+((x.Photos&&x.Photos.length)?'<img src="'+esc(kth(x.Photos[0]).replace(/=w400$/,"=w800"))+'" alt="">':'<span class="kph">'+esc(c)+'</span>')+'<small>'+esc(c)+'</small></button>'});
   h+='<div class="kvs"><div class="kvh">Selected Color: <b>'+esc(c0)+'</b></div><div class="kvr">'+th+'</div></div>'}
  if(v0){
   var vs=[];
