@@ -813,7 +813,7 @@ function card(x,i,z,sp){var r=num(x.Rate),m=NaN;try{m=num(mkStr(x))}catch(e){}va
 function mkCat(){var f=window.mkFilter;if(f)return{t:f.t,test:function(x){var s=(String(x.Item)+" "+(typeof catLabel==="function"?catLabel(x):"")).toLowerCase();return f.kw.some(function(k){return s.indexOf(k)>-1})}};var c=window.curCat;if(typeof c==="string"&&c!=="\u0938\u092d\u0940"&&typeof catLabel==="function"&&typeof nrm==="function")return{t:c,test:function(x){return nrm(catLabel(x))===nrm(c)}};return null}
 function pat(L){var o="",R=[2,3,3],p=0;/* 2 बड़े + 3 + 3 छोटे = 8 आइटम का ब्लॉक, बार-बार दोहराता है */
 while(p<L.length){var B=L.slice(p,p+8);p+=8;
-var rows=[],q=0;for(var a=0;a<R.length&&q<B.length;a++){var c=Math.min(R[a],B.length-q);rows.push({n:c,z:c<=2?2:3,it:[]});q+=c}
+var rows=[],q=0,RR=B.length<8?({1:[1],2:[2],3:[3],4:[2,2],5:[2,3],6:[3,3],7:[2,2,3]})[B.length]:R;for(var a=0;a<RR.length&&q<B.length;a++){var c=Math.min(RR[a],B.length-q);rows.push({n:c,z:c<=2?2:3,it:[]});q+=c}
 var S=B.slice().sort(function(a,b){return (b.f||0)-(a.f||0)||b.r-a.r||a.k-b.k}),s=0;
 [2,3].forEach(function(z){rows.forEach(function(w){if(w.z!==z)return;w.it=S.slice(s,s+w.n);s+=w.n})});
 rows.forEach(function(w){var sp=6/w.n;w.it.forEach(function(e){o+=card(e.x,e.i,w.z,sp)})})}
@@ -4958,6 +4958,18 @@ html body #mkG .mkc.mkz3 .mkof{width:36px!important;height:36px!important;font-s
  html body #mkG .mkc.mkz2 .mkp b{font-size:26px!important}
  html body #mkG .mkc.mkz3 .mkn{font-size:14.5px!important;height:38px!important}
  html body #mkG .mkc.mkz3 .mkp b{font-size:19px!important}
+}
+
+/* ===== छोटे (3 वाले) कार्ड भी बड़े कार्ड जैसे: बड़ी फोटो, मोटा नाम/रेट, बड़ा Buy Now बटन, बॉर्डर+शैडो ===== */
+@media (max-width:899px){
+html body #mkG .mkc.mkz3{border-radius:13px!important;padding:6px!important;border:1.5px solid #bcd0f2;box-shadow:0 3px 10px rgba(18,63,168,.13)}
+html body #mkG .mkc.mkz3 img{aspect-ratio:1/1;border-radius:8px}
+html body #mkG .mkc.mkz3 .mkn{font-size:13px!important;height:34px!important;line-height:1.25;font-weight:800}
+html body #mkG .mkc.mkz3 .mkp{margin:2px 0 6px}
+html body #mkG .mkc.mkz3 .mkp b{font-size:19px!important}
+html body #mkG .mkc.mkz3 .mkp s{font-size:11px}
+html body #mkG .mkc.mkz3 button{font-size:13.5px!important;font-weight:900;padding:10px 2px!important;border-radius:10px!important}
+html body #mkG .mkc.mkz3 .mkof{width:40px!important;height:40px!important;font-size:10.5px!important;top:4px;right:4px}
 }
 </style>
 <style id="mkcat-css">
