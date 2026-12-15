@@ -820,7 +820,7 @@ rows.forEach(function(w){var sp=6/w.n;w.it.forEach(function(e){o+=card(e.x,e.i,w
 return o}
 function FBX(x){try{return !!(x._offer||(window.fbLive&&window.fbLive(x)))}catch(e){return false}}
 var RK={};function rk(i){return RK[i]===undefined?(RK[i]=Math.random()):RK[i]}
-function shuf(a){a.sort(function(p,q){return rk(p.i)-rk(q.i)});var B={},O=[];a.forEach(function(e){var c="";try{c=(typeof catLabel==="function")?String(catLabel(e.x)||""):""}catch(x){}c=c||"_";if(!B[c]){B[c]=[];O.push(c)}B[c].push(e)});O.sort(function(p,q){return rk("c:"+p)-rk("c:"+q)});var R=[],more=true;while(more){more=false;O.forEach(function(c){if(B[c].length){R.push(B[c].shift());more=true}})}R.forEach(function(e,j){e.k=j});return R}
+function shuf(a){a.sort(function(p,q){return rk(p.i)-rk(q.i)});var B={},O=[];a.forEach(function(e){var c="";try{c=(typeof catLabel==="function")?String(catLabel(e.x)||""):""}catch(x){}c=c||"_";if(!B[c]){B[c]=[];O.push(c)}B[c].push(e)});O.sort(function(p,q){return rk("c:"+p)-rk("c:"+q)});var R=[];/* har category ke item poori list me barabar fele; har 8 ke block me alag-alag category */O.forEach(function(c){var n=B[c].length,o=rk("c:"+c);B[c].forEach(function(e,j){e.cc=c;e.pp=(j+o)/n;R.push(e)})});R.sort(function(p,q){return p.pp-q.pp||rk(p.i)-rk(q.i)});var X=[],u={},m=0;while(R.length){var k=0,w=Math.min(R.length,60);for(var q=0;q<w;q++){if(!u[R[q].cc]){k=q;break}}var e=R.splice(k,1)[0];X.push(e);u[e.cc]=1;if(++m%8===0)u={}}X.forEach(function(e,j){e.k=j});return X}
 function grid(){try{var LS=document.getElementById("list");if(LS&&G.parentNode&&LS.parentNode===G.parentNode&&(G.compareDocumentPosition(LS)&4))G.parentNode.insertBefore(LS,G)}catch(e){}var its=window.items||[],s=(document.body.classList.contains("mks-s")?q2.value:"").trim().toLowerCase(),w=s.split(/\\s+/).filter(Boolean),h="",n=0,cnt=0,kc=0,A=[],Z=[];var FB=[],ct=w.length?null:mkCat(),B=document.body,fbAny=its.some(function(x){return FBX(x)});if(B.classList.contains("mks-c")!==!!ct)B.classList.toggle("mks-c",!!ct);
 its.forEach(function(x,i){if(isNaN(num(x.Rate)))return;if(w.length){if(n>=80)return;var t=String(x.Item).toLowerCase();if(!w.every(function(k){return t.indexOf(k)>-1}))return;h+=card(x,i);n++;return}
 if(FBX(x)){if(!ct||ct.test(x))FB.push({x:x,i:i,r:num(x.Rate),k:++kc,f:1});return}if(ct){if(!ct.test(x)||cnt>=500)return;cnt++;var e={x:x,i:i,r:num(x.Rate),k:++kc};if(stkOf(x.Qty)==="Yes"&&x.Photos&&x.Photos.length)A.push(e);else Z.push(e);return}
@@ -5042,7 +5042,7 @@ window.addEventListener("resize",function(){build()});
 <style id="km-featured-card-final-fix">
 /* आपके लिए खास: मोबाइल पर हर कार्ड सामान्य दो-कॉलम चौड़ाई में रहे; अकेला कार्ड भी पूरी लाइन न घेरे */
 @media (max-width:899px){
-  html body #list .fks.f3{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 8px!important;align-items:start!important}
+  html body #list .fks.f3{display:none!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 8px!important;align-items:start!important}
   html body #list .fks.f3>.cw,
   html body #list .fks.f3>.cw:last-child:nth-child(odd),
   html body #list .fks.f3>.cw[style]{grid-column:span 1!important;width:auto!important;max-width:100%!important;min-width:0!important;justify-self:stretch!important}
