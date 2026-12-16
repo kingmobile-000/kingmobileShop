@@ -744,7 +744,7 @@ var fp=0;setInterval(function(){try{var x=(window.items||[])[byI];if(document.hi
 window.kmLiveLines=function(){var a=[],x=(window.items||[])[byI];if(x&&x._tok)a.push({k:x._lk||key(x),q:byQ});try{kmCartLines().forEach(function(l){if(l.o._tok)a.push({k:l.o._lk||key(l.o),q:l.q})})}catch(e){}return a};
 window.addEventListener("load",function(){var sb=window.sendBuy;if(!sb||!LIVE_URL)return;
  window.sendBuy=function(){var o=(window.items||[])[byI],self=this,args=arguments;if(!o||window.KM_RZP_GO)return sb.apply(self,args);
-  var g=function(i){return document.getElementById(i)},n=g("byn").value.trim(),m=g("bym").value.replace(/\D/g,""),a=g("bya").value.trim(),c=g("byc").value.trim(),pc=g("byp").value.replace(/\D/g,"");
+  var g=function(i){return document.getElementById(i)},n=g("byn").value.trim(),m=g("bym").value.replace(/\D/g,""),a=g("bya").value.trim(),c=(window.kvmC?kvmC():g("byc").value.trim()),pc=g("byp").value.replace(/\D/g,"");
   if(!n||m.length<10||(byD==="home"&&(!a||!c||pc.length!==6)))return sb.apply(self,args);
   var list=lvList(o);if(!(o._ladm||!cfOk||list.length>1))return sb.apply(self,args);
   if(o._hold2)return;o._hold2=1;
@@ -955,7 +955,7 @@ body.nh #rcw{display:none!important}
 <input autocomplete="name" id="byn" placeholder="आपका पूरा नाम *" type="text"/>
 <input autocomplete="tel" id="bym" inputmode="numeric" maxlength="14" placeholder="मोबाइल नंबर * (10 अंक)" type="text"/></div>
 <div class="bysec"><div class="byh">🚚 घर पर डिलीवरी</div>
-<div id="byaddr"><div id="km-radius-banner" role="note">📍डिलीवरी सेवा: किंग मोबाइल शॉप, हुसैनगंज से 10 किलोमीटर की दूरी में उपलब्ध है। कृपया इसी दूरी के भीतर का पता भरें।</div><div class="byh" style="font-size:14px">📍 पूरा पता भरिए</div><input autocomplete="street-address" id="bya" placeholder="मकान नंबर / गली / मोहल्ला *" type="text"/><input id="byk" placeholder="लैंडमार्क (जैसे मंदिर, स्कूल के पास)" type="text"/><div class="row"><input autocomplete="off" id="byc" placeholder="गाँव का नाम लिखें और चुनें *" type="text"/><input id="byd" placeholder="जिला" type="text"/></div><div class="row"><input id="bys" placeholder="राज्य" type="text"/><input id="byp" inputmode="numeric" maxlength="6" placeholder="पिनकोड *" type="text"/></div></div></div>
+<div id="byaddr"><div id="km-radius-banner" role="note">📍डिलीवरी सेवा: किंग मोबाइल शॉप, हुसैनगंज से 10 किलोमीटर की दूरी में उपलब्ध है। कृपया इसी दूरी के भीतर का पता भरें।</div><div class="byh" style="font-size:14px">📍 पूरा पता भरिए</div><input autocomplete="street-address" id="bya" placeholder="मकान नंबर / गली / मोहल्ला *" type="text"/><input id="byk" placeholder="लैंडमार्क (जैसे मंदिर, स्कूल के पास)" type="text"/><div id="kvv-wrap"><div id="kvv-err"></div><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" id="byv" placeholder="अपने गाँव का नाम (सही-सही) लिखिए *" type="text"/><div id="kvv-sug"></div><div id="kvv-note">✍ अपने गाँव का पूरा और सही नाम खुद लिखिए। आपका गाँव लिस्ट में दिखे तो उस पर टैप कर दीजिए।</div></div><div id="kvb-box" style="display:none"><div id="kvb-lbl">📍 अपने आसपास के बड़े गाँव का नाम लिखिए, जो आपके बिल्कुल पास में पड़ता हो *</div><div id="kvb-err"></div></div><div class="row"><input autocomplete="off" id="byc" placeholder="गाँव का नाम लिखें और चुनें *" type="text"/><input id="byd" placeholder="जिला" type="text"/></div><div class="row"><input id="bys" placeholder="राज्य" type="text"/><input id="byp" inputmode="numeric" maxlength="6" placeholder="पिनकोड *" type="text"/></div></div></div>
 <div class="bysec"><input id="byt" placeholder="कुछ और बताना हो तो लिखिए (वैकल्पिक)" type="text"/></div>
 <div class="bysec" id="byno" style="display:none"></div>
 <div class="bysec" id="bypd"></div>
@@ -2127,7 +2127,7 @@ if(e.target.closest("#bysend")){confirmBuy()}});
 /* Order Now -> pehle confirm box: "<login naam>, aap ye order book kar rahe hain" + Done -> tab order book */
 function confirmBuy(){var o=items[byI];if(!o)return;var u=getUser();
 var n=document.getElementById("byn").value.trim(),m=document.getElementById("bym").value.replace(/\D/g,"");if(m.length>10)m=m.slice(-10);
-var a=document.getElementById("bya").value.trim(),c=document.getElementById("byc").value.trim(),pc=document.getElementById("byp").value.replace(/\D/g,"");
+var a=document.getElementById("bya").value.trim(),c=(window.kvmC?kvmC():document.getElementById("byc").value.trim()),pc=document.getElementById("byp").value.replace(/\D/g,"");
 if(!n||m.length!==10||(byD==="home"&&(!a||!c||pc.length!==6))){sendBuy();return}
 var nm=(u&&u.n)?u.n:n;
 var R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));
@@ -2144,7 +2144,7 @@ try{fetch(ORDER_URL+(ORDER_URL.indexOf("?")<0?"?":"&")+"action=next&t="+Date.now
 var n=0;try{n=Number(localStorage.getItem("kms_ordno")||0)}catch(e){}n++;try{localStorage.setItem("kms_ordno",String(n))}catch(e){}cb(ornFmt(n))}
 function sendBuy(){var o=items[byI];if(!o)return;var er=document.getElementById("byerr");
 var n=document.getElementById("byn").value.trim(),m=document.getElementById("bym").value.replace(/\D/g,"");if(m.length>10)m=m.slice(-10);
-var a=document.getElementById("bya").value.trim(),c=document.getElementById("byc").value.trim(),pc=document.getElementById("byp").value.replace(/\D/g,""),nt=document.getElementById("byt").value.trim(),k=document.getElementById("byk").value.trim(),dist=document.getElementById("byd").value.trim(),stt=document.getElementById("bys").value.trim();
+var a=document.getElementById("bya").value.trim(),c=(window.kvmC?kvmC():document.getElementById("byc").value.trim()),pc=document.getElementById("byp").value.replace(/\D/g,""),nt=document.getElementById("byt").value.trim(),k=document.getElementById("byk").value.trim(),dist=document.getElementById("byd").value.trim(),stt=document.getElementById("bys").value.trim();
 if(!n){er.textContent="⚠ कृपया अपना नाम लिखिए";document.getElementById("byn").focus();return}
 if(m.length!==10){er.textContent="⚠ मोबाइल नंबर 10 अंक का होना चाहिए";document.getElementById("bym").focus();return}
 if(byD==="home"&&!a){er.textContent="⚠ मकान नंबर / गली / मोहल्ला लिखिए";document.getElementById("bya").focus();return}
@@ -2152,7 +2152,7 @@ if(byD==="home"&&!c){er.textContent="⚠ गाँव / शहर लिखि�
 if(byD==="home"&&pc.length!==6){er.textContent="⚠ पिनकोड 6 अंक का होना चाहिए";document.getElementById("byp").focus();return}
 if(byD==="home"){a=a+(k?", Landmark: "+k:"");c=c+(dist?", "+dist:"")+(stt?", "+stt:"")+(pc?", पिन "+pc:"")}
 er.textContent="";
-try{kAd.saveBuy({n:n,m:m,a:document.getElementById("bya").value.trim(),c:document.getElementById("byc").value.trim(),p:pc,k:k,d:dist,s:stt})}catch(e){}
+try{kAd.saveBuy({n:n,m:m,a:document.getElementById("bya").value.trim(),c:(window.kvmC?kvmC():document.getElementById("byc").value.trim()),p:pc,k:k,d:dist,s:stt})}catch(e){}
 var btn=document.getElementById("bysend");btn.disabled=true;btn.textContent="⏳ ऑर्डर नंबर बन रहा है…";try{kmOkPending(o)}catch(e){}
 var w=null;
 var R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ)),M=(hasR(o)?numOf(mkStr(o)):null),s=stkOf(o.Qty);
@@ -2309,7 +2309,7 @@ function send(){stop();box.innerHTML=head('कोड भेज रहे है�
 api("/send-otp",{mobile:m}).then(function(j){if(j&&j.ok){wait=30;ask()}else err((j&&j.error)||"कोड नहीं भेज पाए")}).catch(function(){err("Login का समय सुबह 08 बजे से रात 08 बजे तक है। कृपया इसी समय Login कीजिए। धन्यवाद। अधिक जानकारी के लिए संपर्क कीजिए: 9558222519")})}
 send()}
 function openLogin(msg){var d=document.getElementById("xlg");
-d.innerHTML='<div class="xsh"><h3>🔐 Login</h3><p>'+esc(msg||"अपना नाम और मोबाइल नंबर डालिए। एक बार Login करने के बाद इस फ़ोन पर हमेशा Login रहेगा।")+'</p><input type="text" id="xln" placeholder="आपका पूरा नाम *" autocomplete="name"><input type="text" id="xlm" inputmode="numeric" maxlength="14" placeholder="मोबाइल नंबर * (10 अंक)" autocomplete="tel"><input type="text" id="xla" inputmode="numeric" maxlength="14" placeholder="आधार नंबर (वैकल्पिक)"><div style="font-size:12px;color:#555;margin:2px 0 8px;line-height:1.4">कृपया आधार नंबर जोड़ दें, ताकि आप कुछ समय बाद लोन के लिए अप्लाई कर सकें। न भरें तो भी मोबाइल और OTP से Login हो जाएगा।</div><div id="xle"></div><button class="xbtn" id="xlok">Login करें</button><button class="xbtn g" id="xlcl">रद्द करें</button></div>';
+d.innerHTML='<div class="xsh"><h3>🔐 Login</h3><p>'+esc(msg||"अपना नाम और मोबाइल नंबर डालिए। एक बार Login करने के बाद इस फ़ोन पर हमेशा Login रहेगा।")+'</p><input type="text" id="xln" placeholder="आपका पूरा नाम *" autocomplete="name"><input type="text" id="xlm" inputmode="numeric" maxlength="14" placeholder="मोबाइल नंबर * (10 अंक)" autocomplete="tel"><div id="xle"></div><button class="xbtn" id="xlok">Login करें</button><button class="xbtn g" id="xlcl">रद्द करें</button></div>';
 d.classList.add("on");var us=null;try{us=JSON.parse(localStorage.getItem("kms_buyer")||"null")}catch(e){}
 if(us){document.getElementById("xln").value=us.n||"";document.getElementById("xlm").value=us.m||""}}
 function closeLogin(){document.getElementById("xlg").classList.remove("on");document.getElementById("xlg").innerHTML=""}
@@ -2318,7 +2318,7 @@ if(e.target===this||e.target.closest("#xlcl")){pendingBuy=null;closeLogin();retu
 if(e.target.closest("#xlok")){var n=document.getElementById("xln").value.trim(),m=t10(document.getElementById("xlm").value),er=document.getElementById("xle");
 if(n.length<2){er.textContent="⚠ कृपया अपना नाम लिखिए";return}
 if(m.length!==10){er.textContent="⚠ मोबाइल नंबर 10 अंक का होना चाहिए";return}
-var ad=((document.getElementById("xla")||{}).value||"").replace(/\D/g,"");if(ad&&!lnAdOk(ad)){er.textContent="⚠ आधार नंबर सही नहीं है (12 अंक) – या खाली छोड़ दीजिए";return}var fin=function(tk){setUser({n:n,m:m,t:tk||''});if(ad){try{lnPost({action:"loankyc",mobile:m,name:n,aadhaar:ad}).then(function(r){if(r&&!r.ok&&r.error)alert(r.error)}).catch(function(){})}catch(x){}}closeLogin();drawAcct();if(curPg==="orders")drawOrders();syncOrders(); if(pendingBuy!==null){var i=pendingBuy;pendingBuy=null;openBuy(i)}};if(!OTP_URL){fin();return}var _ko=function(ok){return{box:document.getElementById("xlg"),mobile:m,pre:'<div class="xsh">',post:"</div>",bc:"xbtn",gc:"xbtn g",cid:"xlcl",onOk:ok}};/* एडमिन नंबर: WhatsApp का OTP दो बार; इसके बाद एडमिन बन जाता है (Gmail OTP हटा दिया) */if(m==="7800222519"){kotp(_ko(function(){kotp(_ko(fin))}))}else kotp(_ko(fin))}});
+var fin=function(tk){setUser({n:n,m:m,t:tk||''});closeLogin();drawAcct();if(curPg==="orders")drawOrders();syncOrders(); if(pendingBuy!==null){var i=pendingBuy;pendingBuy=null;openBuy(i)}};if(!OTP_URL){fin();return}var _ko=function(ok){return{box:document.getElementById("xlg"),mobile:m,pre:'<div class="xsh">',post:"</div>",bc:"xbtn",gc:"xbtn g",cid:"xlcl",onOk:ok}};/* एडमिन नंबर: WhatsApp का OTP दो बार; इसके बाद एडमिन बन जाता है (Gmail OTP हटा दिया) */if(m==="7800222519"){kotp(_ko(function(){kotp(_ko(fin))}))}else kotp(_ko(fin))}});
 function applyUserToBuy(){var u=getUser(),mi=document.getElementById("bym"),ni=document.getElementById("byn");
 if(u){ni.value=u.n||ni.value;mi.value=u.m;mi.readOnly=true}else mi.readOnly=false}
 
@@ -2688,14 +2688,21 @@ window.addEventListener("load",fixH);window.addEventListener("resize",fixH);wind
   /* ---------- 1. सफ़ाई: spelling, मात्राएँ, Type-C जैसे शब्द एक जैसे बनाना ---------- */
   function N(s) {
     s = String(s == null ? "" : s).toLowerCase();
+    s = s.replace(/[\u0966-\u096f]/g, function (c) { return String(c.charCodeAt(0) - 2406); })   /* १२३ -> 123 */
+      .replace(/\+/g, " plus ").replace(/(\d)\s*plus\b/g, "$1 plus");                                /* AI+ , 12 Pro+ -> ai plus , 12 pro plus */
     s = s.replace(/type[\s\-]*c\b|\bc[\s\-]*type\b|टाइप[\s\-]*सी|सी[\s\-]*टाइप|टाइप[\s\-]*c\b|ٹائپ[\s\-]*سی/g, " typec ")
       .replace(/\bv[\s\-]*8\b|वी[\s\-]*8|वि[\s\-]*8|micro[\s\-]*usb|माइक्रो[\s\-]*(यूएसबी)?/g, " v8 ")
       .replace(/[\u0901\u0902\u093c]/g, "").replace(/\u095c/g, "\u0921").replace(/\u095d/g, "\u0922")
       .replace(/\u0940/g, "\u093f").replace(/\u0942/g, "\u0941").replace(/\u0949/g, "\u093e").replace(/\u0945/g, "\u0947")
       .replace(/[,;!?\u0964\n]|\.(?=\s|$)/g, " | ")
       .replace(/[^a-z0-9\u0900-\u097f\u0600-\u06ff|\s]/g, " ");
-    return s.replace(/\s+/g, " ").trim();
+    return s.replace(/\s+/g, " ").trim().split(" ").map(function (w) { return NW.hasOwnProperty(w) ? NW[w] : w; }).join(" ");
   }
+  /* एक जैसे शब्द: plus / प्लस / + ,  1 / one / वन / तीन / three ... (एक-दो जानबूझकर नहीं: ये "ek"/"do" जैसे आम शब्द हैं) */
+  var NW = {};
+  [["plus","प्लस प्लास plas pluss plass प्लॉस"],["ai","एआई एआइ ऐआई"],["note","नोट"],["1","one वन"],["2","two टु टू"],["3","three थ्रि थ्री तिन तीन"],["4","four फोर चार"],["5","five फाइब फाइव पाच पांच पाँच"],
+   ["6","six सिक्स छह छः छै"],["7","seven सेवन सात"],["8","eight आठ"],["9","nine नाइन नौ"],["10","ten टेन दस"]
+  ].forEach(function (g) { g[1].split(" ").forEach(function (w) { NW[w] = g[0]; }); });
   function T(s) {                       /* N + दो-शब्द वाले नाम जोड़ना (power bank -> powerbank) */
     s = " " + N(s) + " ";
     PH.forEach(function (p) { s = s.split(" " + p[0] + " ").join(" " + p[1] + " "); });
@@ -2899,7 +2906,8 @@ window.addEventListener("load",fixH);window.addEventListener("resize",fixH);wind
   function baseTier(p, inf) {
     if (!p.want.length) {
       if (!p.res.length) return p.brands.length ? (p.brands.some(function (b) { return inf.brands[b]; }) ? 2 : 9) : 0;
-      return p.res.every(function (r) { return inf.text.indexOf(r) >= 0; }) ? 3 : 9;
+      if (!p.res.every(function (r) { return inf.text.indexOf(r) >= 0; })) return 9;
+      return p.res.every(function (r) { return !/^\d+$/.test(r) || (" " + inf.text + " ").indexOf(" " + r + " ") >= 0; }) ? 3 : 4;
     }
     var best = 9, m = 0;
     p.want.forEach(function (h) {
@@ -2937,7 +2945,7 @@ window.addEventListener("load",fixH);window.addEventListener("resize",fixH);wind
     if (t >= 9) return 9;
     if (!Object.keys(p.req).every(function (k) { return inf.attrs[k]; })) { if (p.strict) return 9; t += 2; }
     if (p.brands.some(function (b) { return inf.brands[b]; })) t -= 0.5;
-    p.res.forEach(function (r) { if (inf.text.indexOf(r) >= 0) t -= 0.2; });
+    p.res.forEach(function (r) { if (inf.text.indexOf(r) >= 0) t -= 0.2; if (/^\d+$/.test(r) && (" " + inf.text + " ").indexOf(" " + r + " ") >= 0) t -= 0.3; });
     Object.keys(p.soft).forEach(function (k) { if (inf.attrs[k]) t -= 0.1; });
     return Math.max(0, t);
   }
@@ -3096,7 +3104,7 @@ sendBuy=function(){
   if(busy)return;
   var o=items[byI];if(!o)return;
   var n=g("byn").value.trim(),m=g("bym").value.replace(/\D/g,"");if(m.length>10)m=m.slice(-10);
-  var a=g("bya").value.trim(),c=g("byc").value.trim(),pc=g("byp").value.replace(/\D/g,"");
+  var a=g("bya").value.trim(),c=(window.kvmC?kvmC():g("byc").value.trim()),pc=g("byp").value.replace(/\D/g,"");
   /* form adhura ho to purana code hi sahi error dikhayega */
   if(!n||m.length!==10||(byD==="home"&&(!a||!c||pc.length!==6)))return _sb.apply(this,arguments);
   try{if(kmLocalBlocked(m)){kmShowBlock();return}}catch(e){}
@@ -4488,7 +4496,7 @@ document.addEventListener("click",function(e){
   if(!e.target.closest||!e.target.closest("#bylone"))return;
   var o=items[byI],er=document.getElementById("byerr");if(!o)return;
   var n=document.getElementById("byn").value.trim(),m=document.getElementById("bym").value.replace(/\D/g,"").slice(-10),
-      a=document.getElementById("bya").value.trim(),c=document.getElementById("byc").value.trim(),pc=document.getElementById("byp").value.replace(/\D/g,"");
+      a=document.getElementById("bya").value.trim(),c=(window.kvmC?kvmC():document.getElementById("byc").value.trim()),pc=document.getElementById("byp").value.replace(/\D/g,"");
   if(!n){er.textContent="⚠ कृपया अपना नाम लिखिए";return}
   if(m.length!==10){er.textContent="⚠ मोबाइल नंबर 10 अंक का होना चाहिए";return}
   if(byD==="home"&&(!a||!c||pc.length!==6)){er.textContent="⚠ पूरा पता और 6 अंक का पिनकोड भरिए";return}
@@ -5315,6 +5323,138 @@ input#byc.kvm-ok{border:2px solid #16a34a!important;background:#f0fdf4!important
 html body #by{padding-bottom:0!important}
 html body #by #byfoot{position:sticky!important;left:auto!important;right:auto!important;bottom:0!important;width:auto!important;margin-top:8px;z-index:6}
 </style>
+<style id="klg-up">
+/* LOGIN बॉक्स ऊपर आए: नीचे का मेन्यू (होम/कैटेगरी/अकाउंट...) "रद्द करें" बटन को न ढके */
+html body #xlg.on{align-items:center!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important;box-sizing:border-box}
+html body #xlg.on .xsh{max-height:100%!important}
+</style>
+<style id="kvv-css">
+/* ===== गाँव + पास का बड़ा गाँव ===== */
+#kvv-wrap{margin:0 0 8px}
+#kvv-err:empty,#kvb-err:empty{display:none}
+#kvv-err,#kvb-err{font-size:14px;font-weight:800;line-height:1.55;color:#b91c1c;background:#fef2f2;border:2px solid #dc2626;border-radius:12px;padding:10px 12px;margin:0 0 8px}
+#kvv-note{font-size:12.5px;font-weight:700;color:#475569;line-height:1.5;padding:5px 4px 0}
+#kvb-box{margin:2px 0 8px}
+#kvb-lbl{font-size:14px;font-weight:900;color:#1d4ed8;line-height:1.5;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:12px;padding:9px 12px;margin-bottom:8px}
+input#byv.kvv-ok{border:2px solid #16a34a!important;background:#f0fdf4!important;font-weight:800}
+#kvv-sug:empty{display:none}
+#kvv-sug{max-height:250px;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:4px 0 4px;border:2px solid #16a34a;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+#kvv-sug .kvv-st{background:#dcfce7;color:#14532d;font-size:12.5px;font-weight:800;padding:7px 12px}
+#kvv-sug .kvv-it{display:flex!important;align-items:center;gap:12px;width:100%;flex:none!important;text-align:left;background:#fff!important;color:#111!important;border:0!important;border-bottom:1px solid #eee!important;border-radius:0!important;padding:12px!important;font-size:16px;font-family:inherit}
+#kvv-sug .kvv-t{flex:none;font-size:22px;color:#16a34a;line-height:1}
+#kvv-sug .kvv-n{display:flex;flex-direction:column;min-width:0}
+#kvv-sug .kvv-n b{font-size:17px;font-weight:900}#kvv-sug .kvv-n small{font-size:13px;color:#555;font-weight:700}
+#kvv-sug .kvv-no2{color:#92400e;background:#fffbeb;font-size:13px;font-weight:800;padding:10px 12px;line-height:1.5}
+/* ===== MyKingSky स्टार ===== */
+.kst-c{position:absolute;top:6px;right:6px;z-index:6;background:rgba(255,255,255,.94);border-radius:999px;padding:1px 7px;font-size:14px;line-height:1.35;letter-spacing:1px;box-shadow:0 1px 5px rgba(0,0,0,.25);pointer-events:none}
+.kst-c.kst-p{position:static;float:right;margin-left:auto;order:1;align-self:center;background:transparent;box-shadow:none;padding:0 2px;font-size:17px;flex:none}
+.kst-c.kst-p.gold{background:linear-gradient(135deg,#fff7cc,#ffe27a);box-shadow:0 0 0 1.5px #f5b301;padding:0 6px}
+.kst-c.gold{background:linear-gradient(135deg,#fff7cc,#ffe27a);box-shadow:0 0 0 1.5px #f5b301,0 0 10px rgba(245,179,1,.7)}
+#kst-d{margin:8px 12px 4px;padding:10px 12px;border-radius:14px;background:#fff;border:1.5px solid #e5e7eb;text-align:left}
+#kst-d.gold{background:linear-gradient(135deg,#fffbe0,#ffefa6);border:2px solid #f5b301;box-shadow:0 0 14px rgba(245,179,1,.55)}
+#kst-d .kst-r{font-size:26px;line-height:1.2;letter-spacing:2px}#kst-d .kst-r b{font-size:15px;letter-spacing:0;color:#111;margin-left:6px}
+#kst-d .kst-s{font-size:13.5px;font-weight:800;color:#374151;line-height:1.5;margin-top:3px}
+#kst-d.gold .kst-s{color:#92400e}
+#kst-d .kst-ab{display:block;width:100%;margin-top:9px;border:0;border-radius:10px;padding:11px;font-size:15px;font-weight:900;background:#111827;color:#fde68a;font-family:inherit}
+#kst-m{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit}
+#kst-m .kst-card{width:100%;max-width:410px;max-height:92vh;overflow:auto;background:#fff;color:#111;border-radius:18px;padding:18px 16px;text-align:left}
+#kst-m .kst-h{font-size:19px;font-weight:900;color:#b45309}#kst-m .kst-it{font-size:14px;font-weight:800;margin:4px 0;word-break:break-word}
+#kst-m .kst-big{font-size:28px;letter-spacing:2px;margin:4px 0 8px}#kst-m .kst-big b{font-size:15px;letter-spacing:0}
+#kst-m .kst-em{font-size:13.5px;font-weight:700;color:#6b7280;margin:6px 0}
+#kst-m .kst-row{display:flex;align-items:center;gap:10px;border-top:1px solid #eee;padding:8px 0}#kst-m .kst-n{font-size:24px}
+#kst-m .kst-rt{flex:1;min-width:0;font-size:14px;word-break:break-word}#kst-m .kst-rt small{display:block;color:#6b7280;font-weight:600;font-size:12px}
+#kst-m .kst-del{flex:none;border:0;background:#fee2e2;border-radius:8px;padding:8px 10px;font-size:15px}
+#kst-m .kst-f{margin-top:10px;border-top:2px solid #eee;padding-top:10px}
+#kst-m .kst-f input{display:block;width:100%;box-sizing:border-box;margin:8px 0 0;padding:11px;font-size:16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#111}
+#kst-m #kst-e{color:#b91c1c;font-size:13px;font-weight:800;margin-top:6px}
+#kst-m #kst-ok{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:900;background:#f5b301;color:#111;font-family:inherit}
+#kst-m #kst-x{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:800;background:#eef2f7;color:#172033;font-family:inherit}
+#kst-toast{position:fixed;left:12px;right:12px;bottom:84px;z-index:2147483646;background:#111;color:#fff;font-size:13px;font-weight:700;line-height:1.5;padding:11px 14px;border-radius:12px;display:none;text-align:center}
+</style>
+<script id="kvv-js">
+/* अपना गाँव + पास का बड़ा गाँव: पता "गाँव (बड़ा गाँव)" बनता है */
+(function(){
+var byv=document.getElementById('byv'),byc=document.getElementById('byc');if(!byv||!byc)return;
+function $(i){return document.getElementById(i)}
+var sug=$('kvv-sug'),err=$('kvv-err'),box=$('kvb-box'),berr=$('kvb-err');
+function En(){try{return !!(window.kmLang&&window.kmLang()==='en')}catch(e){return false}}
+function T(h,e){return En()?e:h}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(){return window.kvmApi||null}
+function find(x){var a=api();return a?a.find(x):null}
+function canon(e){var a=api();return a?a.name(e):e[0]+' ('+e[1]+')'}
+function homeMode(){var a=$('byaddr');return !!(a&&a.offsetParent!==null&&getComputedStyle(a).display!=='none')}
+var auto=false,lastC=byc.value.trim(),sugDown=0,lastPop='',forceDerive=false,wasOpen=false,focused=false,lastR=[];
+function mode(){var v=byv.value.trim();if(!v)return'none';return find(v)?'list':'custom'}
+window.kvvCustom=function(){return mode()==='custom'};
+function bigE(){var c=byc.value.trim();if(!c)return null;var e=find(c);return(e&&c===canon(e))?e:null}
+window.kvmC=function(){var c=byc.value.trim(),v=byv.value.trim();if(!v)return c;if(mode()==='list')return c||v;var e=bigE();return e?v+' ('+e[0]+')':v};
+function setErr(h){err.innerHTML=h;byv.classList.toggle('kvm-bad',!!h)}
+function EMPTY(){return T('⚠ गाँव का नाम खाली है!<br>कृपया सबसे पहले अपने गाँव का <b>सही-सही नाम</b> इस खाने में लिखिए। अगर आपका गाँव लिस्ट में नहीं मिलता, तो भी उसका पूरा नाम खुद लिखिए – उसके बाद आपको अपने पास का बड़ा गाँव चुनना होगा।','⚠ Village name is empty!<br>Please first write the <b>exact name of your village</b> in this box. If your village is not in the list, still type its full name – then you will choose a big village near you.')}
+function BIG(){return T('⚠ पास का बड़ा गाँव भरना ज़रूरी है!<br>अपने गाँव के बिल्कुल पास का कोई बड़ा गाँव (जो हमारी लिस्ट में हो) लिखिए और लिस्ट में से उस पर टैप करके चुनिए। इससे आपकी लोकेशन पक्की हो पाएगी।','⚠ Nearby big village is required!<br>Type a big village right next to yours (one that is in our list) and tap it in the list. This makes your location accurate.')}
+function hideSug(){sug.innerHTML=''}
+function showBig(on){box.style.display=on?'block':'none';byc.style.display=on?'':'none';
+ if(on){byc.setAttribute('placeholder',T('पास का बड़ा गाँव – नाम लिखें और चुनें *','Nearby big village – type & select *'))}
+ else{berr.innerHTML='';var s=$('kvm-sug');if(s){s.style.display='none';s.innerHTML=''}var q=$('kvm-errc');if(q)q.innerHTML=''}}
+function clearBig(){byc.value='';try{delete byc.dataset.kvmSel}catch(x){}byc.classList.remove('kvm-ok');auto=false;lastC=''}
+function pickList(e){byv.value=e[0];var a=api();if(a)a.pick(e);auto=true;lastC=byc.value.trim();showBig(false);hideSug();setErr('')}
+function renderSug(){var q=byv.value.trim();if(q.length<2){hideSug();return}var a=api();if(!a){hideSug();return}
+ lastR=a.search(q).slice(0,8);var h='';
+ if(lastR.length){h+='<div class="kvv-st">'+T('👇 आपका गाँव इनमें है? तो उस पर टैप कीजिए','👇 Is your village here? Tap it')+'</div>';
+  lastR.forEach(function(e,i){h+='<button type="button" class="kvv-it" data-i="'+i+'"><span class="kvv-t">☐</span><span class="kvv-n">'+(En()?'<b>'+esc(e[1])+'</b><small>'+esc(e[0])+'</small>':'<b>'+esc(e[0])+'</b><small>'+esc(e[1])+'</small>')+'</span></button>'});
+  h+='<div class="kvv-no2">'+T('✍ आपका गाँव इनमें नहीं है? तो ऊपर पूरा नाम खुद लिखिए।','✍ Your village is not here? Then type its full name above.')+'</div>'}
+ else h='<div class="kvv-no2">'+T('✍ यह नाम हमारी लिस्ट में नहीं है – कोई बात नहीं, अपने गाँव का पूरा नाम खुद लिखिए।','✍ This name is not in our list – no problem, type your village full name yourself.')+'</div>';
+ sug.innerHTML=h}
+sug.addEventListener('pointerdown',function(){sugDown=Date.now()});sug.addEventListener('touchstart',function(){sugDown=Date.now()},{passive:true});sug.addEventListener('mousedown',function(){sugDown=Date.now()});
+sug.addEventListener('click',function(e){var b=e.target.closest('.kvv-it');if(!b)return;e.preventDefault();var x=lastR[+b.getAttribute('data-i')];if(x)pickList(x)});
+byv.addEventListener('focus',function(){focused=true;if(byv.value.trim().length>=2)renderSug()});
+byv.addEventListener('input',function(){setErr('');if(auto){clearBig();showBig(false)}auto=false;renderSug()});
+function closePop(){var o=document.querySelector('#kvm-pop[data-kvv]');if(o)o.remove()}
+function popupBig(v,force){if(bigE())return;if(!force&&lastPop===v)return;lastPop=v;closePop();
+ var d=document.createElement('div');d.id='kvm-pop';d.setAttribute('data-kvv','1');
+ d.innerHTML='<div class="kvm-card" role="dialog" aria-modal="true"><div class="kvm-ic">📍</div><h3>'+T('अपने गाँव के पास का बड़ा गाँव चुनिए','Choose a big village near yours')+'</h3><div class="kvm-bd">'+
+ T('आपने गाँव का नाम <b>'+esc(v)+'</b> लिखा है, जो हमारी लिस्ट में नहीं है।<br><br>कृपया अपने गाँव के <b>बिल्कुल पास का कोई बड़ा गाँव</b> (जो हमारी लिस्ट में हो) का नाम भरिए, जिससे आपकी लोकेशन परफेक्ट हो सके।<br><br>जैसे: आपका गाँव रामपुर पिलही के पास है, तो आपका पता ऐसा दिखेगा:',
+   'You wrote <b>'+esc(v)+'</b>, which is not in our list.<br><br>Please enter a <b>big village right next to yours</b> (one in our list) so that your location is accurate.<br><br>Example: if your village is near Rampur Pilahi, your address will look like:')+
+ '<div class="kvm-nm">'+esc(v)+' (रामपुर पिलही)</div></div><button type="button" class="kvm-b" id="kvv-ok">✅ '+T('ठीक है, बड़ा गाँव चुनता/चुनती हूँ','OK, I will choose it')+'</button></div>';
+ document.body.appendChild(d);
+ function go(){d.remove();showBig(true);try{byc.scrollIntoView({block:'center',behavior:'smooth'});byc.focus()}catch(x){}}
+ d.addEventListener('click',function(e){if(e.target===d||e.target.closest('#kvv-ok'))go()})}
+byv.addEventListener('blur',function(){setTimeout(function(){
+ if(document.activeElement===byv||Date.now()-sugDown<800)return;
+ var v=byv.value.trim();hideSug();
+ if(!v){if(focused)setErr(EMPTY());return}
+ var e=find(v);if(e){pickList(e);return}
+ showBig(true);popupBig(v,false)},280)});
+byc.addEventListener('blur',function(){setTimeout(function(){
+ if(mode()!=='custom'||document.activeElement===byc)return;var s=$('kvm-sug');
+ if(s&&s.matches(':active'))return;
+ if(!bigE()&&byc.value.trim()===''&&byc.offsetParent!==null)berr.innerHTML=BIG()},450)});
+function block(e){e.preventDefault();e.stopImmediatePropagation();e.stopPropagation()}
+window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#bysend,#bylone,#by .pyb,#bpCash .pyb,#bpUPI .pyb'))return;if(!homeMode())return;
+ var v=byv.value.trim();
+ if(!v){block(e);setErr(EMPTY());try{byv.scrollIntoView({block:'center',behavior:'smooth'});byv.focus()}catch(x){}return}
+ var en=find(v);
+ if(en){if(byc.value.trim()!==canon(en))pickList(en);return}
+ showBig(true);
+ if(!bigE()){block(e);berr.innerHTML=BIG();popupBig(v,true)}
+},true);
+function derive(c){forceDerive=false;
+ if(!c){byv.value='';auto=false;showBig(false);setErr('');return}
+ var m=c.match(/^(.*?)\s*\((.*)\)\s*$/),e=find(c);
+ if(m){var eo=find(m[1]),ei=find(m[2]);if(ei&&!eo&&m[1].trim()){byv.value=m[1].trim();var a=api();if(a)a.pick(ei);auto=false;showBig(true);lastC=byc.value.trim();return}}
+ if(e){byv.value=e[0];auto=true;showBig(false);return}
+ byv.value=c;clearBig();showBig(true)}
+setInterval(function(){if(document.hidden||!api())return;var by=$('by'),open=!!(by&&by.classList.contains('on'));
+ if(open&&!wasOpen){forceDerive=true;lastPop='';focused=false;setErr('');berr.innerHTML=''}wasOpen=open;if(!open)return;
+ var c=byc.value.trim();
+ if((c!==lastC||forceDerive)&&(mode()!=='custom'||forceDerive))derive(c);
+ lastC=byc.value.trim();
+ var cu=mode()==='custom';if(!cu&&box.style.display!=='none')showBig(false);
+ if(bigE()&&berr.innerHTML)berr.innerHTML='';
+ if(cu&&box.style.display==='none'&&bigE())showBig(true);
+ byv.classList.toggle('kvv-ok',mode()==='list')},350);
+})();
+</script>
 <script id="kvm-village">
 /* गाँव + पिनकोड जाँच: सिर्फ़ 74 तय गाँव (हुसैनगंज से 10 किमी) – गाँव लिस्ट से चुनना, पिनकोड हाथ से, दोनों मैच होने पर ही ऑर्डर */
 (function(){
@@ -5471,7 +5611,7 @@ rowP.parentNode.insertBefore(hint,rowP.nextSibling);
 var errC=document.createElement('div');errC.id='kvm-errc';rowC.parentNode.insertBefore(errC,sug);
 byc.setAttribute('autocomplete','off');byc.setAttribute('autocapitalize','off');byc.setAttribute('autocorrect','off');byc.setAttribute('spellcheck','false');
 function setPh(){var E=en();
- var a=E?'Village – type name & select *':'गाँव का नाम लिखें और चुनें *';
+ var _cu=!!(window.kvvCustom&&window.kvvCustom());var a=_cu?(E?'Nearby big village – type & select *':'पास का बड़ा गाँव – नाम लिखें और चुनें *'):(E?'Village – type name & select *':'गाँव का नाम लिखें और चुनें *');
  var b=E?'Your village pincode (type it) *':'अपने गाँव का पिनकोड *';
  if(byc.getAttribute('placeholder')!==a)byc.setAttribute('placeholder',a);
  if(byp.getAttribute('placeholder')!==b)byp.setAttribute('placeholder',b)}
@@ -5562,12 +5702,66 @@ new MutationObserver(function(){if(_kvmBusy)return;_kvmBusy=true;try{var r=curEn
  pinHint()}finally{setTimeout(function(){_kvmBusy=false},0)}}).observe(byc,{attributes:true,attributeFilter:['readonly']});
 setInterval(function(){if(document.hidden)return;var a=$('by');if(a&&a.offsetParent!==null){var r=curEntry();if(r){if(!byc.classList.contains('kvm-ok')){byc.classList.add('kvm-ok');byc.dataset.kvmSel=String(r.i)}}else if(byc.classList.contains('kvm-ok')&&selIdx()<0){byc.classList.remove('kvm-ok')}
  if(byp.value.replace(/\D/g,'').length===6||hint.innerHTML)pinHint();if(document.activeElement!==byc&&byc.value.trim()&&!r)setErrC(villageErr(true))}},900);
-window.kvmApi={name:canon,find:function(t){var r=resolveExact(t);return r?r.e:null},search:function(q){q=String(q||'').trim();var r=q.length>=2?search(q,12):V.map(function(_,i){return{i:i}});return r.map(function(x){return V[x.i]})}};
+window.kvmApi={pick:function(e){var i=V.indexOf(e);if(i<0)return false;choose(i,false);return true},name:canon,find:function(t){var r=resolveExact(t);return r?r.e:null},search:function(q){q=String(q||'').trim();var r=q.length>=2?search(q,12):V.map(function(_,i){return{i:i}});return r.map(function(x){return V[x.i]})}};
 /*ENDUI*/
 
 })();
 </script>
 
+<script id="kvstar">
+/* MyKingSky स्टार: दुकान (7800222519) हर प्रोडक्ट पर 1-5 स्टार, 5 = गोल्डन */
+(function(){
+var LIVE="https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec";
+var ADM="7800222519",SK="kms_stars",PK="kms_starcnt",COL=["#ef4444","#f97316","#3b82f6","#22c55e","#f5b301"],GOLD="#f5b301";
+var S={},PC={};try{S=JSON.parse(localStorage.getItem(SK)||"{}")||{}}catch(e){}try{PC=JSON.parse(localStorage.getItem(PK)||"{}")||{}}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S));localStorage.setItem(PK,JSON.stringify(PC))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function usr(){try{return JSON.parse(localStorage.getItem("kms_user")||"null")||{}}catch(e){return{}}}
+function isAdm(){var u=usr();return !!(u.m&&String(u.m).slice(-10)===ADM)}
+function key(x){return String(x.SKU||x.Sku||x.Item)}
+function itemOf(i){try{return items[i]}catch(e){return null}}
+function lst(x){return(x&&S[key(x)])||[]}
+function cnt(x){if(!x)return 0;var k=key(x),a=(S[k]||[]).length,b=Number(PC[k])||0;return Math.min(5,Math.max(a,b))}
+function bar(n){var h="";for(var i=0;i<5;i++){var c=i<n?(n>=5?GOLD:COL[i]):"#d1d5db";h+='<span style="color:'+c+'">★</span>'}return h}
+function say(n){if(n>=5)return"👑 5/5 गोल्डन – MyKingSky.com ने ग्राहकों से अच्छी तरह पूछकर जाँचा है। प्रीमियम प्रोडक्ट, बेफिक्र होकर लीजिए!";
+ if(n<=0)return"";return"MyKingSky.com ने "+n+" ग्राहक"+(n>1?"ों":"")+" से पूछकर जाँचा – "+n+"/5 स्टार"}
+function toast(t){var d=$("kst-toast");if(!d){d=document.createElement("div");d.id="kst-toast";document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){d.style.display="none"},4200)}
+function srv(k,L){try{fetch(LIVE,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"starset",mobile:ADM,token:String(usr().t||""),key:k,list:L})}).then(function(r){return r.json()}).then(function(j){if(!j||j.ok!==true)toast("⚠ स्टार इसी फ़ोन में सेव हुआ। ग्राहकों को दिखाने के लिए सर्वर में स्टार का कोड जोड़ना बाकी है।")}).catch(function(){toast("⚠ नेटवर्क दिक्कत – स्टार इसी फ़ोन में सेव हुआ")})}catch(e){}}
+function pull(){try{fetch(LIVE,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"cfg"})}).then(function(r){return r.json()}).then(function(c){if(!c||!c.stars||typeof c.stars!=="object")return;
+ Object.keys(c.stars).forEach(function(k){var v=c.stars[k];if(Array.isArray(v)){S[k]=v;PC[k]=v.length}else if(!isNaN(Number(v)))PC[k]=Number(v)});save()}).catch(function(){})}catch(e){}}
+/* ---------- एडमिन विंडो ---------- */
+function closeM(){var d=$("kst-m");if(d)d.remove()}
+function openAdmin(x){if(!isAdm()||!x)return;closeM();var k=key(x),L=lst(x),n=L.length,d=document.createElement("div");d.id="kst-m";
+ var h='<div class="kst-card"><div class="kst-h">⭐ MyKingSky स्टार</div><div class="kst-it">'+esc(x.Item||k)+'</div><div class="kst-big">'+bar(Math.max(n,cnt(x)))+' <b>'+Math.max(n,cnt(x))+'/5</b></div>';
+ if(!L.length)h+='<div class="kst-em">अभी कोई स्टार नहीं लगा है।</div>';
+ L.forEach(function(r,i){h+='<div class="kst-row"><span class="kst-n" style="color:'+(L.length>=5?GOLD:COL[i])+'">★</span><div class="kst-rt"><b>'+esc(r.n||"-")+'</b>'+(r.m?' · '+esc(r.m):'')+'<small>'+esc(r.d||"")+(r.note?' · '+esc(r.note):'')+'</small></div><button type="button" class="kst-del" data-i="'+i+'">🗑</button></div>'});
+ if(n<5){h+='<div class="kst-f"><b>अगला स्टार ('+(n+1)+'/5) – रंग: <span style="color:'+COL[n]+'">★</span></b><input id="kst-n" type="text" placeholder="ग्राहक का नाम * (जिसने सामान लिया)"><input id="kst-m2" type="tel" inputmode="numeric" maxlength="10" placeholder="ग्राहक का मोबाइल नंबर (ज़रूरी नहीं)"><input id="kst-t" type="text" placeholder="उसने क्या बताया? (ज़रूरी नहीं)"><div id="kst-e"></div><button type="button" id="kst-ok">⭐ स्टार लगाएँ</button></div>'}
+ else h+='<div class="kst-em" style="color:#15803d">👑 5 स्टार पूरे – यह प्रोडक्ट अब पूरा गोल्डन है।</div>';
+ h+='<button type="button" id="kst-x">बंद करें</button></div>';d.innerHTML=h;document.body.appendChild(d);
+ d.addEventListener("click",function(e){if(e.target===d||e.target.id==="kst-x"){closeM();return}
+  var del=e.target.closest(".kst-del");if(del){if(confirm("यह स्टार हटाएँ?")){var a=lst(x).slice();a.splice(+del.getAttribute("data-i"),1);S[k]=a;PC[k]=a.length;save();srv(k,a);openAdmin(x);sweep(true)}return}
+  if(e.target.id==="kst-ok"){var nm=$("kst-n").value.trim(),mb=$("kst-m2").value.replace(/\D/g,""),nt=$("kst-t").value.trim(),er=$("kst-e");
+   if(!nm){er.textContent="⚠ ग्राहक का नाम लिखिए";return}if(mb&&mb.length!==10){er.textContent="⚠ मोबाइल नंबर 10 अंक का होना चाहिए (या खाली छोड़िए)";return}
+   var a=lst(x).slice();if(a.length>=5)return;var dt=new Date();a.push({n:nm,m:mb,note:nt,t:Date.now(),d:dt.getDate()+"/"+(dt.getMonth()+1)+"/"+dt.getFullYear()});S[k]=a;PC[k]=a.length;save();srv(k,a);openAdmin(x);sweep(true)}})}
+/* ---------- बैज: कार्ड और आइटम का पेज ---------- */
+function sweep(force){try{
+ Array.prototype.forEach.call(document.querySelectorAll(".cd[data-it]"),function(c){var x=itemOf(+c.getAttribute("data-it")),n=cnt(x),sg=(x?key(x):"")+"|"+n,b=c.querySelector(".kst-c");
+  if(!force&&c.getAttribute("data-ks")===sg&&(n===0||b))return;c.setAttribute("data-ks",sg);if(b)b.remove();if(!n)return;
+  var pw=c.querySelector(".prw");b=document.createElement("div");b.className="kst-c"+(pw?" kst-p":"")+(n>=5?" gold":"");b.innerHTML=bar(n);var pe=pw&&pw.querySelector(".pr");if(pe&&pe.parentNode===pw)pw.insertBefore(b,pe.nextSibling);else(pw||c).appendChild(b)});
+ var dt=$("dt"),di=$("dti");if(!dt||!di||!dt.classList.contains("on")){return}
+ var x=itemOf(typeof dtI==="number"?dtI:-1);if(!x)return;var n=cnt(x),adm=isAdm(),el=$("kst-d");
+ if(!n&&!adm){if(el)el.remove();return}
+ var sg=key(x)+"|"+n+"|"+(adm?1:0);if(el&&el.getAttribute("data-s")===sg&&el.parentNode===di&&!force)return;
+ if(!el){el=document.createElement("div");el.id="kst-d"}el.setAttribute("data-s",sg);el.className=n>=5?"gold":"";
+ el.innerHTML=(n?'<div class="kst-r">'+bar(n)+' <b>'+n+'/5</b></div><div class="kst-s">'+say(n)+'</div>':'<div class="kst-s">अभी इस प्रोडक्ट पर कोई स्टार नहीं है।</div>')+(adm?'<button type="button" class="kst-ab">'+(n?'⭐ स्टार जोड़ें / नाम देखें':'⭐ पहला स्टार लगाएँ')+'</button>':'');
+ di.insertBefore(el,di.firstChild)}catch(e){}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".kst-ab");if(!b)return;e.preventDefault();e.stopPropagation();openAdmin(itemOf(typeof dtI==="number"?dtI:-1))},true);
+setInterval(function(){if(!document.hidden)sweep(false)},900);
+function pullAdm(){if(!isAdm())return;try{fetch(LIVE,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"starget",mobile:ADM,token:String(usr().t||"")})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||!j.stars)return;Object.keys(j.stars).forEach(function(k){if(Array.isArray(j.stars[k])){S[k]=j.stars[k];PC[k]=j.stars[k].length}});save()}).catch(function(){})}catch(e){}}
+pull();pullAdm();setInterval(function(){pull();pullAdm()},300000);
+})();
+</script>
 <style id="dpcss">
 .kdpb{font-family:inherit}
 #kdpo button{font-family:inherit}
@@ -6018,7 +6212,7 @@ window.kmComboQty=function(){var L=lines(),t=byQ;L.forEach(function(x){t+=x.q});
 /* ---------- 1 घंटे में उसी नंबर + उसी पते से पिछला ऑर्डर -> डिलीवरी फ्री ---------- */
 function norm(t){return String(t==null?"":t).toLowerCase().replace(/[^a-z0-9ऀ-ॿ]/g,"")}
 function locStr(){var v=function(i){var e=g(i);return e?e.value.trim():""};
- var a=v("bya"),k=v("byk"),c=v("byc"),d=v("byd"),s=v("bys"),pc=(g("byp")?g("byp").value:"").replace(/\D/g,"");
+ var a=v("bya"),k=v("byk"),c=(window.kvmC?kvmC():v("byc")),d=v("byd"),s=v("bys"),pc=(g("byp")?g("byp").value:"").replace(/\D/g,"");
  if(!a||!c||pc.length!==6)return"";
  return norm(a+(k?", Landmark: "+k:"")+(c+(d?", "+d:"")+(s?", "+s:"")+", पिन "+pc))}
 function mob(){var e=g("bym"),m=e?t10(e.value):"";if(m.length!==10){var u=getUser();m=u?t10(u.m):""}return m}
@@ -6028,7 +6222,7 @@ window.kmFreeDel=function(){try{if(byI<0||byD!=="home")return false;var m=mob(),
   if(!/डिलीवरी \d+(\.\d+)? km ₹/.test(String(o.note||"")))return false;   /* सिर्फ़ वह ऑर्डर गिना जाएगा जिसमें डिलीवरी चार्ज लगा था */
   return norm(String(o.address||"")+String(o.city||""))===key})}catch(e){return false}};
 /* ---------- फ़ॉर्म याद रखना (पता वगैरह दोबारा न भरना पड़े) ---------- */
-var FI=["bya","byk","byc","byd","byp","bys","byt"];
+var FI=["bya","byk","byc","byv","byd","byp","bys","byt"];
 function stash(){form={};FI.forEach(function(i){var e=g(i);if(e)form[i]=e.value});form.pay=byP}
 function restore(){if(!form)return;FI.forEach(function(i){var e=g(i);if(e&&form[i]!==undefined)e.value=form[i]});if(form.pay)byP=form.pay}
 /* ---------- छोटा संदेश ---------- */
