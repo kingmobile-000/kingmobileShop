@@ -809,7 +809,7 @@ function ed(x,l){pan('<h3>'+x.Item+'</h3><p>अभी रेट: ₹'+(x.Rate||"
 var G=document.createElement("div");G.id="mkG";var sig="";
 function num(v){return parseFloat(String(v).replace(/,/g,""))}
 function card(x,i,z,sp){var r=num(x.Rate),m=NaN;try{m=num(mkStr(x))}catch(e){}var off=(m>r&&r>0)?Math.round((m-r)/m*100):0;var ph=(x.Photos&&x.Photos[0])||"";try{if(ph&&typeof kth==="function")ph=kth(ph)}catch(e){}
- var fe=window.fbLive&&window.fbLive(x)?x._fb:null,red=FBX(x);return '<div class="mkc'+(z?' mkz'+z:'')+(red?' mkred':'')+'"'+(sp?' style="grid-column:span '+sp+'"':'')+' data-i="'+i+'">'+(red?'<span class="mklv">🔥 '+(fe?'F/B '+((window.fbMini(x).match(/<b[^>]*>[^<]*<\/b>/)||[""])[0]):'ऑफ़र')+'</span>':x._live?'<span class="mklv">🔴 LIVE</span>':'')+(off?'<span class="mkof">'+off+'%<br>OFF</span>':'')+(ph?'<img src="'+ph+'" loading="lazy" alt="">':'<img alt="">')+(stkOf(x.Qty)==="NO"&&!FBX(x)?'<span class="mkcs">Coming Soon</span>':'')+'<div class="mkn">'+esc(x.Item)+'</div><div class="mkp"><b>₹'+r+'</b>'+(off?'<s>₹'+m+'</s>':'')+'</div><button>🛒 Buy Now</button></div>'}
+ var fe=window.fbLive&&window.fbLive(x)?x._fb:null,red=FBX(x);return '<div class="mkc'+(z?' mkz'+z:'')+(red?' mkred':'')+'"'+(sp?' style="grid-column:span '+sp+'"':'')+' data-i="'+i+'">'+(red?'<span class="mklv">🔥 '+(fe?'F/B '+((window.fbMini(x).match(/<b[^>]*>[^<]*<\/b>/)||[""])[0]):'ऑफ़र')+'</span>':x._live?'<span class="mklv">🔴 LIVE</span>':'')+(off?'<span class="mkof">'+off+'%<br>OFF​</span>':'')+(ph?'<img src="'+ph+'" loading="lazy" alt="">':'<img alt="">')+(stkOf(x.Qty)==="NO"&&!FBX(x)?'<span class="mkcs">Coming Soon</span>':'')+'<div class="mkn">'+esc(x.Item)+'</div><div class="mkp"><b>₹'+r+'</b>'+(off?'<s>₹'+m+'</s>':'')+'</div><button>🛒 Buy Now</button></div>'}
 function mkCat(){var f=window.mkFilter;if(f)return{t:f.t,test:function(x){var s=(String(x.Item)+" "+(typeof catLabel==="function"?catLabel(x):"")).toLowerCase();return f.kw.some(function(k){return s.indexOf(k)>-1})}};var c=window.curCat;if(typeof c==="string"&&c!=="\u0938\u092d\u0940"&&typeof catLabel==="function"&&typeof nrm==="function")return{t:c,test:function(x){return nrm(catLabel(x))===nrm(c)}};return null}
 function pat(L){var o="",R=[2,3,3],p=0;/* 2 बड़े + 3 + 3 छोटे = 8 आइटम का ब्लॉक, बार-बार दोहराता है */
 while(p<L.length){var B=L.slice(p,p+8);p+=8;
@@ -3301,7 +3301,7 @@ Object.assign(EXH,{"Basket": "बास्केट", "Search": "खोजें
 var PHHk=Object.keys(PHH).sort(function(a,b){return b.length-a.length}).map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")});
 var PHHre=new RegExp("(?:^|[^A-Za-z])("+PHHk.join("|")+")(?![A-Za-z])","g");
 var LAT=/[A-Za-z]/;
-function trHi(s){
+Object.assign(EXH,{"OFF​":"बचत"});function trHi(s){
  if(!LAT.test(s))return s;
  var t=s.trim();
  if(EXH.hasOwnProperty(t))return s.replace(t,function(){return EXH[t]});
