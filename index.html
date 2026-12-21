@@ -711,8 +711,13 @@ q2.addEventListener("input",function(){q1.value=q2.value;var em=!q2.value&&docum
 $("mkClr").onclick=function(){q1.value=q2.value="";go("")};
 $("mkMenu").onclick=function(){var b=$("mbtn");if(b)b.click()};
 /* लाइव आइटम पर डिलीवरी फ्री */
-window.addEventListener("load",function(){var o=window.kmFreeDel;/* BBF: F/B (bbf!=1) पर चार्ज पहले जैसा; सिर्फ़ चालू BBF ऑफर आइटम पर डिलीवरी फ्री */window.kmIsBbf=function(o){try{return !!(o&&o._fb&&o._fb.bbf==1&&window.fbLive&&fbLive(o))}catch(e){return false}};window.kmOfferFree=function(){try{var x=(window.items||[])[byI],fr=function(o){return !!(o&&(o._offer||kmIsBbf(o)))};return !!(x&&fr(x)&&(!window.kmCartLines||kmCartLines().every(function(l){return l.o&&fr(l.o)})))}catch(e){return false}};window.kmFreeDel=function(){return kmOfferFree()||(o?o():false)}});
-/* लाइव आइटम: ऑर्डर से पहले ताज़ा रेट (गिनती नहीं); गिनती सिर्फ़ ऑर्डर बुक होने पर */
+/* BBF/ऑफर आइटम पर डिलीवरी फ्री. kmFreeDel को बाद में कोई स्क्रिप्ट (बास्केट) दोबारा बनाए तब भी यह नियम बना रहे, इसलिए getter/setter */
+(function(){
+window.kmIsBbf=function(o){try{return !!(o&&o._fb&&o._fb.bbf==1&&window.fbLive&&fbLive(o))}catch(e){return false}};
+window.kmOfferFree=function(){try{var x=(window.items||[])[byI],fr=function(o){return !!(o&&(o._offer||kmIsBbf(o)))};return !!(x&&fr(x)&&(!window.kmCartLines||kmCartLines().every(function(l){return l.o&&fr(l.o)})))}catch(e){return false}};
+var base=window.kmFreeDel;
+try{Object.defineProperty(window,"kmFreeDel",{configurable:true,get:function(){return function(){return kmOfferFree()||(base?base.apply(this,arguments):false)}},set:function(f){base=f}})}catch(e){window.kmFreeDel=function(){return kmOfferFree()||(base?base():false)}}
+})(); /* लाइव आइटम: ऑर्डर से पहले ताज़ा रेट (गिनती नहीं); गिनती सिर्फ़ ऑर्डर बुक होने पर */
 function post(b){var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},15000):0;return fetch(LIVE_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b),signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()})}
 var BUSY_MSG="⚠ अभी उसी पल किसी और का ऑर्डर बन रहा है, इसलिए आपका ऑर्डर अभी नहीं बना। हो सकता है रेट न बढ़े, कृपया कुछ सेकंड बाद रेट देखकर दोबारा Order Now दबाइए। कोई पैसा नहीं कटा।";
 function lvErr(m){var e=$("byerr");if(e)e.textContent=m;alert(m)}
@@ -4728,7 +4733,7 @@ function kmShop(){var u=getUser();return !!(u&&t10(u.m)===KM_SET.shopMobile)}
 function kmPlus(n){return(n===null||!kmShop())?n:n+KM_SET.shopExtra}
 function kmCharge(price,km){var k=price<=KM_SET.limit1?KM_SET.perKm1:price<=KM_SET.limit2?KM_SET.perKm2:KM_SET.perKm3;
 return Math.round(k*km*100)/100}
-function kmDel(){KM_KM=kmDist();if(kmShop()||!KM_KM||byI<0||!items[byI])return 0;if(window.kmFreeDel&&kmFreeDel())return 0;var p=parseFloat(String(items[byI].Rate).replace(/,/g,""));if(isNaN(p))return 0;var m=window.kmCartMaxRate?kmCartMaxRate():0;if(m>p)p=m;return kmCharge(p,KM_KM)}
+function kmDel(){KM_KM=kmDist();if(kmShop()||!KM_KM||byI<0||!items[byI])return 0;if(window.kmOfferFree&&kmOfferFree())return 0;if(window.kmFreeDel&&kmFreeDel())return 0;var p=parseFloat(String(items[byI].Rate).replace(/,/g,""));if(isNaN(p))return 0;var m=window.kmCartMaxRate?kmCartMaxRate():0;if(m>p)p=m;return kmCharge(p,KM_KM)}
 (function(){
 var e0=effRate;effRate=function(r){return kmPlus(e0(r))};
 var t0=kmTot;kmTot=function(R){return Math.round((t0(R)+kmDel())*100)/100};
