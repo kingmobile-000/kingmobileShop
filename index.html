@@ -997,7 +997,7 @@ body.nh #rcw{display:none!important}
 <input autocomplete="name" id="byn" placeholder="आपका पूरा नाम *" type="text"/>
 <input autocomplete="tel" id="bym" inputmode="numeric" maxlength="14" placeholder="मोबाइल नंबर * (10 अंक)" type="text"/></div>
 <div class="bysec"><div class="byh">🚚 घर पर डिलीवरी</div>
-<div id="byaddr"><div id="km-radius-banner" role="note">📍डिलीवरी सेवा: किंग मोबाइल शॉप, हुसैनगंज से 10 किलोमीटर की दूरी में उपलब्ध है। कृपया इसी दूरी के भीतर का पता भरें।</div><div class="byh" style="font-size:14px">📍 पूरा पता भरिए</div><input autocomplete="street-address" id="bya" placeholder="मकान नंबर / गली / मोहल्ला *" type="text"/><input id="byk" placeholder="लैंडमार्क (जैसे मंदिर, स्कूल के पास)" type="text"/><div id="kvv-wrap"><div id="kvv-err"></div><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" id="byv" placeholder="अपने गाँव का नाम (सही-सही) लिखिए *" type="text"/><div id="kvv-sug"></div><div id="kvv-note">✍ अपने गाँव का नाम जैसा है वैसा लिखिए। लिस्ट में मिलता-जुलता गाँव दिखे और वही आपका हो तो टैप कर दीजिए, नहीं तो न चुनें – आपका लिखा नाम वैसा ही रहेगा।</div></div><div id="kvb-box" style="display:none"><div id="kvb-lbl">📍 अपने आसपास के बड़े गाँव का नाम लिखिए, जो आपके बिल्कुल पास में पड़ता हो *</div><div id="kvb-err"></div></div><div class="row"><input autocomplete="off" id="byc" placeholder="गाँव का नाम लिखें और चुनें *" type="text"/><input id="byd" placeholder="जिला" type="text"/></div><div class="row"><input id="bys" placeholder="राज्य" type="text"/><input id="byp" inputmode="numeric" maxlength="6" placeholder="पिनकोड *" type="text"/></div></div></div>
+<div id="byaddr"><div id="km-radius-banner" role="note">📍डिलीवरी सेवा: किंग मोबाइल शॉप, हुसैनगंज से 10 किलोमीटर की दूरी में उपलब्ध है। कृपया इसी दूरी के भीतर का पता भरें।</div><div class="byh" style="font-size:14px">📍 पूरा पता भरिए</div><input autocomplete="street-address" id="bya" placeholder="मकान नंबर / गली / मोहल्ला *" type="text"/><input id="byk" placeholder="लैंडमार्क (जैसे मंदिर, स्कूल के पास)" type="text"/><div id="kvv-wrap"><div id="kvv-err"></div><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" id="byv" placeholder="अपने गाँव का नाम (सही-सही) लिखिए *" type="text"/><div id="kvv-sug"></div><div id="kvv-note">✍ अपने गाँव का नाम जैसा है वैसा लिखिए। फिर नीचे पिनकोड डालकर लिस्ट में से अपना या अपने आसपास का गाँव चुनिए।</div></div><div id="kvb-box" style="display:none"><div id="kvb-lbl">📍 अपने आसपास के बड़े गाँव का नाम लिखिए, जो आपके बिल्कुल पास में पड़ता हो *</div><div id="kvb-err"></div></div><div class="row"><input autocomplete="off" id="byc" placeholder="गाँव का नाम लिखें और चुनें *" type="text"/><input id="byd" placeholder="जिला" type="text"/></div><div class="row"><input id="bys" placeholder="राज्य" type="text"/><input id="byp" inputmode="numeric" maxlength="6" placeholder="पिनकोड *" type="text"/></div></div></div>
 <div class="bysec"><input id="byt" placeholder="कुछ और बताना हो तो लिखिए (वैकल्पिक)" type="text"/></div>
 <div class="bysec" id="byno" style="display:none"></div>
 <div class="bysec" id="bypd"></div>
@@ -5595,14 +5595,14 @@ window.kvvNear=function(e){var a=api();if(!a)return false;var v=own(),o=v?find(v
  showBig(false);hideSug();setErr('');berr.innerHTML='';return true};
 function setErr(h){err.innerHTML=h;byv.classList.toggle('kvm-bad',!!h)}
 function EMPTY(){return T('⚠ गाँव का नाम खाली है!<br>कृपया सबसे पहले अपने गाँव का <b>सही-सही नाम</b> इस खाने में लिखिए। अगर आपका गाँव लिस्ट में नहीं मिलता, तो भी उसका पूरा नाम खुद लिखिए – उसके बाद आपको अपने पास का बड़ा गाँव चुनना होगा।','⚠ Village name is empty!<br>Please first write the <b>exact name of your village</b> in this box. If your village is not in the list, still type its full name – then you will choose a big village near you.')}
-function BIG(){return T('⚠ पास का बड़ा गाँव भरना ज़रूरी है!<br>अपने गाँव के बिल्कुल पास का कोई बड़ा गाँव (जो हमारी लिस्ट में हो) लिखिए और लिस्ट में से उस पर टैप करके चुनिए। इससे आपकी लोकेशन पक्की हो पाएगी।','⚠ Nearby big village is required!<br>Type a big village right next to yours (one that is in our list) and tap it in the list. This makes your location accurate.')}
+function BIG(){return T('⚠ लिस्ट से गाँव चुनना ज़रूरी है!<br>ऊपर पिनकोड डालिए, फिर लिस्ट में से अपना गाँव (या आपके सबसे पास का गाँव) टैप करके चुनिए। जब तक लिस्ट से गाँव नहीं चुनेंगे, ऑर्डर आगे नहीं बढ़ेगा।','⚠ You must pick a village from the list!<br>Enter the pincode, then tap your village (or the nearest one) in the list. The order will not go ahead until you pick one.')}
 function hideSug(){sug.innerHTML=''}
 function showBig(on){box.style.display=on?'block':'none';byc.style.display=on?'':'none';
  if(on){byc.setAttribute('placeholder',T('पास का बड़ा गाँव – नाम लिखें और चुनें *','Nearby big village – type & select *'))}
  else{berr.innerHTML='';var s=$('kvm-sug');if(s){s.style.display='none';s.innerHTML=''}var q=$('kvm-errc');if(q)q.innerHTML=''}}
 function clearBig(){byc.value='';try{delete byc.dataset.kvmSel}catch(x){}byc.classList.remove('kvm-ok');auto=false;lastC=''}
 function pickList(e){byv.value=e[0];var a=api();if(a)a.pick(e);auto=true;lastC=byc.value.trim();showBig(false);hideSug();setErr('')}
-function renderSug(){var q=own();if(q.length<2){hideSug();return}var a=api();if(!a){hideSug();return}
+function renderSug(){hideSug();return;var q=own();if(q.length<2){hideSug();return}var a=api();if(!a){hideSug();return}
  lastR=a.search(q).slice(0,8);var h='';
  if(lastR.length){h+='<div class="kvv-st">'+T('👇 आपके लिखे नाम से मिलता-जुलता गाँव ये है – आपका यही हो तो टैप करके चुन लीजिए (न चुनें तो भी ठीक है, आपका लिखा नाम वैसा ही रहेगा)','👇 Similar village to what you typed – tap it if it is yours (if not, no problem; your typed name stays as it is)')+'</div>';
   lastR.forEach(function(e,i){h+='<button type="button" class="kvv-it" data-i="'+i+'"><span class="kvv-t">☐</span><span class="kvv-n">'+(En()?'<b>'+esc(e[1])+'</b><small>'+esc(e[0])+'</small>':'<b>'+esc(e[0])+'</b><small>'+esc(e[1])+'</small>')+'</span></button>'});
@@ -5628,7 +5628,7 @@ byv.addEventListener('blur',function(){setTimeout(function(){
  var v=own();hideSug();
  if(!v){if(focused)setErr(EMPTY());return}
  var e=find(v);if(e){if(!hasSuf())pickList(e);return}
- showBig(true);popupBig(v,false)},280)});
+ showBig(true)},280)});
 byc.addEventListener('blur',function(){setTimeout(function(){
  if(mode()!=='custom'||document.activeElement===byc)return;var s=$('kvm-sug');
  if(s&&s.matches(':active'))return;
@@ -5640,7 +5640,7 @@ window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest||!t
  var en=find(v);
  if(en){if(!hasSuf()&&byc.value.trim()!==canon(en))pickList(en);return}
  showBig(true);
- if(!bigE()){block(e);berr.innerHTML=BIG();popupBig(v,true)}
+ if(!bigE()){block(e);berr.innerHTML=BIG();try{var kb=$('kvp-box');(kb&&kb.innerHTML?kb:box).scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}
 },true);
 function derive(c){forceDerive=false;
  if(!c){byv.value='';auto=false;showBig(false);setErr('');return}
@@ -5944,7 +5944,7 @@ function draw(){
    setHtml('<div class="kvp-ok">✔ '+T('आसपास का गाँव चुना गया: ','Nearby village selected: ')+'<b>'+esc(E?cur[1]:cur[0])+'</b> <button type="button" class="kvp-chg" id="kvp-chg">✏ '+T('बदलें','Change')+'</button></div>');
    return}
  lastList=list.slice().sort(function(x,y){return E?x[1].localeCompare(y[1]):x[0].localeCompare(y[0],'hi')});
- var h='<div id="kvp-h">📍 '+T('आपके आसपास गाँव','Villages near you')+'</div><div id="kvp-s">'+T('आपके आसपास जो गाँव हो, उस पर टैप करके टिक ✔ कीजिए। वह आपके गाँव के नाम के बगल में (( )) में लग जाएगा, और डिलीवरी की दूरी उसी गाँव से मानी जाएगी। (पिनकोड '+pc+' के '+list.length+' गाँव)','Tap ✔ the village near you. It will be added next to your village name inside (( )), and delivery distance is taken from it. (Pincode '+pc+': '+list.length+' villages)')+'</div><div id="kvp-l">';
+ var h='<div id="kvp-h">📍 '+T('आपके आसपास गाँव','Villages near you')+'</div><div id="kvp-s">'+T('अपना गाँव, या आपके आसपास का गाँव – जो भी इस लिस्ट में हो – उस पर टैप करके चुनिए। लिस्ट से गाँव चुने बिना ऑर्डर बुक नहीं होगा। (पिनकोड '+pc+' के '+list.length+' गाँव)','Tap ✔ the village near you. It will be added next to your village name inside (( )), and delivery distance is taken from it. (Pincode '+pc+': '+list.length+' villages)')+'</div><div id="kvp-l">';
  lastList.forEach(function(e,i){var sel=!!(cur&&cur[0]===e[0]);h+='<button type="button" class="kvp-it'+(sel?' kvp-on':'')+'" data-i="'+i+'"><span class="kvp-t">'+(sel?'✔':'☐')+'</span><span class="kvp-n">'+(E?'<b>'+esc(e[1])+'</b><small>'+esc(e[0])+'</small>':'<b>'+esc(e[0])+'</b><small>'+esc(e[1])+'</small>')+'</span></button>'});
  h+='</div>';setHtml(h)}
 box.addEventListener('click',function(e){
