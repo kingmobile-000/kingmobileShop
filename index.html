@@ -707,7 +707,7 @@ pull();setInterval(function(){if(!document.hidden)pull()},10000);document.addEve
 var q1=$("mkQ1"),q2=$("mkQ2"),oq=$("q");
 function go(v){document.body.classList.toggle("mks-s",!!v.trim());oq=document.getElementById("q")||oq;if(oq){oq.value=v;oq.dispatchEvent(new Event("input",{bubbles:true}))}}
 q1.addEventListener("input",function(){go(q1.value);if(q1.value.trim()){q2.value=q1.value;q2.focus()}});
-q2.addEventListener("input",function(){go(q2.value)});
+q2.addEventListener("input",function(){q1.value=q2.value;var em=!q2.value&&document.activeElement===q2;go(q2.value);if(em)q1.focus()});
 $("mkClr").onclick=function(){q1.value=q2.value="";go("")};
 $("mkMenu").onclick=function(){var b=$("mbtn");if(b)b.click()};
 /* लाइव आइटम पर डिलीवरी फ्री */
@@ -2351,7 +2351,7 @@ function send(){stop();box.innerHTML=head('कोड भेज रहे है�
 api("/send-otp",{mobile:m}).then(function(j){if(j&&j.ok){wait=30;ask()}else if(j&&j.code==="NOT_READY")busy();else err((j&&j.error)||"कोड नहीं भेज पाए")}).catch(function(){busy()})}
 send()}
 function openLogin(msg){var d=document.getElementById("xlg");
-d.innerHTML='<div class="xsh"><h3>🔐 Login</h3><p>'+esc(msg||"अपना नाम और मोबाइल नंबर डालिए। एक बार Login करने के बाद इस फ़ोन पर हमेशा Login रहेगा।")+'</p><input type="text" id="xln" placeholder="आपका पूरा नाम *" autocomplete="name"><input type="text" id="xlm" inputmode="numeric" maxlength="14" placeholder="मोबाइल नंबर * (10 अंक)" autocomplete="tel"><div id="xle"></div><button class="xbtn" id="xlok">Login करें</button><button class="xbtn g" id="xlcl">रद्द करें</button></div>';
+d.innerHTML='<div class="xsh"><h3>🔐 Login</h3><p>'+esc(msg||"अपना नाम और मोबाइल नंबर डालिए। एक बार Login करने के बाद इस फ़ोन पर हमेशा Login रहेगा।")+'</p><input type="text" id="xln" name="name" inputmode="text" autocapitalize="words" placeholder="आपका पूरा नाम *" autocomplete="name"><input type="tel" id="xlm" name="phone" inputmode="numeric" maxlength="14" placeholder="मोबाइल नंबर * (10 अंक)" autocomplete="tel-national"><div id="xle"></div><button class="xbtn" id="xlok">Login करें</button><button class="xbtn g" id="xlcl">रद्द करें</button></div>';
 d.classList.add("on");var us=null;try{us=JSON.parse(localStorage.getItem("kms_buyer")||"null")}catch(e){}
 if(us){document.getElementById("xln").value=us.n||"";document.getElementById("xlm").value=us.m||""}}
 function closeLogin(){document.getElementById("xlg").classList.remove("on");document.getElementById("xlg").innerHTML=""}
@@ -5181,6 +5181,13 @@ html body #mkCs .mkdots{font-size:16px!important}
 html body .mkbn{margin-left:3px!important;margin-right:3px!important}
 html body .mkfy{margin-left:3px!important;margin-right:3px!important}
 </style>
+<style id="kmfix-cat">#xpc .xgrid{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}</style>
+<script id="kmfix-name">
+/* नाम वाले बॉक्स में अंक नहीं, मोबाइल वाले बॉक्स में अक्षर नहीं */
+(function(){function fix(e){var t=e.target,id=t&&t.id;if(!id)return;var v=t.value,n=v;
+if(id==="xln"||id==="byn")n=v.replace(/[0-9\u0966-\u096f]/g,"");else if(id==="xlm")n=v.replace(/[^0-9+ ]/g,"");if(n!==v)t.value=n}
+document.addEventListener("input",fix,true);document.addEventListener("focusin",fix,true)})();
+</script>
 </body>
 </html>
 
@@ -6579,5 +6586,76 @@ document.addEventListener("input",function(e){var id=e.target&&e.target.id;if(id
  tm=setTimeout(function(){if(pend)sp.className="on"},150);
  tmax=setTimeout(hide,9000)},true);
 try{if(typeof render==="function"){var _r=render;render=function(){var r;try{r=_r.apply(this,arguments)}finally{if(dataReady())hide()}return r}}}catch(e){}
+})();
+</script>
+
+<!-- ===== KM PATCH: BBF (एक मोबाइल नंबर से एक आइटम पर ऑफर सिर्फ़ एक बार) =====
+     Order Now दबाते ही, पेमेंट (Online / Cash / कोई भी) से पहले, Google Script से पूछता है। गोल चक्का घूमता है।
+     ले चुका हो तो error और बुकिंग बंद। नहीं तो आगे बढ़ती है। बाकी कोई कोड नहीं छुआ। -->
+<script id="kmbbf">
+(function(){
+var BURL=(typeof ORDER_URL!=="undefined"&&ORDER_URL)?ORDER_URL:"https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec";
+var TAKEN="🚫 आप यह ऑफर पहले ही एक बार ले चुके हैं।\n\nएक मोबाइल नंबर से एक आइटम पर यह ऑफर सिर्फ़ एक ही बार मिलता है, इसलिए यह बुकिंग नहीं हो सकती। कोई पैसा नहीं कटा।";
+function g(i){return document.getElementById(i)}
+function tok(){try{var t=sessionStorage.getItem("kbbf_tok");if(!t){t="b"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);sessionStorage.setItem("kbbf_tok",t)}return t}catch(e){return "b"+Math.random().toString(36).slice(2,12)}}
+function num(v){var n=parseFloat(String(v==null?"":v).replace(/,/g,""));return isNaN(n)?null:n}
+function nmOf(o){try{return String(window.kvItemName?kvItemName(o):o.Item)}catch(e){return String(o.Item||"")}}
+function ov(show,txt){var d=g("kbbfo");
+ if(!show){if(d)d.style.display="none";return}
+ if(!d){d=document.createElement("div");d.id="kbbfo";
+  d.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;color:#fff;font:700 16px system-ui,sans-serif;text-align:center;padding:24px";
+  d.innerHTML='<div style="width:56px;height:56px;border:6px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:kbbfs .8s linear infinite"></div><div id="kbbft"></div>';
+  document.body.appendChild(d);var s=document.createElement("style");s.textContent="@keyframes kbbfs{to{transform:rotate(360deg)}}";document.head.appendChild(s)}
+ d.style.display="flex";g("kbbft").textContent=txt||""}
+function fail(msg){ov(false);
+ try{var e=g("byerr");if(e)e.textContent=String(msg).split("\n")[0]}catch(x){}
+ var d=document.createElement("div");
+ d.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px";
+ d.innerHTML='<div style="background:#fff;color:#222;border-radius:16px;max-width:380px;width:100%;padding:20px;font:600 15px/1.5 system-ui,sans-serif;white-space:pre-line;text-align:left"></div>';
+ var box=d.firstChild;box.textContent=msg;
+ var b=document.createElement("button");b.type="button";b.textContent="ठीक है";
+ b.style.cssText="display:block;margin:16px 0 0 auto;border:0;border-radius:10px;background:#e63c1f;color:#fff;font:800 15px system-ui,sans-serif;padding:10px 26px";
+ b.onclick=function(){d.remove()};box.appendChild(b);document.body.appendChild(d)}
+/* इस ऑर्डर में कौन-कौन से आइटम F/B / BBF वाले हैं (बास्केट के आइटम भी) */
+function offerItems(){var a=[],x=null;
+ try{x=(window.items||[])[byI]}catch(e){}
+ var add=function(o){try{if(o&&o._fb&&window.fbLive&&fbLive(o)&&o._fb.bbf!==0&&a.indexOf(o)<0)a.push(o)}catch(e){}};
+ add(x);try{(window.kmCartLines?kmCartLines():[]).forEach(function(l){add(l.o)})}catch(e){}
+ return a}
+function uidNow(){try{var u=getUser();return u&&u.m?t10(u.m):""}catch(e){return""}}
+function qtyOf(o){try{if(o===(window.items||[])[byI])return byQ;var q=1;(window.kmCartLines?kmCartLines():[]).forEach(function(l){if(l.o===o)q=l.q});return q}catch(e){return 1}}
+var sent=false;
+function rel(){try{fetch(BURL+(BURL.indexOf("?")<0?"?":"&")+"fb=1&bbf=1&action=rel&ctok="+encodeURIComponent(tok())+"&t="+Date.now(),{cache:"no-store",keepalive:true}).catch(function(){})}catch(e){}}
+/* ऑर्डर के साथ ID और BBF आइटम की पहचान भेजना + बीच में छोड़ा तो रुका हुआ ऑफर खोलना */
+window.addEventListener("load",function(){
+ var p=window.pushOrder;if(p)window.pushOrder=function(ord){try{var k=offerItems().filter(function(o){return o._fb.bbf===1}).map(function(o){return fbKey(o)});if(k.length){ord.bbfk=k.join(",");ord.uid=uidNow();ord.ctok=tok();sent=true}}catch(e){}return p.apply(this,arguments)};
+ var c=window.closeBuy;if(c)window.closeBuy=function(){if(!sent)rel();sent=false;return c.apply(this,arguments)};
+ var l=window.kmLvRelAll;window.kmLvRelAll=function(){rel();if(l)return l.apply(this,arguments)}});
+function ask(o,m,cb){
+ var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},12000):0;
+ var u=BURL+(BURL.indexOf("?")<0?"?":"&")+"fb=1&bbf=1&action=can&hold=1&key="+encodeURIComponent(window.fbKey?fbKey(o):"")+"&qty="+qtyOf(o)+"&uid="+encodeURIComponent(uidNow())+"&mobile="+encodeURIComponent(m)+"&sku="+encodeURIComponent(o.SKU==null?"":o.SKU)+"&item="+encodeURIComponent(nmOf(o))+"&ctok="+encodeURIComponent(tok())+"&t="+Date.now();
+ fetch(u,{cache:"no-store",signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()}).then(function(j){cb(j)}).catch(function(){clearTimeout(tm);cb(null)})}
+window.addEventListener("click",function(e){
+ var btn=e.target&&e.target.closest&&e.target.closest("#bysend");if(!btn)return;
+ if(btn.dataset.bbfok==="1")return;                       /* जाँच पास होने के बाद वाला अपना ही क्लिक */
+ var m=(g("bym")?g("bym").value:"").replace(/\D/g,"");if(m.length>10)m=m.slice(-10);
+ if(m.length!==10){try{var u=getUser();if(u&&u.m)m=t10(u.m)}catch(x){}}
+ var list=offerItems();if(!list.length||m.length!==10)return;   /* ऑफर आइटम नहीं / फ़ॉर्म अधूरा: पुराना कोड ही चलेगा */
+ e.stopImmediatePropagation();e.preventDefault();
+ if(btn.dataset.bbfbusy==="1")return;btn.dataset.bbfbusy="1";
+ ov(true,"⏳ ऑफर की जाँच हो रही है…");
+ var i=0,stop=function(msg){btn.dataset.bbfbusy="";rel();fail(msg)};
+ (function next(){
+  if(i>=list.length){btn.dataset.bbfbusy="";ov(false);btn.dataset.bbfok="1";try{btn.click()}finally{btn.dataset.bbfok=""}return}
+  var o=list[i++];
+  ask(o,m,function(j){
+   if(!j||!j.ok||j.bbf===undefined){stop("⚠ ऑफर की जाँच नहीं हो पाई (इंटरनेट / सर्वर)। कृपया दोबारा कोशिश कीजिए। कोई पैसा नहीं कटा।");return}
+   if(j.taken){stop(j.msg||TAKEN);return}
+   var p=num(j.price),r=num(o.Rate);
+   if(j.bbf&&p!==null&&r!==null&&Math.abs(p-r)>0.001){
+    try{o.Rate=String(p);if(o._fb)o._fb.r=p;drawBy()}catch(x){}
+    stop("⚠ रेट बदल गया है!\n\nइस आइटम को और लोग बुक कर चुके हैं, इसलिए ऑफर रेट अब ₹"+p+" हो गया है।\n\nनए रेट पर लेना हो तो Order Now दोबारा दबाइए। कोई पैसा नहीं कटा।");return}
+   next()})})()
+},true);
 })();
 </script>
