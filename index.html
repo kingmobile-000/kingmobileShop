@@ -5537,6 +5537,7 @@ input#byv.kvv-ok{border:2px solid #16a34a!important;background:#f0fdf4!important
 #kvp-l .kvp-it{display:flex!important;align-items:center;gap:12px;width:100%;flex:none!important;text-align:left;background:#fff!important;color:#111!important;border:0!important;border-bottom:1px solid #eee!important;border-radius:0!important;padding:13px 12px!important;font-size:16px;font-family:inherit}
 #kvp-l .kvp-it:active{background:#f0fdf4!important}
 #kvp-l .kvp-t{flex:none;font-size:22px;color:#16a34a;line-height:1}
+#kvp-l .kvp-on{background:#dcfce7!important}
 #kvp-l .kvp-n{display:flex;flex-direction:column;min-width:0}
 #kvp-l .kvp-n b{font-size:17px;font-weight:900}#kvp-l .kvp-n small{font-size:13px;color:#555;font-weight:700}
 #kvp-box .kvp-ok{background:#f0fdf4;color:#14532d;border:2px solid #16a34a;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:800;line-height:1.55}
@@ -5582,10 +5583,16 @@ function find(x){var a=api();return a?a.find(x):null}
 function canon(e){var a=api();return a?a.name(e):e[0]+' ('+e[1]+')'}
 function homeMode(){var a=$('byaddr');return !!(a&&a.offsetParent!==null&&getComputedStyle(a).display!=='none')}
 var auto=false,lastC=byc.value.trim(),sugDown=0,lastPop='',forceDerive=false,wasOpen=false,focused=false,lastR=[];
-function mode(){var v=byv.value.trim();if(!v)return'none';return find(v)?'list':'custom'}
+function own(){return byv.value.replace(/\s*\(\(.*\)\)\s*$/,'').trim()}
+function hasSuf(){return /\(\(.*\)\)\s*$/.test(byv.value)}
+function mode(){var v=own();if(!v)return'none';return find(v)?'list':'custom'}
 window.kvvCustom=function(){return mode()==='custom'};
 function bigE(){var c=byc.value.trim();if(!c)return null;var e=find(c);return(e&&c===canon(e))?e:null}
-window.kvmC=function(){var c=byc.value.trim(),v=byv.value.trim();if(!v)return c;if(mode()==='list')return c||v;var e=bigE();return e?v+' ('+e[0]+')':v};
+window.kvmC=function(){var c=byc.value.trim(),v=own();if(!v)return c;var e=bigE(),o=find(v);if(e&&(!o||o!==e))return v+' (('+e[0]+'))';return mode()==='list'?(c||v):v};
+/* पिनकोड की लिस्ट से 'आसपास का गाँव' चुना: अपना नाम वैसा ही, बगल में ((चुना गाँव)) */
+window.kvvNear=function(e){var a=api();if(!a)return false;var v=own(),o=v?find(v):null;a.pick(e);lastC=byc.value.trim();
+ if(!v||o===e){byv.value=e[0];auto=true}else{byv.value=v+' (('+e[0]+'))';auto=false}
+ showBig(false);hideSug();setErr('');berr.innerHTML='';return true};
 function setErr(h){err.innerHTML=h;byv.classList.toggle('kvm-bad',!!h)}
 function EMPTY(){return T('⚠ गाँव का नाम खाली है!<br>कृपया सबसे पहले अपने गाँव का <b>सही-सही नाम</b> इस खाने में लिखिए। अगर आपका गाँव लिस्ट में नहीं मिलता, तो भी उसका पूरा नाम खुद लिखिए – उसके बाद आपको अपने पास का बड़ा गाँव चुनना होगा।','⚠ Village name is empty!<br>Please first write the <b>exact name of your village</b> in this box. If your village is not in the list, still type its full name – then you will choose a big village near you.')}
 function BIG(){return T('⚠ पास का बड़ा गाँव भरना ज़रूरी है!<br>अपने गाँव के बिल्कुल पास का कोई बड़ा गाँव (जो हमारी लिस्ट में हो) लिखिए और लिस्ट में से उस पर टैप करके चुनिए। इससे आपकी लोकेशन पक्की हो पाएगी।','⚠ Nearby big village is required!<br>Type a big village right next to yours (one that is in our list) and tap it in the list. This makes your location accurate.')}
@@ -5595,7 +5602,7 @@ function showBig(on){box.style.display=on?'block':'none';byc.style.display=on?''
  else{berr.innerHTML='';var s=$('kvm-sug');if(s){s.style.display='none';s.innerHTML=''}var q=$('kvm-errc');if(q)q.innerHTML=''}}
 function clearBig(){byc.value='';try{delete byc.dataset.kvmSel}catch(x){}byc.classList.remove('kvm-ok');auto=false;lastC=''}
 function pickList(e){byv.value=e[0];var a=api();if(a)a.pick(e);auto=true;lastC=byc.value.trim();showBig(false);hideSug();setErr('')}
-function renderSug(){var q=byv.value.trim();if(q.length<2){hideSug();return}var a=api();if(!a){hideSug();return}
+function renderSug(){var q=own();if(q.length<2){hideSug();return}var a=api();if(!a){hideSug();return}
  lastR=a.search(q).slice(0,8);var h='';
  if(lastR.length){h+='<div class="kvv-st">'+T('👇 आपके लिखे नाम से मिलता-जुलता गाँव ये है – आपका यही हो तो टैप करके चुन लीजिए (न चुनें तो भी ठीक है, आपका लिखा नाम वैसा ही रहेगा)','👇 Similar village to what you typed – tap it if it is yours (if not, no problem; your typed name stays as it is)')+'</div>';
   lastR.forEach(function(e,i){h+='<button type="button" class="kvv-it" data-i="'+i+'"><span class="kvv-t">☐</span><span class="kvv-n">'+(En()?'<b>'+esc(e[1])+'</b><small>'+esc(e[0])+'</small>':'<b>'+esc(e[0])+'</b><small>'+esc(e[1])+'</small>')+'</span></button>'});
@@ -5605,7 +5612,7 @@ function renderSug(){var q=byv.value.trim();if(q.length<2){hideSug();return}var 
 sug.addEventListener('pointerdown',function(){sugDown=Date.now()});sug.addEventListener('touchstart',function(){sugDown=Date.now()},{passive:true});sug.addEventListener('mousedown',function(){sugDown=Date.now()});
 sug.addEventListener('click',function(e){var b=e.target.closest('.kvv-it');if(!b)return;e.preventDefault();var x=lastR[+b.getAttribute('data-i')];if(x)pickList(x)});
 byv.addEventListener('focus',function(){focused=true;if(byv.value.trim().length>=2)renderSug()});
-byv.addEventListener('input',function(){setErr('');if(auto){clearBig();showBig(false)}auto=false;renderSug()});
+byv.addEventListener('input',function(){setErr('');var k=byv.value.indexOf(' ((');if(k>0&&!hasSuf())byv.value=byv.value.slice(0,k);if(auto){clearBig();showBig(false)}auto=false;renderSug()});
 function closePop(){var o=document.querySelector('#kvm-pop[data-kvv]');if(o)o.remove()}
 function popupBig(v,force){if(bigE())return;if(!force&&lastPop===v)return;lastPop=v;closePop();
  var d=document.createElement('div');d.id='kvm-pop';d.setAttribute('data-kvv','1');
@@ -5618,9 +5625,9 @@ function popupBig(v,force){if(bigE())return;if(!force&&lastPop===v)return;lastPo
  d.addEventListener('click',function(e){if(e.target===d||e.target.closest('#kvv-ok'))go()})}
 byv.addEventListener('blur',function(){setTimeout(function(){
  if(document.activeElement===byv||Date.now()-sugDown<800)return;
- var v=byv.value.trim();hideSug();
+ var v=own();hideSug();
  if(!v){if(focused)setErr(EMPTY());return}
- var e=find(v);if(e){pickList(e);return}
+ var e=find(v);if(e){if(!hasSuf())pickList(e);return}
  showBig(true);popupBig(v,false)},280)});
 byc.addEventListener('blur',function(){setTimeout(function(){
  if(mode()!=='custom'||document.activeElement===byc)return;var s=$('kvm-sug');
@@ -5628,16 +5635,16 @@ byc.addEventListener('blur',function(){setTimeout(function(){
  if(!bigE()&&byc.value.trim()===''&&byc.offsetParent!==null)berr.innerHTML=BIG()},450)});
 function block(e){e.preventDefault();e.stopImmediatePropagation();e.stopPropagation()}
 window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#bysend,#bylone,#by .pyb,#bpCash .pyb,#bpUPI .pyb'))return;if(!homeMode())return;
- var v=byv.value.trim();
+ var v=own();
  if(!v){block(e);setErr(EMPTY());try{byv.scrollIntoView({block:'center',behavior:'smooth'});byv.focus()}catch(x){}return}
  var en=find(v);
- if(en){if(byc.value.trim()!==canon(en))pickList(en);return}
+ if(en){if(!hasSuf()&&byc.value.trim()!==canon(en))pickList(en);return}
  showBig(true);
  if(!bigE()){block(e);berr.innerHTML=BIG();popupBig(v,true)}
 },true);
 function derive(c){forceDerive=false;
  if(!c){byv.value='';auto=false;showBig(false);setErr('');return}
- var m=c.match(/^(.*?)\s*\((.*)\)\s*$/),e=find(c);
+ var m=c.match(/^(.*?)\s*\(\(?(.*?)\)\)?\s*$/),e=find(c);
  if(m){var eo=find(m[1]),ei=find(m[2]);if(ei&&!eo&&m[1].trim()){byv.value=m[1].trim();var a=api();if(a)a.pick(ei);auto=false;showBig(true);lastC=byc.value.trim();return}}
  if(e){byv.value=e[0];auto=true;showBig(false);return}
  byv.value=c;clearBig();showBig(true)}
@@ -5649,7 +5656,10 @@ setInterval(function(){if(document.hidden||!api())return;var by=$('by'),open=!!(
  var cu=mode()==='custom';if(!cu&&box.style.display!=='none')showBig(false);
  if(bigE()&&berr.innerHTML)berr.innerHTML='';
  if(cu&&box.style.display==='none'&&bigE())showBig(true);
- byv.classList.toggle('kvv-ok',mode()==='list')},350);
+ byv.classList.toggle('kvv-ok',mode()==='list');
+  if(document.activeElement!==byv){var be=bigE(),ov=own(),oe=ov?find(ov):null;
+   if(ov&&be&&oe!==be){var want=ov+' (('+be[0]+'))';if(byv.value!==want)byv.value=want}
+   else if(hasSuf())byv.value=ov}},350);
 })();
 </script>
 <script type="text/kdefer" id="kvm-village">
@@ -5927,22 +5937,24 @@ function draw(){
  if(!list.length){lastSig='';setHtml('');return}
  var cur=chosen(),done=!!(cur&&cur[2]===pc),E=En();
  if(!done)reopen=false;
- var sig=pc+'|'+(done?cur[0]:'')+'|'+(reopen?1:0)+'|'+(E?'e':'h');
+ var sig=pc+'|'+(cur?cur[0]:'')+'|'+(reopen?1:0)+'|'+(E?'e':'h');
  if(sig===lastSig)return;lastSig=sig;
  if(done&&!reopen){
-  var km=a.km(cur);
-  setHtml('<div class="kvp-ok">✅ '+T('आपका आसपास का गाँव चुना गया: ','Your nearby village selected: ')+'<b>'+esc(E?cur[1]:cur[0])+'</b>'+(km?'<br>'+T('डिलीवरी की दूरी इसी गाँव से मानी गई: ','Delivery distance is taken from this village: ')+'<b>'+km+' '+T('किमी','km')+'</b>':'')+'<br><button type="button" class="kvp-chg" id="kvp-chg">✏ '+T('दूसरा गाँव चुनें','Choose another village')+'</button></div>');
-  return}
+   var bvx=$('byv');
+   setHtml('<div class="kvp-ok">✔ '+T('आसपास का गाँव चुना गया: ','Nearby village selected: ')+'<b>'+esc(E?cur[1]:cur[0])+'</b> <button type="button" class="kvp-chg" id="kvp-chg">✏ '+T('बदलें','Change')+'</button></div>');
+   return}
  lastList=list.slice().sort(function(x,y){return E?x[1].localeCompare(y[1]):x[0].localeCompare(y[0],'hi')});
- var h='<div id="kvp-h">📍 '+T('अपने आसपास का गाँव चुनिए','Choose a village near you')+'</div><div id="kvp-s">'+T('पिनकोड '+pc+' के गाँव नीचे हैं। अपने सबसे नज़दीक वाले गाँव के नाम पर टैप कीजिए – डिलीवरी की दूरी (किमी) उसी गाँव से मानी जाएगी।','Villages of pincode '+pc+' are below. Tap the one nearest to you – delivery distance (km) will be taken from that village.')+'</div><div id="kvp-l">';
- lastList.forEach(function(e,i){h+='<button type="button" class="kvp-it" data-i="'+i+'"><span class="kvp-t">☐</span><span class="kvp-n">'+(E?'<b>'+esc(e[1])+'</b><small>'+esc(e[0])+'</small>':'<b>'+esc(e[0])+'</b><small>'+esc(e[1])+'</small>')+'</span></button>'});
+ var h='<div id="kvp-h">📍 '+T('आपके आसपास गाँव','Villages near you')+'</div><div id="kvp-s">'+T('आपके आसपास जो गाँव हो, उस पर टैप करके टिक ✔ कीजिए। वह आपके गाँव के नाम के बगल में (( )) में लग जाएगा, और डिलीवरी की दूरी उसी गाँव से मानी जाएगी। (पिनकोड '+pc+' के '+list.length+' गाँव)','Tap ✔ the village near you. It will be added next to your village name inside (( )), and delivery distance is taken from it. (Pincode '+pc+': '+list.length+' villages)')+'</div><div id="kvp-l">';
+ lastList.forEach(function(e,i){var sel=!!(cur&&cur[0]===e[0]);h+='<button type="button" class="kvp-it'+(sel?' kvp-on':'')+'" data-i="'+i+'"><span class="kvp-t">'+(sel?'✔':'☐')+'</span><span class="kvp-n">'+(E?'<b>'+esc(e[1])+'</b><small>'+esc(e[0])+'</small>':'<b>'+esc(e[0])+'</b><small>'+esc(e[1])+'</small>')+'</span></button>'});
  h+='</div>';setHtml(h)}
 box.addEventListener('click',function(e){
  var c=e.target.closest('#kvp-chg');if(c){e.preventDefault();reopen=true;lastSig='';draw();try{box.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}return}
  var b=e.target.closest('.kvp-it');if(!b)return;e.preventDefault();
  var x=lastList[+b.getAttribute('data-i')],a=api();if(!x||!a)return;
- a.pick(x);reopen=false;lastSig='';draw()});
-byp.addEventListener('input',function(){reopen=false;draw()});
+ (window.kvvNear?kvvNear(x):a.pick(x));reopen=false;lastSig='';draw();setTimeout(function(){try{var v=$('byv');if(v)v.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},120)});
+var lastUp='';function up(){try{var r=byp.parentNode;r.style.scrollMarginTop='6px';r.scrollIntoView({block:'start',behavior:'smooth'})}catch(x){}}
+byp.addEventListener('focus',function(){setTimeout(up,350)});
+byp.addEventListener('input',function(){reopen=false;draw();var pc=pin();if(pc.length===6&&pc!==lastUp){lastUp=pc;setTimeout(up,200)}else if(pc.length<6)lastUp=''});
 byc.addEventListener('change',function(){draw()});
 setInterval(function(){if(document.hidden)return;var by=$('by');if(by&&by.offsetParent!==null)draw()},700);
 })();
