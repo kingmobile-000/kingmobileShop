@@ -836,7 +836,23 @@ return o}
 function FBX(x){try{return !!(x._offer||(window.fbLive&&window.fbLive(x)))}catch(e){return false}}
 var RK={};function rk(i){return RK[i]===undefined?(RK[i]=Math.random()):RK[i]}
 function shuf(a){a.sort(function(p,q){return rk(p.i)-rk(q.i)});var B={},O=[];a.forEach(function(e){var c="";try{c=(typeof catLabel==="function")?String(catLabel(e.x)||""):""}catch(x){}c=c||"_";if(!B[c]){B[c]=[];O.push(c)}B[c].push(e)});O.sort(function(p,q){return rk("c:"+p)-rk("c:"+q)});var R=[];/* har category ke item poori list me barabar fele; har 8 ke block me alag-alag category */O.forEach(function(c){var n=B[c].length,o=rk("c:"+c);B[c].forEach(function(e,j){e.cc=c;e.pp=(j+o)/n;R.push(e)})});R.sort(function(p,q){return p.pp-q.pp||rk(p.i)-rk(q.i)});var X=[],u={},m=0;while(R.length){var k=0,w=Math.min(R.length,60);for(var q=0;q<w;q++){if(!u[R[q].cc]){k=q;break}}var e=R.splice(k,1)[0];X.push(e);u[e.cc]=1;if(++m%8===0)u={}}X.forEach(function(e,j){e.k=j});return X}
-function mkPQ(s){var t=String(s==null?"":s).toLowerCase().replace(/[\u0966-\u096f]/g,function(c){return String(c.charCodeAt(0)-2406)}).replace(/\u20b9/g," \u20b9 ").replace(/\s+/g," ").trim();
+/* बोले हुए नंबर (दस हजार -> 10000) */
+function kmNum(t){var N={"एक":1,"ek":1,"दो":2,"do":2,"तीन":3,"teen":3,"चार":4,"char":4,"पांच":5,"पाँच":5,"paanch":5,"panch":5,"छह":6,"छः":6,"che":6,"सात":7,"saat":7,"आठ":8,"aath":8,"नौ":9,"nau":9,"दस":10,"das":10,"ग्यारह":11,"बारह":12,"barah":12,"पंद्रह":15,"pandrah":15,"बीस":20,"bees":20,"पच्चीस":25,"pachis":25,"तीस":30,"tees":30,"पचास":50,"pachas":50};
+return t.replace(/(^|\s)(\S+)\s+(हजार|हज़ार|hazar|hajar|hazaar|thousand)(?=\s|$)/g,function(m,a,n){return N.hasOwnProperty(n)?a+(N[n]*1000):m})}
+/* मिलती-जुलती खोज: पहले कैटेगरी, फिर आइटम का नाम (हिंदी/English उच्चारण, c=k, w=v, 1 अक्षर की गलती) */
+var KMD={"क":"k","ख":"k","ग":"g","घ":"g","च":"ch","छ":"ch","ज":"j","झ":"j","ट":"t","ठ":"t","ड":"d","ढ":"d","ण":"n","त":"t","थ":"t","द":"d","ध":"d","न":"n","प":"p","फ":"f","ब":"b","भ":"b","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"s","ष":"s","स":"s","ह":"h","ं":"n","ँ":"n","अ":"a","आ":"a","इ":"a","ई":"a","उ":"a","ऊ":"a","ए":"a","ऐ":"a","ओ":"a","औ":"a","ऑ":"a"},KMK={};
+function kmKey(w){if(KMK[w]!==undefined)return KMK[w];var s=String(w).toLowerCase().replace(/[\u0900-\u097f]/g,function(c){return KMD[c]||""});
+s=s.replace(/x/g,"ks").replace(/ch/g,"C").replace(/sh/g,"s").replace(/ph/g,"f").replace(/c(?=[eiy])/g,"s").replace(/ck|[cq]/g,"k").replace(/z/g,"j").replace(/w/g,"v").replace(/v/g,"b");
+var f=/^[aeiou]/.test(s)?"a":"";return KMK[w]=(f+s.replace(/[aeiouyh]/g,"")).replace(/(.)\1+/g,"$1")}
+function kmNear(a,b){if(a===b)return true;var m=a.length,n=b.length;if(m<4||n<4||Math.abs(m-n)>1)return false;var i=0;while(i<m&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||a.slice(i)===b.slice(i+1)}
+var KMSKIP=/^(mujhe|hame|hamko|humko|chahiye|chaiye|wala|wali|wale|accha|achha|acha|sasta|koi|dikhao|price|mein|liye|for|the|and|मुझे|हमें|हमको|चाहिए|चाहिये|वाला|वाली|वाले|अच्छा|सस्ता|कोई|दिखाओ|लिए|में)$/;
+function kmFz(its,q){var qk=String(q).split(/[\s,.?!।\-]+/).filter(function(w){return w.length>1&&!KMSKIP.test(w)}).map(kmKey).filter(function(k){return k.length>=2});if(!qk.length)return[];
+function hits(str){var ks=String(str).split(/[\s=,()\/\-–]+/).map(kmKey);return qk.filter(function(k){return ks.some(function(x){return x.length>=2&&kmNear(k,x)})}).length}
+var C=[],I=[],bc=0,bi=0;its.forEach(function(x,i){var nm=String(x.Item),p=nm.lastIndexOf(" – "),c=p>=0?hits(nm.slice(p+3)):0,n=hits(nm);
+if(c){if(c+n/100>bc){bc=c+n/100}C.push([c,i,x,n])}if(n){if(n>bi)bi=n;I.push([n,i,x])}});
+if(C.length){var mc=Math.floor(bc),mn=0;C=C.filter(function(e){return e[0]>=mc});C.forEach(function(e){if(e[3]>mn)mn=e[3]});return C.filter(function(e){return mn<=e[0]||e[3]>=mn})}
+return I.filter(function(e){return e[0]>=bi})}
+function mkPQ(s){var t=String(s==null?"":s).toLowerCase().replace(/[\u0966-\u096f]/g,function(c){return String(c.charCodeAt(0)-2406)}).replace(/\u20b9/g," \u20b9 ").replace(/[?!\u0964]+|\.+(?=\s|$)/g," ").replace(/\s+/g," ").trim();t=kmNum(t);
 var cap=/(\u0938\u0947\s?\u0915\u092e|se\s?kam|\bunder\b|\bbelow\b|\bandar\b|\bwithin\b|\bmax\b|\bmaximum\b|\bupto\b|up to|\u0905\u0902\u0926\u0930|\u092d\u0940\u0924\u0930|\u0924\u0915|\btak\b)/.test(t);
 var CAPW=/^(under|below|andar|within|max|maximum|upto|tak|\u0905\u0902\u0926\u0930|\u092d\u0940\u0924\u0930|\u0924\u0915|\u0938\u0947|\u0915\u092e|se|kam)$/;
 var GOOD=/^(\u0905\u091a\u094d\u091b\u093e|\u0905\u091a\u094d\u091b\u0940|\u0905\u091a\u094d\u091b\u0947|\u092c\u0922\u093c\u093f\u092f\u093e|\u092c\u0922\u093f\u092f\u093e|\u092c\u0947\u0938\u094d\u091f|\u092c\u0947\u0939\u0924\u0930\u0940\u0928|\u0936\u093e\u0928\u0926\u093e\u0930|\u091c\u092c\u0930\u0926\u0938\u094d\u0924|\u092e\u0938\u094d\u0924|best|good|nice|top|premium|better|behtar|behtareen|zabardast|shandar|mast|badhiya|badiya|badhia|bdhiya|bahut|a+c+h+c?h*[aie]+)$/;
@@ -860,6 +876,7 @@ function grid(){try{var LS=document.getElementById("list");if(LS&&G.parentNode&&
 its.forEach(function(x,i){if(isNaN(num(x.Rate)))return;if(w.length){var tr=9;if(!sq){tr=0}else{try{tr=9;if(window.SmartSearch)tr=SmartSearch.tier(x.Item,sq);if(tr>=9)tr=itemTier(x.Item,sq);if(tr>=9&&typeof kAboutHit==="function")tr=kAboutHit(x,sq)}catch(e){var t=String(x.Item).toLowerCase();tr=w.every(function(k){return t.indexOf(k)>-1})?4:9}}if(tr>=9)return;M.push([tr,i,x,num(x.Rate)]);return}
 if(FBX(x)){if(!ct||ct.test(x))FB.push({x:x,i:i,r:num(x.Rate),k:++kc,f:1});return}if(ct){if(!ct.test(x)||cnt>=500)return;cnt++;var e={x:x,i:i,r:num(x.Rate),k:++kc};if(stkOf(x.Qty)==="Yes"&&x.Photos&&x.Photos.length)A.push(e);else Z.push(e);return}
 if(n>=500)return;if(stkOf(x.Qty)!=="Yes"||!(x.Photos&&x.Photos.length))return;n++;A.push({x:x,i:i,r:num(x.Rate),k:++kc})});
+if(w.length&&sq&&!M.length){try{kmFz(its,sq).forEach(function(e){if(!isNaN(num(e[2].Rate)))M.push([5,e[1],e[2],num(e[2].Rate)])})}catch(x){}}
 if(w.length&&sq&&!M.length&&window.kmAI){var AW=kmAI.get(sq);if(AW&&AW.length){its.forEach(function(x,i){if(isNaN(num(x.Rate)))return;var b2=9;AW.forEach(function(aq){var t2=9;try{aq=String(aq).toLowerCase().trim();if(aq.length<=3){var nm0=String(x.Item).toLowerCase();var rx=new RegExp("(^|[^a-z0-9\\u0900-\\u097f])"+aq.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9\\u0900-\\u097f])");if(rx.test(nm0))t2=3}else{if(window.SmartSearch)t2=SmartSearch.tier(x.Item,aq);if(t2>=9)t2=itemTier(x.Item,aq)}}catch(e){}if(t2<b2)b2=t2});if(b2<9)M.push([b2,i,x,num(x.Rate)])})}else kmAI.need(sq)}
 var RGv=window.__kmRg||{},rgLo=RGv.lo>0?RGv.lo:0,rgHi=RGv.hi>0?RGv.hi:0,rgE=false;if(w.length&&(rgLo||rgHi)&&M.length){M=M.filter(function(e){return e[3]>=rgLo&&(!rgHi||e[3]<=rgHi)});if(!M.length)rgE=true}
 if(w.length){if(sq&&(PQ.good||PQ.price)&&M.length){var bt=9;M.forEach(function(e){if(e[0]<bt)bt=e[0]});M=M.filter(function(e){return e[0]<=bt+2})}
@@ -5039,7 +5056,7 @@ function vis(){return document.body.classList.contains("mks-s")?q2:q1}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".mkmic");if(!b)return;e.preventDefault();e.stopPropagation();
  if(!SR){/* कुछ ऐप-WebView में बोलकर-खोजना नहीं होता: कीबोर्ड खोलकर उसका 🎤 बताते हैं */var i=vis();try{i.focus()}catch(x){}toast("इस ऐप में सीधा माइक नहीं चलता — कीबोर्ड पर 🎤 दबाकर बोलिए",3800);return}
  if(rec){try{rec.stop()}catch(x){}return}
- var r=new SR();rec=r;r.lang="en-IN";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ var r=new SR();rec=r;r.lang="hi-IN";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
  r.onresult=function(ev){var t="";for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;t=t.trim();if(t)put(t)};
  r.onerror=function(ev){var c=ev&&ev.error;if(c==="not-allowed"||c==="service-not-allowed")toast("माइक की अनुमति दीजिए (फ़ोन Settings → App → Permissions → Microphone)",4200);else if(c==="no-speech")toast("कुछ सुनाई नहीं दिया, माइक दबाकर फिर बोलिए");else if(c==="network")toast("इंटरनेट चेक कीजिए, फिर माइक दबाइए")};
  r.onend=function(){rec=null;lamp(0)};
@@ -6673,6 +6690,7 @@ function flush(){while(idx<list.length)runOne();window.__kmStaged=1}
 function needSearch(){while(idx<2&&idx<list.length)runOne()}
 /* SMOOTH: ek script ek baar me, khali (idle) samay me, beech me gap: search engine items dikhne ke ~1.2 sec baad,
    phir AI 0.6 sec baad, phir baaki har ~1.5 sec me ek. Phone par ek saath bojh nahi padta. */
+setTimeout(function(){if(!started)needSearch()},100);
 var T_FIRST=1200,T_AI=600,T_GAP=1500;
 function idle(f){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:1500});else setTimeout(f,60)}
 function step(){if(idx>=list.length){window.__kmStaged=1;return}idle(function(){if(idx<list.length)runOne();setTimeout(step,idx===1?T_AI:T_GAP)})}
