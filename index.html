@@ -840,6 +840,48 @@ function kvAsc(a,is,pr){var at=[],m=[];a.forEach(function(e,k){if(is(e)){at.push
 var KW1=/imm?[ei]r[sc]|emm?er[sc]i|इमर्?[सश]|geyser|gyser|गीज़र|गीजर|water ?heat|वाटर ?हीटर|heat(ing|er)? ?rod|rod ?heater|हीटर ?रॉड/i;
 function kvWaterQ(q){if(/bottle|बोतल|bag|बैग/i.test(q))return false;return /geyser|gyser|geezer|गीज़र|गीजर|imm?[ei]r[sc]|इमर्?[सश]/i.test(q)||(/पानी|paani|(^|\s)pani|water|वाटर|नहाने|नहाना|nahane|nahana/i.test(q)&&/गर्म|गरम|garm|garam|(^|\s)hot|heat|हीटर/i.test(q))}
 function kvWater(its){var r=[];its.forEach(function(x,i){var n=String(x.Item),p=num(x.Rate),t=KW1.test(n)?0:(/kettle|केतली|heater|हीटर/i.test(n)&&!/room|रूम|blower|fan|halogen|gas/i.test(n))?1:9;if(t<9&&!isNaN(p))r.push([t,i,x,p])});return r.sort(function(a,b){return a[0]-b[0]||a[3]-b[3]})}
+/* ek SKU = bahar ek hi card (sabse sasta); baaki rang/variant andar */
+function kvSk(x){return skuKey(x).replace(/^(\d+)\s*-\s*\d+$/,"$1")}
+function kvUniq(a,gx,gr,kf){var at={},out=[];function sc(e){var x=gx(e);return stkOf(x.Qty)==="Yes"&&x.Photos&&x.Photos.length?0:1}
+a.forEach(function(e){var k=(kf||kvSk)(gx(e));if(!k){out.push(e);return}k="$"+k;if(at[k]===undefined){at[k]=out.length;out.push(e);return}var o=out[at[k]];if((sc(e)-sc(o)||(gr(e)||0)-(gr(o)||0))<0)out[at[k]]=e});return out}
+function kvVK(x){var k=kvSk(x);if(!k)return"";var l="";try{l=kvParse(x).label}catch(e){}return k+"|"+l}
+/* mobile khoj: company, model, RAM/ROM (4128 = 4/128) */
+var KVBR=[["vivo","वीवो","विवो"],["oppo","ओप्पो","ओपो"],["realme","रियलमी","रियल मी","narzo"],["redmi","mi","xiaomi","रेडमी","एमआई","शाओमी"],["samsung","सैमसंग"],["tecno","टेक्नो"],["infinix","इनफिनिक्स","इन्फिनिक्स"],["itel","आईटेल"],["nokia","नोकिया"],["lava","लावा"],["motorola","moto","मोटो","मोटोरोला"],["poco","पोको"],["oneplus","one plus","वनप्लस"],["iqoo"],["iphone","apple","आईफोन","आइफोन"],["jio","जियो"]];
+function kvHas(t,w){return(" "+t.replace(/[^a-z0-9\u0900-\u097f]+/g," ")+" ").indexOf(" "+w+" ")>-1}
+/* bolne/likhne ke alag-alag dhang ko ek jaisa banao */
+var KVW=[["128","एक सौ अट्ठाईस","एक सौ अठाईस","वन ट्वेंटी एट","one twenty eight"],["256","दो सौ छप्पन","टू फिफ्टी सिक्स","two fifty six"],["64","चौंसठ","चौसठ","सिक्सटी फोर","sixty four","chausath"],["32","बत्तीस","थर्टी टू","battis"],["12","बारह","barah","twelve"],["4","चार","फोर","char","chaar","four"],["6","छह","छः","छे","सिक्स","chhe","chah","six"],["8","आठ","एट","aath","eight"],["3","तीन","teen","three"],
+["gb","जीबी","जी बी","g b"],["ram","रैम","राम"],["rom","रोम","स्टोरेज","storage","internal","इंटरनल","memory","मेमोरी"],
+["vivo","vibo","vevo","wivo","वीओ"],["oppo","opo","oppp","अप्पो"],["realme","realmi","reelme","rialme","real me","रीयलमी","रियलमि"],["redmi","redme","readmi","रेड मी"],["samsung","samsang","samsong","sumsung","सेमसंग","सैमसँग"],["tecno","techno","tekno","टेक्नू"],["infinix","infinics","infinex","इंफिनिक्स"],["mobile","mobail","mobil","mobaile","मोबईल","मुबाइल"]];
+function kvNorm(q){var t=" "+String(q).toLowerCase().replace(/[\u0966-\u096f]/g,function(c){return c.charCodeAt(0)-2406}).replace(/[,.?!।|()\[\]]+/g," ").replace(/(\d)\s*(gb|जीबी)/g,"$1 gb ").replace(/\s+/g," ")+" ";
+ KVW.forEach(function(g){for(var i=1;i<g.length;i++)t=t.split(" "+g[i]+" ").join(" "+g[0]+" ")});
+ t=t.replace(/ (ram|rom)(?= )/g,"");
+ /* ulta bola: 128 gb 6 gb */
+ return t.replace(/ (32|64|128|256|512)(?: gb)? (2|3|4|6|8|12|16) gb(?= )/g," $2/$1")}
+function kvPQ(q){
+ var t=kvNorm(q).replace(/(^|\s)(सी|वाई|एम|एस|टी|वी|पी|ए)\s*(?=\d)/g,function(m,a,l){return a+{"सी":"c","वाई":"y","एम":"m","एस":"s","टी":"t","वी":"v","पी":"p","ए":"a"}[l]})+" ";
+ if(/तक|under|अच्छा|बढ़िया|badhiya|accha|best|सस्ता|महंगा/.test(t))return null;
+ var st=[];
+ t=t.replace(/(\s)(2|3|4|6|8|12|16)(?:\s*(?:gb)?\s*[\/+\- ]\s*|)(32|64|128|256|512)(?:\s*gb)?(?=\s)/g,function(m,sp,r,o){st.push([+o,+r]);return sp});
+ var br=null;KVBR.forEach(function(g){g.forEach(function(w){if(!br&&kvHas(t,w)){br=g;g.forEach(function(v){t=t.split(" "+v+" ").join(" ")})}})});
+ var mob=false,md=[],bad=false;
+ t.split(/[\s,]+/).forEach(function(w){if(!w)return;
+  if(/^(mobiles?|phones?|smartphone|मोबाइल|मोबाईल|फोन|फ़ोन)$/.test(w)){mob=true;return}
+  if(/^(ka|ke|ki|का|के|की|company|कंपनी|चाहिए|chahiye|दिखाओ|dikhao|wala|वाला|वाले|4g|5g|gb|ram|rom|रैम|मुझे|हमें|कोई|खाली|सिर्फ|सिर्फ़|केवल|या|or|और|aur|में|me|mein|है|hai|मुझको|mujhe|हमको|humko|hamko|हम|दिखाइए|दिखा|दो|dikha|बताओ|batao|भाई|bhai|एक|ek|सब|sab|all|सेट|set|रेट|rate|price|कीमत|दाम|वाली|कितने|का है)$/.test(w))return;
+  if((/\d/.test(w)&&!/^\d{4,}$/.test(w))||/^(y|c|a|m|s|t|v|pro|plus|max|lite|ultra|prime|neo|power|go|spark|note|camon|smart|hot|pova)$/.test(w))md.push(w);else bad=true});
+ if(bad||(!st.length&&!br))return null;
+ return{st:st,br:br,md:md,mob:mob}}
+function kvPhone(q,its){
+ var p=kvPQ(q);if(!p)return null;var m=[],r=[];
+ var md=p.md.length?new RegExp("(^|[^a-z0-9])"+p.md.join("").split("").join("\\s*")+"($|[^0-9])"):null;
+ its.forEach(function(x,i){var rt=num(x.Rate);if(isNaN(rt)||!kmIsMob({x:x,r:rt}))return;
+  var n=(String(x.Item)+" "+(x.Company||"")).toLowerCase();
+  if(p.br&&!p.br.some(function(w){return kvHas(n,w)}))return;
+  var nums=kvParse(x).nums,sm=p.st.some(function(a){return nums[0]===a[0]&&nums[1]===a[1]}),mm=!!(md&&md.test(n));
+  var tier=p.st.length?(sm?(mm?0:1):(mm?2:3)):(md?(mm?0:3):1);
+  (tier<3?m:r).push([tier,i,x,rt])});
+ var f=function(a,b){return a[0]-b[0]||a[3]-b[3]};m.sort(f);r.sort(f);
+ if(!m.length){m=r;r=[]}
+ return m.length?{m:m,r:r}:null}
 function FBX(x){try{return !!(x._offer||(window.fbLive&&window.fbLive(x)))}catch(e){return false}}
 function kmIsMob(e){var n=String(e.x.Item),c="";try{c=String(catLabel(e.x)||"")}catch(x){}return e.r>=500&&/mobile|phone|मोबाइल|मोबाईल|फोन|फ़ोन/i.test(c)&&!/cover|case|cable|charg|holder|glass|stand|access|battery|combo|ear|head|कवर|केबल|चार्ज|कॉम्बो/i.test(c+" "+n.split(" – ")[0])}
 /* ऐप बंद करके दोबारा खोलने पर (20 सेकंड बाद) नया क्रम */
@@ -908,10 +950,13 @@ else{M.sort(function(a,b){var ao=a[3]>=P*0.85?0:1,bo=b[3]>=P*0.85?0:1;return ao-
 else if(PQ.good){M.sort(function(a,b){return b[3]-a[3]||a[0]-b[0]||a[1]-b[1]})}
 else{M.sort(function(a,b){return a[0]-b[0]||a[1]-b[1]})}
 var KS=null;try{KS=sq?kmStrict(its,sq):null}catch(x){}var REL=null;if(KS){var T1=[];KS.forEach(function(o){var r=num(o.x.Rate);if(!isNaN(r)&&!(rgLo&&r<rgLo)&&!(rgHi&&r>rgHi))T1.push([0,o.i,o.x,r])});if(T1.length){rgE=false;T1.sort(function(a,b){return PQ.good&&!PQ.price?b[3]-a[3]:a[3]-b[3]});if(PQ.price){if(PQ.cap){var U=T1.filter(function(e){return e[3]<=PQ.price}).reverse();if(U.length)T1=U}else T1=kmBand(T1,PQ.price)}var in1={};KS.forEach(function(o){in1[o.i]=1});REL=M.filter(function(e){return !in1[e[1]]}).sort(function(a,b){return a[3]-b[3]});M=T1}}
-if(kvWaterQ(s)){var WH=kvWater(its).filter(function(e){return e[3]>=rgLo&&(!rgHi||e[3]<=rgHi)&&!(PQ.price&&PQ.cap&&e[3]>PQ.price)});if(WH.length){M=WH;REL=null;rgE=false}}
+var PH=null;try{PH=kvPhone(s,its)}catch(e){}
+if(PH){var inR=function(e){return e[3]>=rgLo&&(!rgHi||e[3]<=rgHi)};M=PH.m.filter(inR);REL=PH.r.filter(inR);rgE=false}
+else if(kvWaterQ(s)){var WH=kvWater(its).filter(function(e){return e[3]>=rgLo&&(!rgHi||e[3]<=rgHi)&&!(PQ.price&&PQ.cap&&e[3]>PQ.price)});if(WH.length){M=WH;REL=null;rgE=false}}
 else if(!PQ.good&&!PQ.price)M=kvAsc(M,function(e){return kmIsMob({x:e[2],r:e[3]})},function(e){return e[3]});
+(function(){var gx=function(e){return e[2]},gr=function(e){return e[3]};M=kvUniq(M,gx,gr,kvVK);if(REL){var in2={};M.forEach(function(e){var k=kvVK(e[2]);if(k)in2["$"+k]=1});REL=kvUniq(REL.filter(function(e){return !in2["$"+kvVK(e[2])]}),gx,gr,kvVK)}})();
 window.__kmQ=sq;try{M.slice(0,80).forEach(function(e){h+=card(e[2],e[1]);n++});if(REL&&REL.length){h+='<div style="grid-column:1/-1;padding:12px 4px 4px;font-weight:800;color:#123fa8">इससे जुड़े और आइटम</div>';REL.slice(0,40).forEach(function(e){h+=card(e[2],e[1]);n++})}}finally{window.__kmQ=""}}
-if(!w.length){var RL=[];if(!ct){/* neeche ki purani rail ke items bhi naye card look me (jo upar pehle se hain unhe dobara nahi) */var seen={};A.concat(FB).forEach(function(e){seen[e.i]=1});[].forEach.call(document.querySelectorAll("#list .fks.kzr .cd[data-it]"),function(c){var i=+c.getAttribute("data-it"),x=its[i];if(!x||seen[i]||isNaN(num(x.Rate)))return;seen[i]=1;RL.push({x:x,i:i,r:num(x.Rate),k:++kc})})}/* सभी प्रोडक्ट सामान्य कार्ड में: कोई अलग full-width hero/बड़ा आइटम नहीं *//* ऑफर सबसे ऊपर, फिर 2 सबसे सस्ते मोबाइल, बाकी सब हर बार मिक्स */var ALL=A.concat(RL),CM=ALL.filter(kmIsMob).sort(function(a,b){return a.r-b.r}).slice(0,2),MIX=shuf(ALL.filter(function(e){return CM.indexOf(e)<0}));h=pat(FB)+pat(CM)+pat(MIX.concat(Z))}
+if(!w.length){var RL=[];if(!ct){/* neeche ki purani rail ke items bhi naye card look me (jo upar pehle se hain unhe dobara nahi) */var seen={};A.concat(FB).forEach(function(e){seen[e.i]=1});[].forEach.call(document.querySelectorAll("#list .fks.kzr .cd[data-it]"),function(c){var i=+c.getAttribute("data-it"),x=its[i];if(!x||seen[i]||isNaN(num(x.Rate)))return;seen[i]=1;RL.push({x:x,i:i,r:num(x.Rate),k:++kc})})}/* सभी प्रोडक्ट सामान्य कार्ड में: कोई अलग full-width hero/बड़ा आइटम नहीं *//* ऑफर सबसे ऊपर, फिर 2 सबसे सस्ते मोबाइल, बाकी सब हर बार मिक्स */var U=kvUniq(A.concat(RL,Z),function(e){return e.x},function(e){return e.r}),ALL=U.filter(function(e){return Z.indexOf(e)<0});Z=U.filter(function(e){return Z.indexOf(e)>=0});var CM=ALL.filter(kmIsMob).sort(function(a,b){return a.r-b.r}).slice(0,2),MIX=shuf(ALL.filter(function(e){return CM.indexOf(e)<0}));h=pat(FB)+pat(CM)+pat(MIX.concat(Z))}
 if(ct){var T=$("mkCbT");if(T){var tx="\\uD83D\\uDCC2 "+ct.t+" \\u00B7 "+cnt+" \\u0906\\u0907\\u091F\\u092E";if(T.textContent!==tx)T.textContent=tx}}
 G.classList.toggle("mkpat",!w.length);
 var g=h||(w.length?(rgE?'<div style="grid-column:1/-1;text-align:center;padding:30px;opacity:.8;font-weight:700">इस ₹ रेंज में यह आइटम नहीं मिला। रेंज बदलकर देखिए।</div>':((!window.kmAI||!its.length)&&Date.now()-(window.__kmT0||0)<20000?KM_BUSY:(window.kmAI?kmAI.html(sq):'<div style="grid-column:1/-1;text-align:center;padding:30px;opacity:.7">यह आइटम अभी उपलब्ध नहीं है</div>'))):(ct?'<div style="grid-column:1/-1;text-align:center;padding:30px;opacity:.7">इस कैटेगरी में अभी कोई आइटम नहीं है</div>':""));if(g!==sig){sig=g;G.innerHTML=g}}
@@ -2572,10 +2617,12 @@ function kbStep(){
   if(on("dt")){closeDt();return true}
   if(curPg!=="home"){showPg("home");return true}
   var m1=document.getElementById("mkQ1"),m2=document.getElementById("mkQ2");
-  if(document.body.classList.contains("mks-s")||(m1&&m1.value)||(m2&&m2.value)){
+  var _s=document.body.classList.contains("mks-s")||(m1&&m1.value)||(m2&&m2.value);
+  if(!_s&&window.kvBack&&window.kvBack())return true;
+  if(_s){
    try{document.activeElement.blur()}catch(x){}
    if(m2){m2.value="";m2.dispatchEvent(new Event("input",{bubbles:true}))}if(m1)m1.value="";
-   if(window.mkClearCat)window.mkClearCat();window.scrollTo(0,0);return true}
+   window.scrollTo(0,0);return true}
   if(window.mkFilter){if(window.mkClearCat)window.mkClearCat();else{window.mkFilter=null;try{window.mkGrid&&window.mkGrid()}catch(x){}window.scrollTo(0,0)}return true}
   if(on("add")){document.getElementById("add").classList.remove("on");return true}
   var q=document.getElementById("q");
@@ -5294,6 +5341,52 @@ html body .mkcs,html body .csn,html body .sbd.no,html body #list .cd .sbd.no,htm
 /* MyKingSky.com: gehra sunehra */
 html body .mkhw .mkbt,html body .mkhw .mkbt b{color:#ffb300!important;font-weight:900;text-shadow:0 1px 0 #7a4a00,0 2px 5px rgba(0,10,40,.85)!important}
 </style>
+<script id="kvnav">
+/* search -> category -> wapas: har kadam yaad rahe */
+(function(){
+var NAV=[];
+function q(){return document.getElementById("mkQ2")}
+function setQ(v){var e=q();if(!e)return;e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))}
+document.addEventListener("click",function(ev){var t=ev.target;if(!t||!t.closest)return;
+ if(t.closest("#mkCbX")){if(window.kvBack()){ev.stopPropagation();ev.preventDefault()}return}
+ var c=t.closest("#xpc [data-xc]"),m=t.closest(".mkt");if(!c&&(!m||m.getAttribute("data-k")==="more"))return;
+ var s=document.body.classList.contains("mks-s")&&q()?q().value:"";
+ NAV.push({q:s,f:window.mkFilter||null,c:curCat,p:curPg,y:window.pageYOffset||0});
+ if(s)setQ("")},true);
+window.kvBack=function(){var n=NAV.pop();if(!n)return false;
+ window.mkFilter=n.f;curCat=n.c;drawCats();render();setQ(n.q);
+ if(window.mkGrid)window.mkGrid();
+ if(n.p!=="home")showPg(n.p);else setTimeout(function(){window.scrollTo(0,n.y)},60);
+ return true};
+})();
+</script>
+<script id="kvsel">
+/* search bar: lamba dabane ya text chunne par All / Copy / Cut / Paste */
+(function(){
+var bar=document.createElement("div"),inp=null,tm=0;
+bar.style.cssText="position:fixed;z-index:2147482000;display:none;gap:2px;background:#111;border-radius:10px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.35)";
+[["all","सब चुनें"],["copy","कॉपी"],["cut","काटें"],["paste","पेस्ट"]].forEach(function(b){var e=document.createElement("button");e.type="button";e.setAttribute("data-a",b[0]);e.textContent=b[1];e.style.cssText="border:0;background:none;color:#fff;font:700 14px system-ui,sans-serif;padding:9px 11px";bar.appendChild(e)});
+document.body.appendChild(bar);
+function is(e){return e&&(e.id==="mkQ1"||e.id==="mkQ2")}
+function hide(){bar.style.display="none"}
+function show(e){inp=e;var r=e.getBoundingClientRect();bar.style.display="flex";bar.style.top=(r.bottom+8)+"px";bar.style.left=Math.max(8,Math.min(r.left,innerWidth-bar.offsetWidth-8))+"px"}
+function put(t,a,b){inp.value=inp.value.slice(0,a)+t+inp.value.slice(b);var p=a+t.length;inp.dispatchEvent(new Event("input",{bubbles:true}));try{inp.setSelectionRange(p,p)}catch(x){}}
+function copy(t){function old(){var x=document.createElement("textarea");x.value=t;x.style.cssText="position:fixed;opacity:0";document.body.appendChild(x);x.select();try{document.execCommand("copy")}catch(e){}x.remove();inp.focus()}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(old);else old()}
+bar.addEventListener("pointerdown",function(e){e.preventDefault()});
+bar.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||!inp)return;var k=b.getAttribute("data-a"),a=inp.selectionStart,z=inp.selectionEnd;
+ if(k==="all"){inp.focus();inp.setSelectionRange(0,inp.value.length);return}
+ if(k==="paste"){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){put(t,a,z);hide()}).catch(function(){b.textContent="लंबा दबाकर पेस्ट करें"});else b.textContent="लंबा दबाकर पेस्ट करें";return}
+ if(a===z){a=0;z=inp.value.length}
+ copy(inp.value.slice(a,z));if(k==="cut")put("",a,z);hide()});
+document.addEventListener("pointerdown",function(e){if(bar.contains(e.target))return;hide();clearTimeout(tm);var t=e.target;if(is(t))tm=setTimeout(function(){show(t)},500)},true);
+["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){clearTimeout(tm)},true)});
+document.addEventListener("contextmenu",function(e){if(is(e.target)&&e.pointerType!=="mouse"&&e.button!==2)show(e.target)},true);
+document.addEventListener("select",function(e){var t=e.target;if(is(t)&&t.selectionStart!==t.selectionEnd)show(t)},true);
+document.addEventListener("input",function(e){if(is(e.target))hide()},true);
+window.addEventListener("scroll",hide,{passive:true});
+})();
+</script>
 <script id="mksky-js">
 (function(){
 /* घंटा, ऊपर का रंग, नीचे का रंग */
@@ -6427,6 +6520,7 @@ window.kvParse=kvParse;
 })();
 </script>
 <style id="kvbuyfix">
+html body #mkCs .mkl{display:none!important}
 html body .mkhw .mkse{height:42px!important}
 html body .mkhw .mkse input,html body .mkhw .mkse input::selection{color:#000!important;-webkit-text-fill-color:#000}
 html body .mkhw .mkse input::placeholder{-webkit-text-fill-color:#757575}
