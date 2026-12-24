@@ -937,14 +937,114 @@ for(var i=0;i<tk.length;i++){var x=tk[i],m=/^(\d+(?:,\d{2,3})*)(k)?$/.exec(x);
 return{txt:out.join(" ").trim(),price:price,cap:cap&&!!price,good:good}}
 function kmBand(M,P){var lo=P*0.9-0.001,hi=P*1.1+0.001,a=[],b=[];M.forEach(function(e){(e[3]>=lo&&e[3]<=hi?a:b).push(e)});a.sort(function(x,y){return x[3]-y[3]||x[0]-y[0]||x[1]-y[1]});if(a.length)return a;return b.sort(function(x,y){return Math.abs(x[3]-P)-Math.abs(y[3]-P)}).slice(0,6)}
 var KM_BUSY='<div style="grid-column:1/-1;text-align:center;padding:30px;color:#0b3fb5;font-weight:800"><i style="display:inline-block;width:26px;height:26px;border:3px solid #d3dcf5;border-top-color:#0b3fb5;border-radius:50%;animation:kspin .75s linear infinite;vertical-align:middle;margin-right:8px"></i>ढूँढ रहे हैं…</div>';
-function grid(){try{var LS=document.getElementById("list");if(LS&&G.parentNode&&LS.parentNode===G.parentNode&&(G.compareDocumentPosition(LS)&4))G.parentNode.insertBefore(LS,G)}catch(e){}var its=window.items||[],s=(document.body.classList.contains("mks-s")?q2.value:"").trim().toLowerCase(),w=s.split(/\s+/).filter(Boolean),h="",n=0,cnt=0,kc=0,A=[],Z=[],M=[],PQ=mkPQ(s),sq=PQ.txt;try{if(sq&&typeof kfixQ==="function")sq=kfixQ(sq)}catch(e){}var FB=[],ct=w.length?null:mkCat(),B=document.body,fbAny=its.some(function(x){return FBX(x)});if(B.classList.contains("mks-c")!==!!ct)B.classList.toggle("mks-c",!!ct);
+/* KM SEARCH-INTENT: "sabse sasta / kam keemat / mehnga / accha" samajhkar sirf asli shabd par khoj */
+function kmIntent(s){var o={t:s,d:""},T=String(s).replace(/[?!\u0964]+|,(?!\d)|\.(?=\s|$)/g," ").split(/\s+/).filter(Boolean);
+function K(w){return String(w||"").toLowerCase().normalize("NFD").replace(/\u093c/g,"").normalize("NFC")}
+function R(x){return new RegExp("^("+K(x)+")$")}
+var k=T.map(K),cheap=false,costly=false,good=false,drop={};
+var CH=R("सस्ता|सस्ती|सस्ते|sasta|sasti|saste|cheap|cheapest|lowest"),MH=R("महंगा|महंगी|महंगे|महँगा|महँगी|महँगे|मंहगा|मंहगी|मंहगे|महगा|महगी|mahanga|mahangi|mahnga|mahngi|mehnga|mehngi|mehenga|mehengi|mahenga|costly|expensive"),
+LO=R("कम|kam"),HI=R("ज्यादा|जादा|अधिक|ऊंचा|ऊंची|ऊंचे|zyada|jyada|jada|adhik|highest"),LE=R("low|less"),HE=R("high|higher"),
+PW=R("कीमत|किमत|दाम|रेट|पैसा|पैसे|बजट|रेंज|price|rate|kimat|keemat|daam|budget|range|paisa|paise"),SB=R("सबसे|sabse"),VL=R("वाला|वाली|वाले|wala|wali|wale"),
+GD=R("अच्छा|अच्छी|अच्छे|अछा|अछी|बढिया|बेस्ट|बेहतर|बेहतरीन|शानदार|जबरदस्त|मस्त|accha|acha|achha|achchha|acchi|achhi|achi|badhiya|badiya|badhia|best|good|top|better"),
+SE=R("से|se"),NUM=/^\d[\d,]*k?$|^(हजार|hazar|hajar|hazaar|thousand|रुपये|रुपए|rs|₹)$/;
+k.forEach(function(w,i){var p=k[i-1]||"",n=k[i+1]||"",near=PW.test(p)||PW.test(n)||SB.test(p)||VL.test(n),cap=SE.test(p)&&NUM.test(k[i-2]||"");
+ if(CH.test(w)){cheap=true;drop[i]=1}else if(MH.test(w)){costly=true;drop[i]=1}else if(GD.test(w)){good=true;drop[i]=1}
+ else if(!cap&&(LO.test(w)||(LE.test(w)&&near))){if(LO.test(w)&&(SE.test(n)&&LO.test(k[i+2]||"")))return;cheap=true;drop[i]=1}
+ else if(!cap&&(HI.test(w)||(HE.test(w)&&near))){costly=true;drop[i]=1}});
+if(!cheap&&!costly&&!good)return o;
+o.d=cheap?"asc":"desc";
+var F=R("सबसे|sabse|एक|ek|हम|हमें|हमे|हमको|मुझे|मुझको|मेरे|hum|hame|humko|hamko|mujhe|mujhko|चाहिए|चाहिये|चहिए|chahiye|chahie|chaiye|chahiyen|दिखाओ|दिखाइए|दिखाएं|dikhao|dikhaiye|बताओ|batao|पर|पे|में|mein|का|की|के|को|ka|ki|ke|वाला|वाली|वाले|wala|wali|wale|कोई|koi|भी|bhi|है|हैं|hai|दो|do|देना|dena|दीजिए|dijiye|लेना|lena|सामान|आइटम|item|items|प्रोडक्ट|product|कंपनी|कम्पनी|company|compny|भाई|bhai|बहुत|bahut|सा|सी|से|se|और|the|in|at|of|a|please|plz|me|i|want|show|मिलेगा|milega"),
+LY=R("लिए|liye|लिये|for"),TH=R("हजार|hazar|hajar|hazaar|thousand"),CAPW=R("तक|tak|अंदर|andar|भीतर|under|below|upto|max");
+var hasNum=k.some(function(w){return /\d/.test(w)||TH.test(w)});
+o.t=T.filter(function(x,i){var w=k[i],n=k[i+1]||"";if(drop[i])return false;
+ if(PW.test(w))return false;
+ if(LY.test(n)||LY.test(w))return true;
+ if(TH.test(n))return true;
+ if(hasNum&&(SE.test(w)||CAPW.test(w)||LO.test(w)))return true;
+ return !F.test(w)}).join(" ");
+return o}
+/* bijli ke saman ki company (mobile wali list KVBR me hai) */
+var KMBR=[["bajaj","बजाज"],["prestige","प्रेस्टीज","प्रेस्टिज"],["philips","phillips","फिलिप्स"],["pigeon","पिजन","पिजन्"],["usha","उषा"],["havells","havels","हैवेल्स","हेवल्स"],["crompton","क्रॉम्पटन","क्रोम्पटन"],["syska","सिस्का"],["eveready","एवरेडी"],["orient","ओरिएंट"],["wipro","विप्रो"],["surya","सूर्या"],["khaitan","खेतान"],["v-guard","vguard","वी गार्ड"],["butterfly","बटरफ्लाई"],["maharaja","महाराजा"],["boat","बोट"]];
+function kmCo(x){var n=(String(x.Item)+" "+(x.Company||"")).toLowerCase(),L=KVBR.concat(KMBR);for(var i=0;i<L.length;i++)if(L[i].some(function(w){return kvHas(n,w)}))return L[i][0];return String(x.Company||x.Item).trim().toLowerCase().split(/[\s=\-]+/)[0]}
+/* sabse upar har company ka ek-ek (uska sabse sasta / mehnga), phir baaki price ke kram me */
+function kmMix(a){var seen={},top=[],rest=[];a.forEach(function(e){var k="$"+kmCo(e[2]);if(seen[k])rest.push(e);else{seen[k]=1;top.push(e)}});return top.concat(rest)}
+/* aakhri chhanni: boli hui company ke alawa kuch nahi; "mobile" bola to sirf mobile; price ke kram me */
+function kmFinal(its,s,IT,PQ,M,REL,lo,hi){try{
+var t=kvNorm(s),br=[],forW=/के लिए|के लिये|ke liye|(^|\s)for\s/.test(t),rest=t;
+if(!forW)KVBR.concat(KMBR).forEach(function(g){if(g.some(function(w){return kvHas(t,w)})){br=br.concat(g);g.forEach(function(w){rest=rest.split(" "+w+" ").join(" ")})}});
+var mobW=false,other=false;
+rest.split(/\s+/).forEach(function(w){if(!w)return;if(/^(smart)?phones?$|^mobiles?$|^smartphones?$|^(मोबाइल|मोबाईल|फोन|फ़ोन|स्मार्टफोन|स्मार्ट|smart)$/.test(w))mobW=true;else if(!/^(ka|ke|ki|का|के|की|को|company|कंपनी|कम्पनी|चाहिए|chahiye|दिखाओ|dikhao|या|or|और|aur|सब|sab|all|सभी)$/.test(w))other=true});
+function brOk(x){if(!br.length)return true;var n=(String(x.Item)+" "+(x.Company||"")).toLowerCase();return br.some(function(w){return kvHas(n,w)})}
+var mob=mobW&&!other&&!(PQ.price&&!IT.d);
+if(mob){var A=[];its.forEach(function(x,i){var r=num(x.Rate);if(isNaN(r)||!kmIsMob({x:x,r:r})||!brOk(x)||(lo&&r<lo)||(hi&&r>hi)||(PQ.price&&PQ.cap&&r>PQ.price))return;A.push([0,i,x,r])});
+ if(A.length){M=kvUniq(A,function(e){return e[2]},function(e){return e[3]},kvVK)}else mob=false}
+if(!mob&&br.length)M=M.filter(function(e){return brOk(e[2])});
+if(IT.d||br.length||mob)REL=null;
+var d=IT.d||(mob?"asc":"");
+if(d)M=M.slice().sort(function(a,b){return (d==="asc"?a[3]-b[3]:b[3]-a[3])||a[1]-b[1]});
+if(d)M=kmMix(M);
+return{m:M,r:REL,max:d?200:80}}catch(e){return{m:M,r:REL,max:80}}}
+/* KM SHOP ENGINE: category + company + price. Category aur company item data se apne aap seekhta hai, naya item chadhane par code badalna nahi padta */
+var KMSY="mobile:mobiles,phone,phones,smartphone,मोबाइल,मोबाईल,फोन,स्मार्टफोन|charger:चार्जर|cable:केबल|cover:case,कवर,केस|glass:ग्लास,गिलास,कांच|earphone:इयरफोन,ईयरफोन|headphone:हेडफोन|earbuds:airpods,ईयरबड,इयरबड|neckband:नेकबैंड|speaker:स्पीकर|battery:बैटरी|powerbank:पावरबैंक|bulb:बल्ब|led:एलईडी,ईलईडी|light:लाइट|tube:ट्यूब|fan:पंखा,पंखे,फैन|cooler:कूलर|heater:हीटर|geyser:गीजर|induction:इंडक्शन,इन्डक्शन|iron:press,प्रेस,इस्त्री,आयरन|mixer:मिक्सर,मिक्सी|cooker:कुकर|kettle:केतली|tv:television,टीवी|remote:रिमोट|watch:घडी,वॉच|shirt:शर्ट|tshirt:टीशर्ट|jeans:jean,जीन्स,जींस|pant:pants,trouser,पैंट,पेंट|legging:leggings,leggi,legi,लेगी,लेगिंग|saree:sari,साडी|kurti:कुर्ती|suit:सूट|shoe:shoes,जूता,जूते|slipper:chappal,चप्पल|bag:बैग|bottle:बोतल|toy:खिलौना,खिलौने";
+var KMSM=null,KMIX=null;
+function kmN(t){return String(t||"").toLowerCase().normalize("NFD").replace(/\u093c/g,"").normalize("NFC").replace(/[\u0966-\u096f]/g,function(c){return c.charCodeAt(0)-2406}).replace(/(^|\s)(t|टी)[\s\-]*(shirts?|शर्ट)/g,"$1tshirt").replace(/(power|पावर)[\s\-]*(bank|बैंक)/g,"powerbank").replace(/(ear|इयर|ईयर)[\s\-]+(phone|फोन)/g,"earphone").replace(/(ear|इयर|ईयर)[\s\-]+(buds?|बड्स?)/g,"earbuds").replace(/(smart|स्मार्ट)[\s\-]+(phone|फोन)s?/g,"mobile").replace(/[^a-z0-9\u0900-\u097f]+/g," ").trim()}
+function kmC(w){if(!KMSM){KMSM={};KMSY.split("|").forEach(function(g){var p=g.split(":");p[1].split(",").forEach(function(a){KMSM["$"+kmN(a)]=p[0]})})}
+var c=KMSM["$"+w];if(c)return c;if(/^[a-z]{4,}s$/.test(w))w=w.slice(0,-1);return KMSM["$"+w]||w}
+function kmEq(a,b){if(a===b)return true;var k=kmKey(a);return k.length>=3&&!/\d/.test(a+b)&&k===kmKey(b)}
+var KMAL=null;function kmBr(t){t=" "+kmN(t)+" ";var f=[];if(!KMAL)KMAL=KVBR.concat(KMBR).map(function(g){return[g[0],g.map(function(w){return" "+kmN(w)+" "})]});KMAL.forEach(function(g){g[1].forEach(function(a){if(t.indexOf(a)>-1){t=t.split(a).join(" ");if(f.indexOf(g[0])<0)f.push(g[0])}})});return{br:f,rest:t.trim()}}
+function kmIndex(its){if(KMIX&&KMIX.a===its&&KMIX.n===its.length&&KMIX.f===its[0])return KMIX;var comps={};
+var L=its.map(function(x,i){var nm=String(x.Item),p=nm.lastIndexOf(" \u2013 "),c="";try{c=String(catLabel(x)||"")}catch(e){}var co=kmN(x.Company);if(co)comps[co]=1;
+return{x:x,i:i,c:kmN(c).split(" ").filter(Boolean).map(kmC),t:kmN(p>=0?nm.slice(0,p):nm).split(" ").map(kmC),br:kmBr(nm+" "+(x.Company||"")).br,co:co}});
+return KMIX={a:its,n:its.length,f:its[0],L:L,comps:Object.keys(comps)}}
+function kmShop(its,s,IT,PQ,rlo,rhi,F){try{var forW=/के लिए|के लिये|ke liye|(^|\s)for\s/.test(s);if(!its.length||(!F&&(forW||kvWaterQ(s))))return null;
+var q=kmN(kmNum(String(s).replace(/(\d),(?=\d)/g,"$1"))),lo=0,hi=0,near=0,nums=[];
+q=q.replace(/(^| )(\d+)( ?k| हजार| hazar| hajar| thousand)(?= |$)/g,function(m,a,n){return a+n*1000});
+q=q.replace(/(^| )(\d{2,7})(?= |$)(?! (?:gb|mah|w|watt|mp|ml|inch|hz|v|volt|ltr|litre)(?: |$))/g,function(m,a,n){if(+n<50)return m;nums.push(+n);return a+"#"});
+if(nums.length>1){lo=Math.min(nums[0],nums[1]);hi=Math.max(nums[0],nums[1])}
+else if(nums.length){if(/# (रुपये |रुपए |rs )?(से |se )?(ऊपर|उपर|ज्यादा|अधिक|upar|uper|zyada|jyada|above)|(above|over) #/.test(q))lo=nums[0];else if(PQ.cap||/(under|below) #|# (से |se )(कम|kam)/.test(q))hi=nums[0];else near=nums[0]}
+var B=kmBr(q.replace(/#/g," "));
+var SKIP=/^(ka|ke|ki|ko|का|के|की|को|में|me|mein|पर|par|पे|तक|tak|से|se|कम|kam|ज्यादा|zyada|jyada|अधिक|ऊपर|उपर|upar|above|over|under|below|अंदर|andar|भीतर|within|upto|max|रेंज|range|बजट|budget|rs|रुपये|रुपए|rupees|rupaye|कीमत|दाम|रेट|price|rate|वाला|वाली|वाले|wala|wali|wale|चाहिए|चाहिये|chahiye|chahie|chaiye|हम|हमें|हमको|मुझे|mujhe|hame|hamko|एक|ek|कोई|koi|सब|सभी|sab|all|सामान|saman|आइटम|item|items|प्रोडक्ट|product|कंपनी|कम्पनी|company|दिखाओ|दिखाइए|dikhao|show|बताओ|batao|है|हैं|hai|दो|do|और|aur|या|or|भी|bhi|इस|is|वो|the|i|want|need|भाई|bhai|कौन|kaun)$/;
+var W=B.rest.split(" ").filter(function(w){return w&&!SKIP.test(w)}).map(kmC);
+var X=kmIndex(its),hitW={},full=[],head=[],some=[],cats={};
+X.L.forEach(function(o){var k=o.c.join(" ");if(!k||cats[k])return;cats[k]=1;var n=0;o.c.forEach(function(c){if(W.some(function(w){return kmEq(w,c)})){n++}});if(!n)return;
+if(n===o.c.length)full.push([k,n]);if(W.some(function(w){return kmEq(w,o.c[o.c.length-1])}))head.push([k,n]);some.push([k,n])});
+var pick=head.length?head:some,mx=0;full.concat(pick).forEach(function(e){if(e[1]>mx)mx=e[1]});
+var CS={};full.concat(pick).forEach(function(e){if(e[1]===mx||(mx===1))CS[e[0]]=1});
+if(F){CS=F;if(forW)B.br=[]}var hasC=Object.keys(CS).length>0;
+if(hasC)Object.keys(CS).forEach(function(k){k.split(" ").forEach(function(c){W.forEach(function(w){if(kmEq(w,c))hitW[w]=1})})});
+var rest=F?[]:W.filter(function(w){return !hitW[w]}),coW=[];
+rest=rest.filter(function(w){var m=X.comps.filter(function(c){return kmEq(w,c)});if(m.length){coW=coW.concat(m);return false}return true});
+var R=X.L.filter(function(o){return(!hasC||CS[o.c.join(" ")])&&(!(B.br.length||coW.length)||B.br.some(function(b){return o.br.indexOf(b)>-1})||coW.indexOf(o.co)>-1)&&(W.indexOf("combo")>-1||!KMCOMBO.test(o.x.Item))});
+if(!hasC&&!B.br.length&&!coW.length&&(rest.length||!nums.length))return null;
+if(!hasC&&rest.length)return null;
+if(rest.length){var R2=R.filter(function(o){return rest.every(function(w){return o.t.some(function(t){return kmEq(w,t)||(w.length>1&&t.indexOf(w)===0)})})});if(!R2.length)return null;R=R2}
+var A=[];R.forEach(function(o){var r=num(o.x.Rate);if(isNaN(r)||(lo&&r<lo)||(hi&&r>hi)||(rlo&&r<rlo)||(rhi&&r>rhi))return;A.push([0,o.i,o.x,r])});
+if(near){var N=A.filter(function(e){return e[3]>=near*0.9&&e[3]<=near*1.1});A=N.length?N:A.sort(function(a,b){return Math.abs(a[3]-near)-Math.abs(b[3]-near)}).slice(0,6)}
+A=kvUniq(A,function(e){return e[2]},function(e){return e[3]},kvVK);
+var d=IT.d||(hi&&!lo?"desc":"asc");A.sort(function(a,b){return(d==="asc"?a[3]-b[3]:b[3]-a[3])||a[1]-b[1]});
+return kmMix(A)}catch(e){return null}}
+/* bol-chaal ke vaakya -> category (turant, bina internet). Baaki sab AI se */
+var KMPH=[[/(आटा|गेहू|गेहूं|aata|atta|gehu).*(पीस|pis|pees)/,"chakki atta चक्की आटा"],[/(मसाला|चटनी|masala|chutney).*(पीस|pis|pees)/,"mixer grinder"],[/(हवा|hawa|hava).*(फेक|फेंक|खान|खाने|देने|वाला|वाली|मशीन|fek|fenk|khane|khana|dene|wala|wali|machine)/,"fan cooler"],[/(आग|aag).*(ताप|taap|tap)|(हाथ|haath).*(सेक|सेंक|sek)/,"heater"],[/रोशनी|roshni|उजाला|ujala|(घर|ghar).*(जलाने|jalane)/,"bulb led light tube"],[/(कपडे|kapde|kapda).*(प्रेस|इस्त्री|press)/,"iron"],[/(कपडे|kapde|kapda).*(धो|dho)/,"washing"],[/(पानी|paani|pani).*(ठंडा|thanda)/,"fridge refrigerator"],[/(खाना|khana).*(पकाने|बनाने|pakane|banane)/,"induction cooker"]];
+function kmKeyOf(c){return kmN(c).split(" ").filter(Boolean).map(kmC).join(" ")}
+window.kmCats=function(){try{var u={};kmIndex(window.items||[]).L.forEach(function(o){var c="";try{c=String(catLabel(o.x)||"").trim()}catch(e){}if(c)u[c]=1});return Object.keys(u).slice(0,250)}catch(e){return[]}};
+function kmAsk(its,s,sq,IT,PQ,lo,hi){try{if(!its.length||kvWaterQ(s))return null;var X=kmIndex(its),t=kmN(s),F={},n=0;
+function add(words){words.forEach(function(w){var c=kmC(kmN(w));X.L.forEach(function(o){if(o.c.some(function(y){return kmEq(c,y)})){F[o.c.join(" ")]=1;n++}})})}
+KMPH.forEach(function(r){if(r[0].test(t))add(r[1].split(" "))});
+if(!n){var W=t.split(" ").filter(function(w){return w.length>1&&!KMSKIP.test(w)}).map(kmC);if(!W.length)return null;
+ if(X.L.some(function(o){return W.every(function(w){return o.t.some(function(y){return kmEq(w,y)})})}))return null;
+ try{var p=window.SmartSearch&&SmartSearch.plan(sq);if(p&&p.want.length&&!p.loose&&!p.res.length)return null}catch(e){}
+ if(!window.kmAI)return null;var a=kmAI.get(sq);if(!a){kmAI.need(sq);return null}
+ var keys={};X.L.forEach(function(o){keys[o.c.join(" ")]=1});a.forEach(function(c){var k=kmKeyOf(c);if(keys[k]){F[k]=1;n++}});
+ if(!n)a.forEach(function(c){add(kmN(c).split(" "))})}
+if(!n)return null;var R=kmShop(its,s,IT,PQ,lo,hi,F);return R&&R.length?R:null}catch(e){return null}}
+function grid(){try{var LS=document.getElementById("list");if(LS&&G.parentNode&&LS.parentNode===G.parentNode&&(G.compareDocumentPosition(LS)&4))G.parentNode.insertBefore(LS,G)}catch(e){}var its=window.items||[],s=(document.body.classList.contains("mks-s")?q2.value:"").trim().toLowerCase(),w=s.split(/\s+/).filter(Boolean),h="",n=0,cnt=0,kc=0,A=[],Z=[],M=[],IT=kmIntent(s),PQ=(s=IT.t,mkPQ(s)),sq=PQ.txt;try{if(sq&&typeof kfixQ==="function")sq=kfixQ(sq)}catch(e){}var FB=[],ct=w.length?null:mkCat(),B=document.body,fbAny=its.some(function(x){return FBX(x)});if(B.classList.contains("mks-c")!==!!ct)B.classList.toggle("mks-c",!!ct);
 its.forEach(function(x,i){if(isNaN(num(x.Rate)))return;if(w.length){var tr=9;if(!sq){tr=0}else{try{tr=9;if(window.SmartSearch)tr=SmartSearch.tier(x.Item,sq);if(tr>=9)tr=itemTier(x.Item,sq);if(tr>=9&&typeof kAboutHit==="function")tr=kAboutHit(x,sq)}catch(e){var t=String(x.Item).toLowerCase();tr=w.every(function(k){return t.indexOf(k)>-1})?4:9}}if(tr>=9)return;M.push([tr,i,x,num(x.Rate)]);return}
 if(FBX(x)){if(!ct||ct.test(x))FB.push({x:x,i:i,r:num(x.Rate),k:++kc,f:1});return}if(ct){if(!ct.test(x)||cnt>=500)return;cnt++;var e={x:x,i:i,r:num(x.Rate),k:++kc};if(stkOf(x.Qty)==="Yes"&&x.Photos&&x.Photos.length)A.push(e);else Z.push(e);return}
 if(n>=500)return;if(stkOf(x.Qty)!=="Yes"||!(x.Photos&&x.Photos.length))return;n++;A.push({x:x,i:i,r:num(x.Rate),k:++kc})});
 if(w.length&&sq&&!M.length){try{kmFz(its,sq).forEach(function(e){if(!isNaN(num(e[2].Rate)))M.push([5,e[1],e[2],num(e[2].Rate)])})}catch(x){}}
 if(w.length&&sq&&!M.length&&window.kmAI){var AW=kmAI.get(sq);if(AW&&AW.length){its.forEach(function(x,i){if(isNaN(num(x.Rate)))return;var b2=9;AW.forEach(function(aq){var t2=9;try{aq=String(aq).toLowerCase().trim();if(aq.length<=3){var nm0=String(x.Item).toLowerCase();var rx=new RegExp("(^|[^a-z0-9\\u0900-\\u097f])"+aq.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9\\u0900-\\u097f])");if(rx.test(nm0))t2=3}else{if(window.SmartSearch)t2=SmartSearch.tier(x.Item,aq);if(t2>=9)t2=itemTier(x.Item,aq)}}catch(e){}if(t2<b2)b2=t2});if(b2<9)M.push([b2,i,x,num(x.Rate)])})}else kmAI.need(sq)}
 var RGv=window.__kmRg||{},rgLo=RGv.lo>0?RGv.lo:0,rgHi=RGv.hi>0?RGv.hi:0,rgE=false;if(w.length&&(rgLo||rgHi)&&M.length){M=M.filter(function(e){return e[3]>=rgLo&&(!rgHi||e[3]<=rgHi)});if(!M.length)rgE=true}
-if(w.length){if(sq&&(PQ.good||PQ.price)&&M.length){var bt=9;M.forEach(function(e){if(e[0]<bt)bt=e[0]});M=M.filter(function(e){return e[0]<=bt+2})}
+if(w.length){if(sq&&(PQ.good||PQ.price||IT.d)&&M.length){var bt=9;M.forEach(function(e){if(e[0]<bt)bt=e[0]});M=M.filter(function(e){return e[0]<=bt+2})}
 if(PQ.price){var P=PQ.price;if(PQ.cap){M.sort(function(a,b){var ao=a[3]<=P?0:1,bo=b[3]<=P?0:1;return ao-bo||(ao?a[3]-b[3]:b[3]-a[3])||a[0]-b[0]||a[1]-b[1]})}
 else{M.sort(function(a,b){var ao=a[3]>=P*0.85?0:1,bo=b[3]>=P*0.85?0:1;return ao-bo||(ao?b[3]-a[3]:a[3]-b[3])||a[0]-b[0]||a[1]-b[1]})}M=kmBand(M,P)}
 else if(PQ.good){M.sort(function(a,b){return b[3]-a[3]||a[0]-b[0]||a[1]-b[1]})}
@@ -955,7 +1055,8 @@ if(PH){var inR=function(e){return e[3]>=rgLo&&(!rgHi||e[3]<=rgHi)};M=PH.m.filter
 else if(kvWaterQ(s)){var WH=kvWater(its).filter(function(e){return e[3]>=rgLo&&(!rgHi||e[3]<=rgHi)&&!(PQ.price&&PQ.cap&&e[3]>PQ.price)});if(WH.length){M=WH;REL=null;rgE=false}}
 else if(!PQ.good&&!PQ.price)M=kvAsc(M,function(e){return kmIsMob({x:e[2],r:e[3]})},function(e){return e[3]});
 (function(){var gx=function(e){return e[2]},gr=function(e){return e[3]};M=kvUniq(M,gx,gr,kvVK);if(REL){var in2={};M.forEach(function(e){var k=kvVK(e[2]);if(k)in2["$"+k]=1});REL=kvUniq(REL.filter(function(e){return !in2["$"+kvVK(e[2])]}),gx,gr,kvVK)}})();
-window.__kmQ=sq;try{M.slice(0,80).forEach(function(e){h+=card(e[2],e[1]);n++});if(REL&&REL.length){h+='<div style="grid-column:1/-1;padding:12px 4px 4px;font-weight:800;color:#123fa8">इससे जुड़े और आइटम</div>';REL.slice(0,40).forEach(function(e){h+=card(e[2],e[1]);n++})}}finally{window.__kmQ=""}}
+var FN=kmFinal(its,s,IT,PQ,M,REL,rgLo,rgHi);M=FN.m;REL=FN.r;var SC=kmShop(its,s,IT,PQ,rgLo,rgHi);if(!SC&&w.length&&sq)SC=kmAsk(its,s,sq,IT,PQ,rgLo,rgHi);if(SC){M=SC;REL=null;FN.max=200}if(M.length)rgE=false;
+window.__kmQ=sq;try{M.slice(0,FN.max).forEach(function(e){h+=card(e[2],e[1]);n++});if(REL&&REL.length){h+='<div style="grid-column:1/-1;padding:12px 4px 4px;font-weight:800;color:#123fa8">इससे जुड़े और आइटम</div>';REL.slice(0,40).forEach(function(e){h+=card(e[2],e[1]);n++})}}finally{window.__kmQ=""}}
 if(!w.length){var RL=[];if(!ct){/* neeche ki purani rail ke items bhi naye card look me (jo upar pehle se hain unhe dobara nahi) */var seen={};A.concat(FB).forEach(function(e){seen[e.i]=1});[].forEach.call(document.querySelectorAll("#list .fks.kzr .cd[data-it]"),function(c){var i=+c.getAttribute("data-it"),x=its[i];if(!x||seen[i]||isNaN(num(x.Rate)))return;seen[i]=1;RL.push({x:x,i:i,r:num(x.Rate),k:++kc})})}/* सभी प्रोडक्ट सामान्य कार्ड में: कोई अलग full-width hero/बड़ा आइटम नहीं *//* ऑफर सबसे ऊपर, फिर 2 सबसे सस्ते मोबाइल, बाकी सब हर बार मिक्स */var U=kvUniq(A.concat(RL,Z),function(e){return e.x},function(e){return e.r}),ALL=U.filter(function(e){return Z.indexOf(e)<0});Z=U.filter(function(e){return Z.indexOf(e)>=0});var CM=ALL.filter(kmIsMob).sort(function(a,b){return a.r-b.r}).slice(0,2),MIX=shuf(ALL.filter(function(e){return CM.indexOf(e)<0}));h=pat(FB)+pat(CM)+pat(MIX.concat(Z))}
 if(ct){var T=$("mkCbT");if(T){var tx="\\uD83D\\uDCC2 "+ct.t+" \\u00B7 "+cnt+" \\u0906\\u0907\\u091F\\u092E";if(T.textContent!==tx)T.textContent=tx}}
 G.classList.toggle("mkpat",!w.length);
@@ -5419,6 +5520,15 @@ function draw(){
 draw();setInterval(draw,60000);document.addEventListener("visibilitychange",draw);
 })();
 </script>
+<style id="km-news-1line">
+/* मोबाइल: खुशखबरी वाली पट्टी एक लाइन में और पतली; बची जगह ऊपर के हेडर (नाम + सर्च) को */
+@media (max-width:899px){
+html body #mkNews{padding:7px 8px!important;gap:6px!important;font-size:clamp(11px,3.5vw,15px)!important;line-height:1.5!important}
+html body #mkNews>span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-align:center}
+html body #mkNews>b{flex:none;font-size:20px!important;line-height:1!important}
+html body .mkhw:not(.b){padding-top:calc(18px + env(safe-area-inset-top,0px))!important;padding-bottom:20px!important;row-gap:12px!important}
+}
+</style>
 </body>
 </html>
 
@@ -6522,7 +6632,8 @@ window.kvParse=kvParse;
 <style id="kvbuyfix">
 html body #mkCs .mkl{display:none!important}
 html body .mkhw .mkse{height:42px!important}
-html body .mkhw .mkse input,html body .mkhw .mkse input::selection{color:#000!important;-webkit-text-fill-color:#000}
+html body .mkhw .mkse input{color:#000!important;-webkit-text-fill-color:#000}
+html body .mkhw .mkse input::selection,#q::selection{background:#1a73e8!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body .mkhw .mkse input::placeholder{-webkit-text-fill-color:#757575}
 @media (min-width:900px){html body .mkhw .mkse{height:46px!important}}
 html body #dt #dtb{z-index:10!important}
@@ -6775,7 +6886,7 @@ var sig="";setInterval(function(){try{if(document.hidden||byI<0)return;var s=mob
 /* KING SEARCH AI: अपने आइटम में कुछ न मिले तभी ऑनलाइन AI से पूछता है (पीछे चुपचाप, टाइपिंग/स्क्रीन नहीं रुकती) */
 (function(){
 /* नीचे वाली लाइन में KING_SEARCH_AI.gs का Web App (/exec) लिंक चिपकाइए. खाली/गलत हो तो ऑनलाइन वाला हिस्सा बंद रहता है और सीधा "उपलब्ध नहीं" दिखता है */
-var URL_=window.KM_SEARCH_AI_URL||"PASTE_SEARCH_AI_EXEC_LINK_HERE";
+var URL_=window.KM_SEARCH_AI_URL||"https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec?action=ping";
 var ON=/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec/.test(URL_);
 var LS="kmai_v1",C={},ST={},FL={},tm=0,pend="";
 try{C=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){C={}}
@@ -6785,7 +6896,7 @@ function redraw(){try{if(window.mkGrid)mkGrid()}catch(e){}}
 var NO='<div style="grid-column:1/-1;text-align:center;padding:30px;opacity:.7">यह आइटम अभी उपलब्ध नहीं है</div>';
 var BUSY='<div style="grid-column:1/-1;text-align:center;padding:30px;color:#0b3fb5;font-weight:800"><i style="display:inline-block;width:26px;height:26px;border:3px solid #d3dcf5;border-top-color:#0b3fb5;border-radius:50%;animation:kspin .75s linear infinite;vertical-align:middle;margin-right:8px"></i>ढूँढ रहे हैं…</div>';
 function ask(k){ST[k]=1;var ac=window.AbortController?new AbortController():null,t=ac?setTimeout(function(){ac.abort()},15000):0;
- fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"ai",q:k}),signal:ac?ac.signal:undefined})
+ fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"ai",q:k,cats:window.kmCats?window.kmCats():[]}),signal:ac?ac.signal:undefined})
  .then(function(r){return r.json()}).then(function(d){clearTimeout(t);ST[k]=2;if(d&&d.ok&&d.items&&d.items.length){C[k]=d.items.slice(0,15).map(String);save()}redraw()})
  .catch(function(){clearTimeout(t);FL[k]=(FL[k]||0)+1;if(FL[k]<2){ask(k)}else{ST[k]=2;setTimeout(function(){ST[k]=0;FL[k]=0},30000);redraw()}})}
 /* app khulte hi AI server ko jaga do, taaki pehli search me der na lage */
