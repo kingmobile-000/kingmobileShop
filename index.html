@@ -7046,3 +7046,55 @@ window.addEventListener("click",function(e){
 },true);
 })();
 </script>
+<!-- NAYA-SHARE: Share button + Wallet -->
+<style>.kwbtn{grid-area:c;width:44px;height:44px;border:0;background:none;color:inherit;font-size:28px;cursor:pointer;padding:0}
+.kshb{margin-left:auto;border:0;border-radius:20px;background:#ffe600;color:#000;font-weight:800;padding:8px 14px;cursor:pointer}
+#kswov{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#kswov>div{background:#fff;color:#111;width:100%;max-width:460px;max-height:80vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+#kswov a,#kswov button{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:12px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#111;font-weight:700;text-align:center;text-decoration:none}</style>
+<script>
+(function(){
+function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function api(d){return fetch(ORDER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(r){return r.json()})}
+function key(o){var s=String(o.SKU==null?"":o.SKU).trim();return s?s.toLowerCase():String(o.Item||"").toLowerCase().trim()}
+var q;try{q=new URL(location.href).searchParams}catch(e){return}
+if(q.get("kr")){ls("ksw_ref",{c:q.get("kr"),k:q.get("ks")||"",t:Date.now()});
+ var n=0,k=q.get("ks")||"";(function open(){var i=-1;try{for(var j=0;j<items.length;j++)if(key(items[j])===k){i=j;break}}catch(e){}
+ if(i>=0){setTimeout(function(){if(!q.get("sku"))openDt(i)},300)}else if(++n<60)setTimeout(open,500)})()}
+var po=window.pushOrder;if(po)window.pushOrder=function(ord){var r=ls("ksw_ref");
+ if(r&&Date.now()-r.t<7*864e5&&(String(ord.sku||"").trim().toLowerCase()===r.k||String(ord.item||"").toLowerCase().trim()===r.k))ord.shcode=r.c;
+ return po.apply(this,arguments)};
+function box(h){var o=document.getElementById("kswov");if(o)o.remove();o=document.createElement("div");o.id="kswov";o.innerHTML="<div>"+h+"<button data-x>बंद करें</button></div>";
+ o.onclick=function(e){if(e.target===o||e.target.hasAttribute("data-x"))o.remove()};document.body.appendChild(o);return o}
+function share(o){var u=getUser();if(!u){openLogin("पहले Login कीजिए, ताकि कमाई आपके वॉलेट में आए");return}
+ var c=(Math.random().toString(36).slice(2,8)+Date.now().toString(36)).slice(0,16);
+ api({action:"kswReg",code:c,mobile:u.m,sku:String(o.SKU==null?"":o.SKU),item:String(o.Item)}).catch(function(){});
+ var sku=String(o.SKU==null?"":o.SKU).trim(),base=/^https?:/.test(location.protocol)?location.origin+location.pathname:"https://mykingsky.com/";
+ var url=base+"?kr="+c+"&ks="+encodeURIComponent(key(o))+(sku?"&sku="+encodeURIComponent(sku):""),txt=String(o.Item)+" – MyKingSky.com";
+ function sheet(){var a=encodeURIComponent(url),t=encodeURIComponent(txt+"\n"+url);
+  function L(h,n){return'<a target="_blank" rel="noopener" href="'+h+'">'+n+"</a>"}
+  var w=box("<b>शेयर करें</b>"+L("https://wa.me/?text="+t,"WhatsApp")+L("sms:?body="+t,"मैसेज (SMS)")+L("https://www.facebook.com/sharer/sharer.php?u="+a,"Facebook")+L("fb-messenger://share?link="+a,"Messenger")+L("https://t.me/share/url?url="+a,"Telegram")+L("mailto:?body="+t,"Email")+"<button data-c>लिंक कॉपी करें (Instagram के लिए)</button>");
+  w.querySelector("[data-c]").onclick=function(){var b=this;function m(){window.prompt("लिंक कॉपी करें",url)}
+   navigator.clipboard?navigator.clipboard.writeText(url).then(function(){b.textContent="कॉपी हो गया"},m):m()}}
+ function link(){if(navigator.share)navigator.share({title:txt,text:txt,url:url}).catch(function(e){if(e.name!=="AbortError")sheet()});else sheet()}
+ var ph=(o.Photos&&o.Photos[0])||"";if(!ph||!navigator.canShare||!window.File){link();return}
+ var done=false,t=setTimeout(function(){if(!done){done=true;link()}},3500);
+ fetch(ph).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){if(done)return;done=true;clearTimeout(t);
+  var ty=bl.type||"image/jpeg",d={files:[new File([bl],"item."+(ty.split("/")[1]||"jpg"),{type:ty})],text:txt+"\n"+url};
+  if(!navigator.canShare(d)){link();return}
+  function send(){navigator.share(d).catch(function(e){if(e.name==="AbortError")return;if(e.name!=="NotAllowedError"){link();return}
+   var w=box("<b>फोटो तैयार है</b><button data-s>फोटो और लिंक भेजें</button>");w.querySelector("[data-s]").onclick=function(){w.remove();send()}})}
+  send()}).catch(function(){if(!done){done=true;clearTimeout(t);link()}})}
+[["dtb",function(){return items[dtI]}],["byb",function(){return items[byI]}]].forEach(function(p){var bar=document.getElementById(p[0]);if(!bar)return;
+ bar.style.display=bar.style.display||"";var b=document.createElement("button");b.type="button";b.className="kshb";b.textContent="↗ Share";
+ b.onclick=function(){var o=p[1]();if(o)share(o)};bar.appendChild(b)});
+function wallet(){var u=getUser();if(!u){openLogin("वॉलेट देखने के लिए Login कीजिए");return}
+ var w=box("<b>आपका वॉलेट</b><p data-b>देख रहे हैं…</p>"),p=w.querySelector("[data-b]");
+ api({action:"kswWallet",mobile:u.m}).then(function(r){if(!r.ok)throw 0;
+  p.innerHTML='<span style="font-size:34px;font-weight:900;color:#0a7d2c">₹'+Math.max(0,r.balance)+"</span><br>कुल कमाई ₹"+r.earned+", मिल चुका ₹"+r.paid+(r.list.length?"":"<br>अभी कोई शेयर वाली बिक्री नहीं। किसी आइटम को Share कीजिए।")+
+  r.list.map(function(x){return"<div style='border-top:1px solid #eee;padding:8px 0'>"+String(x.item).replace(/</g,"&lt;")+"<br>"+(x.amt!==null?"₹"+x.amt+" जुड़ गया ("+x.pct+"%)":/cancel|reject/i.test(x.status)?"ऑर्डर रद्द, ₹0":"डिलीवरी होने पर मिलेगा")+"</div>"}).join("")})
+ .catch(function(){p.textContent="वॉलेट नहीं खुला। इंटरनेट जाँचकर दोबारा दबाइए।"})}
+function swap(){var c=document.querySelector("button.mkct");if(!c)return;var b=document.createElement("button");b.type="button";b.className="kwbtn";b.setAttribute("aria-label","वॉलेट");b.innerHTML='<svg viewBox="0 0 48 44" width="42" height="39" aria-hidden="true"><rect x="10" y="4" width="27" height="18" rx="3" fill="#fff3c4" stroke="#c99a2e" transform="rotate(-7 23 13)"/><rect x="12" y="9" width="29" height="16" rx="3" fill="#ffd21f" stroke="#a87400"/><path d="M3 17a4 4 0 0 1 4-4h33a3 3 0 0 1 3 3v23a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#6b3410" stroke="#ffd76a" stroke-width="1.8"/><path d="M4 18h38" stroke="#a8622c" stroke-width="2.4"/><path d="M7 22h32M7 39h32" stroke="#e0aa55" stroke-width=".9" stroke-dasharray="2.5 2" fill="none"/><path d="M45 24H32a6 6 0 0 0 0 12h13a1 1 0 0 0 1-1V25a1 1 0 0 0-1-1z" fill="#8a4618" stroke="#ffd76a" stroke-width="1.8"/><circle cx="33" cy="30" r="3" fill="#ffd21f" stroke="#a87400"/></svg>';b.onclick=wallet;c.parentNode.replaceChild(b,c)}
+swap();new MutationObserver(swap).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
