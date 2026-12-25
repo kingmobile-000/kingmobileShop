@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.webapp.mykingsky",
+      "sha256_cert_fingerprints": [
+        "E8:3D:BC:86:ED:AA:67:F0:04:AC:B7:5B:86:5B:AD:A5:B4:78:DA:1F:3A:B3:79:3B:8B:68:72:AF:13:F6:DE:AC"
+      ]
+    }
+  }
+]
