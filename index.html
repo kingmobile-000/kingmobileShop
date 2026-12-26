@@ -1670,7 +1670,7 @@ var kldDone=false,kldSk=null,KLD_MIN=1650;
 function kldReady(){return !!window.__kmItOk||(typeof items!=="undefined"&&items.length>0)}
 function kldEl(){return document.getElementById("kld")}
 function kldFail(){}
-function kldFinish(){if(kldDone)return;kldDone=true;clearTimeout(kldSk);var e=kldEl();if(!e)return;e.className="go";setTimeout(function(){e.className="gone"},420)}
+function kldFinish(){if(kldDone)return;if(!window.__kmParsed){setTimeout(kldFinish,100);return}kldDone=true;clearTimeout(kldSk);var e=kldEl();if(!e)return;e.className="go";setTimeout(function(){e.className="gone"},420)}
 /* Splash sirf 2 bar ki line tak; data aaye ya na aaye, uske turant baad asli (safed) page khul jata hai */
 function kldWait(){if(kldDone||kldSk)return;var w=KLD_MIN-(Date.now()-(window.__kmT0||Date.now()));kldSk=setTimeout(kldFinish,Math.max(0,w))}
 function kldOk(f){kldWait()}
@@ -5605,6 +5605,7 @@ var all=readAll();all.forEach(function(q){if(String(q.id)===String(id)){q.hist=h
 }).catch(function(){say("❌ नेट नहीं चल रहा, पता सेव नहीं हुआ")})})})
 })();
 </script>
+<script>/* पूरा पेज पढ़ लिया गया: अब splash हट सकती है */setTimeout(function(){window.__kmParsed=1},400)</script>
 </body>
 </html>
 
