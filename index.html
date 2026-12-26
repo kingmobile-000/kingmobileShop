@@ -5933,7 +5933,7 @@ window.kvvNear=function(e){var a=api();if(!a)return false;var v=own(),o=v?find(v
 function setErr(h){err.innerHTML=h;byv.classList.toggle('kvm-bad',!!h)}
 function kbi(h,e){return '<span data-kbi>'+h+'<br><small style="font-weight:600">'+e+'</small></span>'}
 function EMPTY(){return kbi('⚠ गाँव का नाम खाली है!<br>कृपया सबसे पहले अपने गाँव का <b>सही-सही नाम</b> इस खाने में लिखिए। अगर आपका गाँव लिस्ट में नहीं मिलता, तो भी उसका पूरा नाम खुद लिखिए – उसके बाद आपको अपने पास का बड़ा गाँव चुनना होगा।','⚠ Village name is empty!<br>Please first write the <b>exact name of your village</b> in this box. If your village is not in the list, still type its full name – then you will choose a big village near you.')}
-function BIG(){return kbi('⚠ लिस्ट से गाँव चुनना ज़रूरी है!<br>ऊपर पिनकोड डालिए, फिर लिस्ट में से अपना गाँव (या आपके सबसे पास का गाँव) टैप करके चुनिए। जब तक लिस्ट से गाँव नहीं चुनेंगे, ऑर्डर आगे नहीं बढ़ेगा।','⚠ You must pick a village from the list!<br>Enter the pincode, then tap your village (or the nearest one) in the list. The order will not go ahead until you pick one.')}
+function BIG(){return kbi('⚠ लिस्ट से गाँव चुनना ज़रूरी है!<br>पास के बड़े गाँव वाले खाने में नाम लिखिए, फिर लिस्ट में से टैप करके चुनिए। जब तक लिस्ट से गाँव नहीं चुनेंगे, ऑर्डर आगे नहीं बढ़ेगा।','⚠ You must pick a village from the list!<br>Type the name in the nearby big village box, then tap it in the list. The order will not go ahead until you pick one.')}
 function hideSug(){sug.innerHTML=''}
 function showBig(on){box.style.display=on?'block':'none';byc.style.display=on?'':'none';
  if(on){byc.setAttribute('placeholder',T('पास का बड़ा गाँव – नाम लिखें और चुनें *','Nearby big village – type & select *'))}
@@ -6257,7 +6257,8 @@ window.kvmApi={byPin:function(pc){return V.filter(function(e){return e[2]===pc})
 /* पिनकोड डालते ही उसी पिनकोड के आसपास के सारे गाँव दिखें; चुनने पर किमी उसी गाँव से (byc → kvmIdx → KM_LIST) */
 (function(){
 function $(i){return document.getElementById(i)}
-var byp=$('byp'),byc=$('byc');if(!byp||!byc)return;
+var byp=$('byp'),byc=$('byc');return; /* PIN code se gaon list band */
+if(!byp||!byc)return;
 function En(){try{return !!(window.kmLang&&window.kmLang()==='en')}catch(e){return false}}
 function T(h,e){return En()?e:h}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -7122,7 +7123,7 @@ window.addEventListener("click",function(e){
 .kwamt{position:absolute;right:0;top:50%;transform:translateY(-50%);min-width:44px;height:36px;box-sizing:border-box;padding:0 10px;border-radius:18px;background:#fff;color:#0a7d2c;border:2px solid #ffd21f;font-size:17px;font-weight:900;line-height:32px;white-space:nowrap;text-align:center}
 #dtb,#byb{position:sticky!important;top:0!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
 #dtb>:not(.kshb),#byb>:not(.kshb){display:none!important}
-#dtb .kshb,#byb .kshb{position:absolute;top:8px;right:8px;width:54px;height:54px;margin:0;padding:0;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#19c37d,#19b5e6);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#dtb .kshb,#byb .kshb{position:absolute;top:22px;right:8px;width:54px;height:54px;margin:0;padding:0;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#19c37d,#19b5e6);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1.2;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #by #bysum{padding-right:68px!important}
 </style>
 <script>
