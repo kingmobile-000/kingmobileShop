@@ -4129,6 +4129,7 @@ function pid(u){u=String(u||"");var m=/(?:\/d\/|[?&]id=)([\w-]{10,})/.exec(u);re
 var q;try{q=new URL(location.href).searchParams}catch(e){return}
 var sku=(q.get("sku")||q.get("SKU")||"").trim(),ph=(q.get("photo")||q.get("img")||"").trim();if(!sku&&!ph)return;
 try{var u=new URL(location.href);["sku","SKU","photo","img"].forEach(function(k){u.searchParams.delete(k)});history.replaceState(null,"",u.pathname+u.search+u.hash)}catch(e){}
+ if(q.get("kr"))return;/* शेयर वाला लिंक: Buy now नहीं, आइटम पेज खुलेगा */
 function find(){if(typeof items==="undefined"||!items||!items.length)return null;var r=[],i;
 if(sku){var s=sku.toLowerCase();for(i=0;i<items.length;i++){var k=items[i].SKU;if(k!=null&&String(k).trim().toLowerCase()===s)r.push(i)}}
 else{var id=pid(ph);for(i=0;i<items.length;i++){var P=items[i].Photos||[];for(var j=0;j<P.length;j++)if(pid(P[j])===id){r.push(i);break}}}
@@ -7433,7 +7434,7 @@ function api(d){return fetch(ORDER_URL,{method:"POST",headers:{"Content-Type":"t
 function key(o){var s=String(o.SKU==null?"":o.SKU).trim();return s?s.toLowerCase():String(o.Item||"").toLowerCase().trim()}
 var q;try{q=new URL(location.href).searchParams}catch(e){return}
 if(q.get("kr")){ls("ksw_ref",{c:q.get("kr"),k:q.get("ks")||"",t:Date.now()});
- var n=0,k=q.get("ks")||"";(function open(){var i=-1;try{for(var j=0;j<items.length;j++)if(key(items[j])===k){i=j;break}}catch(e){}
+ var n=0,k=q.get("ks")||"";(function open(){var i=-1;try{for(var j=0;j<items.length;j++)if(key(items[j])===k){if(i<0)i=j;if(String(items[j].Item)===q.get("kn")){i=j;break}}}catch(e){}
  if(i>=0){setTimeout(function(){if(!q.get("sku"))openDt(i)},300)}else if(++n<60)setTimeout(open,500)})()}
 var po=window.pushOrder;if(po)window.pushOrder=function(ord){var r=ls("ksw_ref");
  if(r&&Date.now()-r.t<7*864e5&&(String(ord.sku||"").trim().toLowerCase()===r.k||String(ord.item||"").toLowerCase().trim()===r.k))ord.shcode=r.c;
@@ -7444,7 +7445,7 @@ function share(o){var u=getUser();if(!u){openLogin("पहले Login कीज
  var c=(Math.random().toString(36).slice(2,8)+Date.now().toString(36)).slice(0,16);
  api({action:"kswReg",code:c,mobile:u.m,sku:String(o.SKU==null?"":o.SKU),item:String(o.Item)}).catch(function(){});
  var sku=String(o.SKU==null?"":o.SKU).trim(),base=/^https?:/.test(location.protocol)?location.origin+location.pathname:"https://mykingsky.com/";
- var url=base+"?kr="+c+"&ks="+encodeURIComponent(key(o))+(sku?"&sku="+encodeURIComponent(sku):""),txt=String(o.Item)+" – MyKingSky.com";
+ var url=base+"?kr="+c+"&ks="+encodeURIComponent(key(o))+(sku?"&sku="+encodeURIComponent(sku):"")+"&kn="+encodeURIComponent(String(o.Item)),txt=String(o.Item)+" – MyKingSky.com";
  function sheet(){var a=encodeURIComponent(url),t=encodeURIComponent(txt+"\n"+url);
   function L(h,n){return'<a target="_blank" rel="noopener" href="'+h+'">'+n+"</a>"}
   var w=box("<b>शेयर करें</b>"+L("https://wa.me/?text="+t,"WhatsApp")+L("sms:?body="+t,"मैसेज (SMS)")+L("https://www.facebook.com/sharer/sharer.php?u="+a,"Facebook")+L("fb-messenger://share?link="+a,"Messenger")+L("https://t.me/share/url?url="+a,"Telegram")+L("mailto:?body="+t,"Email")+"<button data-c>लिंक कॉपी करें (Instagram के लिए)</button>");
@@ -7476,5 +7477,38 @@ function wallet(){var b=this;if(wOpen){wLock();return}
 document.addEventListener("pointerdown",function(e){if(wOpen&&!wOpen.b.contains(e.target))wLock()},true);
 function swap(){var c=document.querySelector("button.mkct");if(!c)return;var b=document.createElement("button");b.type="button";b.className="kwbtn";b.setAttribute("aria-label","वॉलेट");b.innerHTML='<svg viewBox="0 0 48 44" width="42" height="39" aria-hidden="true"><rect x="10" y="4" width="27" height="18" rx="3" fill="#fff3c4" stroke="#c99a2e" transform="rotate(-7 23 13)"/><rect x="12" y="9" width="29" height="16" rx="3" fill="#ffd21f" stroke="#a87400"/><path d="M3 17a4 4 0 0 1 4-4h33a3 3 0 0 1 3 3v23a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" fill="#6b3410" stroke="#ffd76a" stroke-width="1.8"/><path d="M4 18h38" stroke="#a8622c" stroke-width="2.4"/><path d="M7 22h32M7 39h32" stroke="#e0aa55" stroke-width=".9" stroke-dasharray="2.5 2" fill="none"/><path d="M45 24H32a6 6 0 0 0 0 12h13a1 1 0 0 0 1-1V25a1 1 0 0 0-1-1z" fill="#8a4618" stroke="#ffd76a" stroke-width="1.8"/><circle cx="33" cy="30" r="3" fill="#ffd21f" stroke="#a87400"/></svg>';b.onclick=wallet;c.parentNode.replaceChild(b,c)}
 swap();new MutationObserver(swap).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<!-- NAYA-ITEM-PAGE: chhota About + isi category ke item + share button photo par -->
+<style>
+html body #dt #dtb{position:absolute!important;top:0!important;left:0!important;right:0!important}
+html body #dt #dti .fkd.kab .abd{position:relative;padding-right:56px;max-height:3.9em;overflow:hidden}
+html body #dt #dti .fkd.kab.open .abd{max-height:none;overflow:visible}
+.kabb{position:absolute;right:10px;top:6px;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid #2874f0;background:#fff;color:#2874f0;font:900 italic 20px/1 Georgia,serif;cursor:pointer}
+.fkd.kab.open .kabb{background:#2874f0;color:#fff}
+.fkd.kab{position:relative}
+#dto .dot{margin-top:4px}
+</style>
+<script>
+(function(){
+var openAb="";
+function brandWord(x){var k=kSplit(x),w=String(k.c||k.n).trim().split(/[\s\-]+/)[0].toLowerCase();return w==="moto"?"motorola":w}
+function about(o){var a=document.querySelector("#dti .abd");if(!a||!o.About)return;
+ var l=kmAboutLines(o.About);if(l.length<=2&&l.join(" ").length<=90)return;
+ var box=a.parentNode,b=document.createElement("button");box.classList.add("kab");if(openAb===o.Item)box.classList.add("open");
+ b.type="button";b.className="kabb";b.textContent="i";b.setAttribute("aria-label","पूरा About पढ़ें");b.setAttribute("aria-expanded",String(openAb===o.Item));
+ b.onclick=function(e){e.stopPropagation();var on=box.classList.toggle("open");openAb=on?o.Item:"";b.setAttribute("aria-expanded",String(on))};
+ var w=document.createElement("div");w.style.position="relative";box.insertBefore(w,a);w.appendChild(a);w.appendChild(b)}
+function card(x,k){var p=x.Photos&&x.Photos[0],st=stkOf(x.Qty)==="Yes";
+ return'<div class="dgc" data-dk="'+k+'"><div class="dgh">'+(p?'<img class="dbl" aria-hidden="true" alt="" loading="lazy" src="'+esc(kth(p))+'"><img class="dmi" alt="" loading="lazy" src="'+esc(kdt(p))+'">':'<span class="dpi">📷</span>')+'</div><div class="dgn">'+esc(x.Item)+'</div><div class="dgp">'+(hasR(x)?'<span class="dgm">₹'+esc(mkStr(x))+'</span><span class="dgr">₹'+fmtN(effRate(x.Rate))+'</span>':'')+'</div><div class="dgs '+(st?'y':'n')+'">'+(st?'✔ Stock है':'Coming Soon')+'</div></div>'}
+function related(o){var cat=kSplit(o).cat,low=String(cat).toLowerCase(),br=brandWord(o),same=[],rest=[];
+ items.forEach(function(x,k){if(k===dtI||(x.Videos&&x.Videos.length)||String(kSplit(x).cat).toLowerCase()!==low)return;
+  var b=brandWord(x);(b===br?same:rest).push({x:x,k:k,b:b})});
+ rest.sort(function(a,b){return a.b<b.b?-1:a.b>b.b?1:a.k-b.k});
+ function sec(t,l){return l.length?'<div class="dot">'+esc(t)+'</div><div class="dgg">'+l.map(function(r){return card(r.x,r.k)}).join("")+'</div>':''}
+ var name=br.charAt(0).toUpperCase()+br.slice(1);
+ document.getElementById("dto").innerHTML=sec(name+" के और "+cat,same)+sec("दूसरी कंपनी के "+cat,rest)}
+var d=drawDt;drawDt=function(){var r=d.apply(this,arguments);try{var o=items[dtI];if(o){about(o);related(o)}}catch(e){console.warn(e)}return r};
 })();
 </script>
