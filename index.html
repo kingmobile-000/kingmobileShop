@@ -2711,6 +2711,8 @@ e.preventDefault()},{passive:false})})();
 
 /* ===== Back button: Buy -> Item -> List -> (Home) -> bahar. Ek Back = ek step ===== */
 function kbStep(){
+  var kl=document.getElementById("klx");if(kl&&kl.classList.contains("on")&&!kl.classList.contains("min")){document.getElementById("klc").click();return true}
+  
   var on=function(id){var e=document.getElementById(id);return !!(e&&e.classList.contains("on"))};
   var _b=document.getElementById("kmblk");if(_b){_b.remove();return true}
   _b=document.getElementById("offmsg");if(_b){_b.remove();return true}
@@ -5649,12 +5651,50 @@ var all=readAll();all.forEach(function(q){if(String(q.id)===String(id)){q.hist=h
 #klst,#klme{position:relative;z-index:2;display:flex;gap:4px;overflow-x:auto;background:#000c;color:#fff;padding:4px;font-size:12px;flex-shrink:0;align-items:center}
 .klc{flex:0 0 auto;border:1px solid #fff4;border-radius:8px;padding:3px 6px;text-align:center}.klc.on{border-color:#25d366;background:#0b3b25}.klc span{display:block}
 #klx .klc button,#klx #klme button{width:auto;border:0;background:#333;color:#fff;border-radius:6px;padding:4px 7px;margin:2px}
+#klwait{display:flex;align-items:center;gap:6px}#klwait i{width:18px;height:18px;border:3px solid #fff4;border-top-color:#ffc400;border-radius:50%;animation:klspin .8s linear infinite}@keyframes klspin{to{transform:rotate(360deg)}}
+#klx #kljoin{background:#d60000;font-weight:700;padding:9px 16px}
+#kljb{position:relative;z-index:3;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px;background:#000c;color:#fff;font-size:14px;flex-shrink:0}#kljb i{flex:0 0 auto;width:22px;height:22px;border:3px solid #fff4;border-top-color:#ffc400;border-radius:50%;animation:klspin .8s linear infinite}#klx #kljb button{width:auto;border:0;border-radius:24px;background:#d60000;color:#fff;font-weight:700;padding:10px 16px}
+#klsp{position:fixed;inset:52px 0 0;z-index:6;display:flex;background:#000}#klsp>div{flex:1 1 50%;min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid #ffc400}#klsp p{margin:0;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#fff}#klx #klsp button{width:auto;border:0;border-radius:6px;background:#333;color:#fff;padding:6px 10px}#klsp video{flex:1;min-height:0;width:100%;object-fit:contain}#klrp{flex:1;min-height:0;position:relative;overflow:hidden}#klrp .replayer-wrapper{position:absolute;top:0;left:0;transform-origin:0 0;background:#fff}#klrp iframe{border:0;pointer-events:none}#klrp .replayer-mouse,#klrp canvas.replayer-mouse-tail{display:none}
+#klgr{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0}#klgr>div{border:1px solid #ccc;border-radius:8px;padding:6px;display:flex;flex-direction:column}#klgr img{height:90px}#klsp #klsi{flex:6;padding:4px}#klsi{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:10px;background:#fff;color:#111}#klsi img{max-width:100%;max-height:150px;object-fit:contain;flex-shrink:0}.klfr{border:1px solid #ccc;border-radius:8px;padding:5px 8px}.klfr small{display:block;color:#555}
+@media(max-width:700px){#klsp{flex-direction:column}}
 #klv canvas{width:100%;height:100%;object-fit:contain}
 .klc video{display:block;width:64px;height:80px;object-fit:cover;border-radius:6px;margin:2px auto;background:#000}
 </style>
 <div id="klx" translate="no" class="notranslate"><div id="klh"><button id="klc" aria-label="बंद करें">✕</button><b>🔴 KING LIVE</b><button id="klshopb">🛍 शॉप आइटम</button><button id="klu" hidden>🔊 आवाज़</button><button id="klcam" hidden>📷 कैमरा चालू</button><button id="klL" hidden>📺 लाइव लिंक</button><button id="kla">🔑 दुकानदार</button></div>
 <div id="klv"></div><div id="kll" aria-live="polite">लोड हो रहा है…</div>
 <div id="klr"></div><div id="klf"><button id="klp" aria-label="फ़ोटो भेजें">📎</button><input type="file" id="klfile" accept="image/*" hidden><input id="klt2" maxlength="400" placeholder="मैसेज लिखें"><button id="kls">भेजें</button></div></div>
+<script>
+var RRSRC="https://cdn.jsdelivr.net/npm/rrweb@1.1.3/dist/rrweb.min.js",kmStopRec=null,kmWant=false;
+function kmRRLib(fn){if(window.rrweb)return fn();var c=document.createElement("script");c.src=RRSRC;c.onload=fn;document.head.appendChild(c)}
+function kmRec(on,sink){kmWant=on;if(!on){if(kmStopRec){kmStopRec();kmStopRec=null}return}if(kmStopRec)return;
+ kmRRLib(function(){if(!kmWant||kmStopRec)return;kmStopRec=rrweb.record({emit:sink,
+  blockSelector:'#klx,#klshop,#klback,input[type=password],[autocomplete=one-time-code],input[id*=otp i],input[id*=pass i],input[id*=cvv i],input[placeholder*=OTP i],#xlg input[maxlength="4"],#xlg input[maxlength="6"]',
+  sampling:{mousemove:false,scroll:100,input:"last"}})})}
+window.addEventListener("message",function(e){if(window.top!==window&&e.source===parent&&e.data&&"kmrec" in e.data)kmRec(e.data.kmrec,function(ev){parent.postMessage({kmrr:ev},location.protocol==="file:"?"*":location.origin)})});
+function kmViewNow(){var v={page:"लाइव स्क्रीन पर है"};try{
+ var on=function(i){var e=document.getElementById(i);return !!(e&&e.classList.contains("on"))},k=-1,x=document.getElementById("klx");
+ if(window.top!==window||(x&&x.classList.contains("min")))v.page="दुकान में आइटम देख रहा है";
+ if(on("by")){k=byI;v.page="ऑर्डर कर रहा है";v.more="मात्रा: "+byQ+" • पेमेंट: "+byP}
+ else if(on("pv")&&pIdx>=0){k=pIdx;v.page="फ़ोटो देख रहा है"}
+ else if(on("dt")){k=dtI;v.page="आइटम देख रहा है"}
+ var o=(window.items||[])[k];if(o){v.name=String(o.Item||"");v.rate=String(o.Rate||"");var p=(o.Photos&&o.Photos[0])||"";try{if(p&&typeof kth==="function")p=kth(p)}catch(e){}if(String(p).length<200000)v.img=String(p)}
+ else{var q=document.getElementById("q");if(q&&q.value.trim())v.more="खोज: "+q.value.trim()}
+ if(!v.name&&v.page==="दुकान में आइटम देख रहा है"){v.list=[];var seen={};
+  [].some.call(document.querySelectorAll("[data-i],[data-ab],[data-dk]"),function(c){var r=c.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return;
+   var h=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)),Math.max(0,Math.min(innerHeight-1,r.top+r.height/2)));if(!h||!c.contains(h))return;
+   var n=c.getAttribute("data-i")||c.getAttribute("data-ab")||c.getAttribute("data-dk"),o=(window.items||[])[n];if(!o||seen[n])return;seen[n]=1;
+   var p=(o.Photos&&o.Photos[0])||"";try{if(p&&typeof kth==="function")p=kth(p)}catch(e){}v.list.push({name:String(o.Item||""),rate:String(o.Rate||""),img:String(p).length<20000?String(p):""});return v.list.length>=6});
+  [].some.call(document.querySelectorAll("input"),function(f){if((f.type==="text"||f.type==="search")&&f.value.trim()&&f.getClientRects().length&&!f.closest("#klx,#by,#xlg,#xcf")){v.more="खोज: "+f.value.trim();return true}})}
+ var id=on("xlg")?"xlg":on("by")?"by":on("xcf")?"xcf":"";
+ if(id){if(id==="xlg")v={page:"लॉगिन कर रहा है"};if(id==="xcf")v={page:"शिकायत फ़ॉर्म भर रहा है"};v.form=[];
+  [].forEach.call(document.getElementById(id).querySelectorAll("input,textarea,select"),function(f){
+   if(/^(hidden|password|file|checkbox|radio|button|submit)$/.test(f.type)||!f.getClientRects().length)return;
+   var l=f.getAttribute("placeholder")||(f.labels&&f.labels[0]&&f.labels[0].textContent)||f.id,val=String(f.value||"");
+   if(/otp|pass|cvv|card|upi|secret|ओटीपी|पासवर्ड/i.test([l,f.id,f.name,f.autocomplete].join(" "))||(id==="xlg"&&/^\s*\d{3,8}\s*$/.test(val)))return;
+   v.form.push([String(l).trim(),val])})}
+}catch(e){}return v}
+if(window.top!==window)setInterval(function(){parent.postMessage({kmview:kmViewNow()},location.protocol==="file:"?"*":location.origin)},1000);
+</script>
 <script>
 (function(){
 var KCHAT_URL="https://script.google.com/macros/s/AKfycbzC17JWbedVDVlS2daTn5oX5xCogqO_w0n1uXrR_n1CrrObonp_vBwYXv4CFgZUmYThvQ/exec";  /* <<< यहाँ king_chat.gs का /exec लिंक पेस्ट करें */
@@ -5671,7 +5711,7 @@ var SHOP=["7800222519","9558222519"],peer=null,cam=null,lastTry=0;
 function lib(fn){if(window.Peer)return fn();var sc=el("script");sc.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";sc.onload=fn;sc.onerror=function(){vid=null;alert("लाइव वीडियो लोड नहीं हुआ, इंटरनेट जाँचें")};document.head.appendChild(sc)}
 function video(st,muted){var v=el("video");v.autoplay=true;v.playsInline=true;v.muted=muted;v.srcObject=st;$("klv").textContent="";$("klv").appendChild(v)}
 function idle(){var v=$("klv");v.textContent="";v.appendChild(el("strong","","MyKingSky.com"));v.appendChild(el("span","","हम आपके साथ हैं। यहाँ हर काम आपके लिए है।"));$("klu").hidden=true}
-function drop(){guestOff();var m=$("klme");if(m)m.remove();if(peer){peer.destroy();peer=null}}
+function drop(){guestOff();var m=$("klme");if(m)m.remove();if(peer){var p=peer,c=gc;peer=null;gc=null;if(c&&c.open){try{c.send({t:"exit"})}catch(e){}setTimeout(function(){p.destroy()},400)}else p.destroy()}}
 function live(u){u=String(u||"");if(cam||u===vid)return;drop();vid=u;var id=ytid(u);idle();
  if(u.indexOf("cam:")===0){if(Date.now()-lastTry<15000){vid=null;return}lastTry=Date.now();
   $("klv").appendChild(el("span","","वीडियो जुड़ रहा है…"));lib(function(){if(vid!==u)return;var p=peer=new Peer();
@@ -5730,7 +5770,11 @@ function sendPhoto(file){var me=user();if(!file||(!key&&!(me&&me.m)))return;var 
   URL.revokeObjectURL(u);if(!confirm(key?"यह फ़ोटो सबको दिखेगी। भेजें?":"यह फ़ोटो दुकान को भेजें?"))return;
   api({a:"send",text:$("klt2").value.trim(),img:d,m:me&&me.m,n:me&&me.n,re:re&&re.id}).then(function(j){mine[j.id]=1;hold=0;imgs[j.id]=d;$("klt2").value="";reply(null);get()},err)};
  im.onerror=function(){alert("यह फ़ोटो नहीं खुली")};im.src=u}
-$("klp").onclick=function(){$("klfile").click()};
+var picking=0;
+$("klp").onclick=function(){picking=Date.now();$("klfile").click()};
+function away(){if(!cam&&$("klx").classList.contains("on"))$("klc").click()}
+document.addEventListener("visibilitychange",function(){if(!document.hidden){picking=0;return}if(Date.now()-picking>120000)away()});
+window.addEventListener("pagehide",away);
 $("klfile").onchange=function(){sendPhoto(this.files[0]);this.value=""};
 document.addEventListener("paste",function(e){if(!$("klx").classList.contains("on"))return;var it=e.clipboardData.items;for(var i=0;i<it.length;i++)if(it[i].type.indexOf("image")===0){e.preventDefault();sendPhoto(it[i].getAsFile());return}});
 function closeShop(){var f=$("klshop");if(f)f.remove();if(back){back.remove();back=null}$("klx").classList.remove("split","min")}
@@ -5761,39 +5805,87 @@ function stageJoin(p,c){c.on("open",function(){if(!cam)return;var md=c.metadata|
   S[id]={c:c,no:no,m:m,n:String(md.n||"ग्राहक").slice(0,20)};
   var d=ac.createMediaStreamDestination();out[id]=d;mic.connect(d);onStage().forEach(function(k){S[k].g.connect(d)});
   var st=new MediaStream(cv.captureStream(20).getVideoTracks().concat(d.stream.getAudioTracks()));p.call(id,st);c.send({t:"no",no:no});strip()});
- c.on("data",function(d){if(d.t==="bye")gone(c.peer)});c.on("close",function(){leave(c.peer)})}
+ c.on("data",function(d){if(d.t==="bye")gone(c.peer);if(d.t==="exit")leave(c.peer);if(d.t==="view"&&S[c.peer])S[c.peer].view=d.v;if(d.t==="rr"&&S[c.peer])rrGot(S[c.peer],JSON.parse(d.e));if(d.t==="rrstop"&&S[c.peer]){S[c.peer].ev=null;pvs="";if(rp&&rp.x===S[c.peer])rpOff()}});
+  var pc=c.peerConnection;if(pc)pc.addEventListener("iceconnectionstatechange",function(){function bad(){return/disconnected|failed|closed/.test(pc.iceConnectionState)}if(bad())setTimeout(function(){if(bad())leave(c.peer)},6000)});c.on("close",function(){leave(c.peer)})}
 function stageCall(call){var x=S[call.peer];if(!x){call.close();return}call.answer();
  call.on("stream",function(st){if(S[call.peer]!==x||(x.st&&x.st.id===st.id))return;down(call.peer);x.st=st;x.call=call;x.v=vel(st);strip()});
  call.on("close",function(){if(x.call===call)gone(call.peer)})}
 function up(k){var x=S[k];if(!x.v){x.c.send({t:"invite"});return}if(x.on)return;if(onStage().length>=5){alert("एक साथ 6 ही दिख सकते हैं, पहले किसी को ✕ करें");return}
- x.on=true;x.g=source(x.st);x.g.gain.value=x.mute?0:1;x.g.connect(ac.destination);Object.keys(out).forEach(function(j){if(j!==k)x.g.connect(out[j])});strip()}
+ x.on=true;x.st.getAudioTracks().forEach(function(t){t.enabled=!x.mute});x.g=source(x.st);x.g.gain.value=x.mute?0:1;x.g.connect(ac.destination);Object.keys(out).forEach(function(j){if(j!==k)x.g.connect(out[j])});strip()}
 function down(k){var x=S[k];if(!x||!x.on)return;x.g.disconnect();x.on=false;if(full===k)full=null;strip()}
 function gone(k){var x=S[k];if(!x||!x.v)return;down(k);x.v=x.st=null;try{x.call.close()}catch(e){}strip()}
 function leave(k){if(!S[k])return;gone(k);if(out[k])delete out[k];try{S[k].c.close()}catch(e){}delete S[k];strip()}
 function invite(k){var x=S[k];if(onStage().length>=5){alert("एक साथ 6 ही दिख सकते हैं, पहले किसी को ✕ करें");return}x.invited=true;x.c.send({t:"invite"})}
 function strip(){if(!cam)return;var s=box_("klst");s.textContent="";
  function chip(t,cls){var d=el("div","klc "+(cls||""));d.appendChild(el("span","",t));s.appendChild(d);return d}
- var h=chip("दुकान • जुड़े: "+Object.keys(S).length,"on");act(h,mic.gain.value?"🎤":"🔇",function(){mic.gain.value=mic.gain.value?0:1;strip()});act(h,"⛶",function(){full=full==="host"?null:"host"});
+ var h=chip("दुकान • जुड़े: "+Object.keys(S).length,"on");act(h,mic.gain.value?"🎤 मेरी आवाज़":"🔇 मेरी आवाज़ बंद",function(){mic.gain.value=mic.gain.value?0:1;strip()});act(h,"⛶",function(){full=full==="host"?null:"host"});
  act(h,"✕ सब",function(){full=null;onStage().forEach(down)});act(h,"🔓",function(){var m=prompt("किस नंबर का लॉक खोलें?");if(m)api({a:"unlock",m:m}).then(function(){alert("खुल गया")},err)});
  Object.keys(S).sort(function(a,b){return S[a].no-S[b].no}).forEach(function(k){var x=S[k],d=chip(x.no+". "+x.n,x.on?"on":"");
-  if(x.v){d.appendChild(x.v);x.v.play().catch(function(){})}
+  if(x.v){d.appendChild(x.v);x.v.play().catch(function(){});x.v.onclick=function(){help=k;shopView()}}
   d.appendChild(el("small","",x.m.charAt(0)==="1"?"बिना लॉगिन":x.m));
   d.ondblclick=function(){if(x.on)full=full===k?null:k;else up(k)};
-  act(d,x.mute?"🔇 माइक बंद":"🎤 माइक",function(){x.mute=!x.mute;if(x.on)x.g.gain.value=x.mute?0:1;strip()});
+  act(d,x.mute?"🔇 इसकी आवाज़ बंद":"🔊 इसकी आवाज़",function(){x.mute=!x.mute;if(x.st)x.st.getAudioTracks().forEach(function(t){t.enabled=!x.mute});if(x.on)x.g.gain.value=x.mute?0:1;strip()});
   if(x.on){act(d,"⛶",function(){full=full===k?null:k});act(d,"✕",function(){down(k)})}
   else act(d,x.v?"⬆ स्क्रीन":"📹 बुलाएँ",function(){up(k)});
   act(d,"⛔ ब्लॉक",function(){if(!x.m){alert("इस ग्राहक का नंबर नहीं मिला");return}if(!confirm(x.m+" को ब्लॉक करें? कैमरा, माइक और चैट सब बंद होंगे"))return;down(k);x.mute=true;api({a:"lock",m:x.m}).then(function(){x.c.send({t:"lock"});setTimeout(function(){leave(k)},500)},err)})})}
 /* ग्राहक की तरफ़ */
 var gc=null,asked=false;
 function guestOff(){if(hc){try{hc.call.close()}catch(e){}hc.st.getTracks().forEach(function(t){t.stop()});hc=null;try{gc.send({t:"bye"})}catch(e){}}var s=$("klme");if(s)s.querySelectorAll("button").forEach(function(b){b.remove()})}
-function askCam(p,hostId){if(hc||!navigator.mediaDevices||!confirm("लाइव पर अपना वीडियो दिखाएँ? दुकान आपको देख सकेगी और बुलाने पर सब देख-सुन सकेंगे।"))return;
- navigator.mediaDevices.getUserMedia({video:{width:{ideal:320},facingMode:"user"},audio:{echoCancellation:true}}).then(function(st){if(peer!==p){st.getTracks().forEach(function(t){t.stop()});return}
-  hc={st:st,call:p.call(hostId,st)};var b=box_("klme");
-  act(b,"🎤 माइक",function(){var t=st.getAudioTracks()[0];t.enabled=!t.enabled;this.textContent=t.enabled?"🎤 माइक":"🔇 बंद"});act(b,"✕ वीडियो बंद",guestOff)},function(){alert("कैमरा और माइक की अनुमति नहीं मिली")})}
+var want=false,asking=false,hp=null,hid="",shown="";
+function askCam(){var p=hp;if(hc||asking)return;
+ if(!navigator.mediaDevices){want=false;alert("इस जगह कैमरा नहीं खुल सकता। वेबसाइट को Chrome में खोलें (https)");return}
+ asking=true;navigator.mediaDevices.getUserMedia({video:{width:{ideal:320},facingMode:"user"},audio:{echoCancellation:true}}).then(function(st){asking=false;
+  if(!want||peer!==p||!p){st.getTracks().forEach(function(t){t.stop()});return}
+  hc={st:st,call:p.call(hid,st),t:Date.now()}},function(){asking=false;want=false;alert("कैमरा और माइक की अनुमति नहीं मिली")})}
+function joinBar(m){var o=$("kljb");if(m===shown&&(o||!m))return;shown=m;if(o)o.remove();if(!m)return;
+ var b=box_("kljb");if(m==="btn"){act(b,"🔴 लाइव जुड़ें (कनेक्ट करें)",function(){want=true;joinUI()});return}
+ b.appendChild(el("i"));b.appendChild(el("span","",m));act(b,"✕ रोकें",function(){want=false;guestOff();joinUI()})}
+function joinUI(){if(!$("klx").classList.contains("on")||cam||isShop()){want=false;joinBar("");return}
+ if(hc&&!hc.ready){var pc=hc.call.peerConnection,x=pc&&(pc.connectionState||pc.iceConnectionState);
+  if(x==="connected"||x==="completed"){hc.ready=1;want=false;var st=hc.st,b=box_("klme");
+   act(b,"🎤 माइक",function(){var a=st.getAudioTracks()[0];a.enabled=!a.enabled;this.textContent=a.enabled?"🎤 माइक":"🔇 बंद"});
+   act(b,"✕ वीडियो बंद",function(){guestOff();joinUI()})}
+  else if(Date.now()-hc.t>20000)guestOff()}
+ if(hc&&hc.ready){joinBar("");return}
+ if(!want){joinBar("btn");return}
+ var up_=peer&&hp===peer&&gc&&gc.open;
+ joinBar(up_||String(vid).indexOf("cam:")===0?"अभी कनेक्ट हो रहा है…":"कनेक्ट हो रहा है… दुकान के लाइव आने का इंतज़ार है");
+ if(up_)askCam()}
+setInterval(joinUI,500);
+/* ग्राहक क्या देख रहा है - दुकान को */
+var fv=null,shr=null;
+function rrSend(ev){if(shr&&hc&&hc.ok&&gc&&gc.open)gc.send({t:"rr",e:JSON.stringify(ev)})}
+function share(on){var f=$("klshop"),t=on?(f?"f":"t"):null;if(t===shr)return;
+ if(shr==="t")kmRec(false);if(shr==="f"&&f)f.contentWindow.postMessage({kmrec:false},"*");
+ shr=t;if(t==="t")kmRec(true,rrSend);if(t==="f")f.contentWindow.postMessage({kmrec:true},"*");if(!t&&gc&&gc.open)gc.send({t:"rrstop"})}
+window.addEventListener("message",function(e){var f=$("klshop");if(f&&e.source===f.contentWindow&&e.data&&e.data.kmrr)rrSend(e.data.kmrr)});window.addEventListener("message",function(e){var f=$("klshop");if(f&&e.source===f.contentWindow&&e.data&&e.data.kmview)fv=e.data.kmview});
+setInterval(function(){if(!cam){if(!hc||!hc.ready||!gc||!gc.open){if(shr)share(false);return}var v=$("klshop")&&fv?fv:kmViewNow();v=JSON.parse(JSON.stringify(v));var inShop=v.page!=="लाइव स्क्रीन पर है";if(inShop&&hc.ok===undefined)hc.ok=confirm("दुकान को अपनी ऐप की स्क्रीन लाइव दिखाएँ? आप जो देखेंगे और भरेंगे (नाम, मोबाइल, पता) वह दुकान को दिखेगा, ताकि वह मदद कर सके।");if(!hc||!gc)return;if(!hc.ok)delete v.form;share(!!(inShop&&hc.ok));var j=JSON.stringify(v);if(j!==hc.lv){hc.lv=j;gc.send({t:"view",v:v})}return}shopView()},1000);
+var help=null,pvs="",spk="",rp=null;
+function rrGot(x,e){if(e.type===4){x.ev=[];if(rp&&rp.x===x)rpOff()}if(!x.ev)return;x.ev.push(e);if(x.ev.length>4000){x.ev=null;return}
+ if(e.type===4||(e.type===3&&e.data.source===4))x.size=e.data;if(rp&&rp.x===x){rp.r.addEvent(e);rpFit()}}
+function rpOff(){if(!rp)return;try{rp.r.pause()}catch(e){}rp.box.remove();rp=null}
+function rpFit(){if(!rp)return;var z=rp.x.size,w=rp.box.querySelector(".replayer-wrapper");if(!z||!w||!z.width)return;var k=Math.min(rp.box.clientWidth/z.width,rp.box.clientHeight/z.height);w.style.transform="scale("+k+")";w.style.left=Math.max(0,(rp.box.clientWidth-z.width*k)/2)+"px"}
+function rpShow(x,d){if(rp&&(rp.x!==x||!d.contains(rp.box)))rpOff();if(rp){rpFit();return true}
+ if(!x.ev||x.ev.length<2||!x.ev.some(function(e){return e.type===2}))return false;
+ if(!window.rrweb){kmRRLib(function(){pvs=""});return false}
+ d.textContent="";var box=el("div");box.id="klrp";d.appendChild(box);var r=new rrweb.Replayer(x.ev.slice(),{root:box,liveMode:true,mouseTail:false});r.startLive(x.ev[x.ev.length-1].timestamp);rp={x:x,r:r,box:box};rpFit();return true}
+function shopView(){if(cam)Object.keys(S).forEach(function(q){var y=S[q],in_=!!(y.view&&y.view.page!=="लाइव स्क्रीन पर है");if(in_&&!y.was&&y.v&&!help)help=q;if(y.v)y.was=in_});
+ var k=help||(full!=="host"?full:null),x=k&&S[k],o=$("klsp");
+ if(!cam||!x||!x.v){help=null;spk="";rpOff();if(o)o.remove();return}
+ var key_=k+x.st.id+x.on;
+ if(!o||key_!==spk){if(o)o.remove();spk=key_;pvs="";o=el("div");o.id="klsp";var a=el("div"),b=el("div");
+  var h=el("p","",x.no+". "+x.n);act(h,"✕ बंद",function(){help=null;full=null;shopView()});if(!x.on)act(h,"⬆ स्क्रीन पर लें (आवाज़ सुनें)",function(){up(k);shopView()});
+  var i=el("div");i.id="klsi";a.appendChild(h);a.appendChild(vel(x.st));a.appendChild(i);b.appendChild(el("p","","आप (दुकान)"));b.appendChild(vel(cam));o.appendChild(a);o.appendChild(b);$("klx").appendChild(o)}
+ var d0=$("klsi");if(rpShow(x,d0))return;var v=x.view||{page:"लाइव स्क्रीन पर है"},j=JSON.stringify(v);if(j===pvs)return;pvs=j;var d=$("klsi");d.textContent="";
+ d.appendChild(el("b","",String(v.page||"")));
+ if(/^(https?:|data:image)/.test(v.img||"")){var m=el("img");m.alt="";m.src=v.img;d.appendChild(m)}
+ [v.name,v.rate?"₹"+v.rate:"",v.more].forEach(function(t){if(t)d.appendChild(el("span","",String(t).slice(0,120)))});
+ if(v.list&&v.list.length){var g=el("div");g.id="klgr";v.list.slice(0,6).forEach(function(it){var c=el("div");if(/^(https?:|data:image)/.test(it.img||"")){var m=el("img");m.alt="";m.src=it.img;c.appendChild(m)}c.appendChild(el("small","",String(it.name).slice(0,60)));c.appendChild(el("b","",it.rate?"₹"+it.rate:""));g.appendChild(c)});d.appendChild(g)}
+ (v.form||[]).slice(0,20).forEach(function(r){var q=el("div","klfr");q.appendChild(el("small","",String(r[0]).slice(0,60)));q.appendChild(el("b","",String(r[1]||"— खाली").slice(0,200)));d.appendChild(q)})}
 function guestData(p,hostId,d){var u=user()||{};
- if(d.t==="no"){var b=box_("klme");b.textContent="आपका लाइव नंबर: "+d.no+(u.m&&!u.g?" • "+u.m:"");if(!asked){asked=true;askCam(p,hostId)}else if(!hc)act(b,"📹 मेरा वीडियो",function(){askCam(p,hostId)})}
+ if(d.t==="no"){var b=box_("klme");b.textContent="आपका लाइव नंबर: "+d.no+(u.m&&!u.g?" • "+u.m:"");b.appendChild(el("small",""," (वीडियो जुड़ने पर दुकान देख सकती है कि आप कौन सा आइटम देख रहे हैं)"));hp=p;hid=hostId}
  if(d.t==="lock")locked();
- if(d.t==="invite"){if(hc)return;askCam(p,hostId)}}
+ if(d.t==="invite"){hp=p;hid=hostId;joinUI()}}
 function locked(){$("klc").click();alert("दुकान ने आपकी लाइव चैट लॉक कर दी है")}
 var b=el("button","","🔴 LIVE देखें और बात करें");b.id="klBtn";b.type="button";
 if(window.top!==window)b.style.display="none";var ban=$("mkBan");if(ban)ban.parentNode.parentNode.insertBefore(b,ban.parentNode.nextSibling);else document.body.appendChild(b);
