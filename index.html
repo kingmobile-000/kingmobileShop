@@ -5659,7 +5659,10 @@ var all=readAll();all.forEach(function(q){if(String(q.id)===String(id)){q.hist=h
 var KCHAT_URL="https://script.google.com/macros/s/AKfycbzC17JWbedVDVlS2daTn5oX5xCogqO_w0n1uXrR_n1CrrObonp_vBwYXv4CFgZUmYThvQ/exec";  /* <<< यहाँ king_chat.gs का /exec लिंक पेस्ट करें */
 var $=function(i){return document.getElementById(i)},key="",re=null,list=[],timer,last="",vid="",busy=false,mine={};
 try{mine=JSON.parse(localStorage.getItem("kl_mine")||"{}")}catch(e){}
-function user(){try{return JSON.parse(localStorage.getItem("kms_user")||"null")}catch(e){return null}}
+var NEED_LOGIN=false,gid="";  /* बाद में लॉगिन ज़रूरी करना हो तो false को true करें */
+function user(){var u=null;try{u=JSON.parse(localStorage.getItem("kms_user")||"null")}catch(e){}if((u&&u.m)||NEED_LOGIN)return u;
+ if(!gid){try{gid=localStorage.getItem("kl_guest")||""}catch(e){}if(!gid){gid="1"+String(Math.floor(Math.random()*1e9)+1e9).slice(1);try{localStorage.setItem("kl_guest",gid)}catch(e){}}}
+ return{m:gid,n:"मेहमान "+gid.slice(-4),g:1}}
 function api(o){o.key=key;return fetch(KCHAT_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j})}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function ytid(s){var m=String(s).match(/(?:v=|youtu\.be\/|live\/|embed\/)([\w-]{11})/);return m?m[1]:""}
@@ -5768,7 +5771,7 @@ function strip(){if(!cam)return;var s=box_("klst");s.textContent="";
  function chip(t,cls){var d=el("div","klc "+(cls||""));d.appendChild(el("span","",t));s.appendChild(d);return d}
  var h=chip("दुकान","on");act(h,mic.gain.value?"🎤":"🔇",function(){mic.gain.value=mic.gain.value?0:1;strip()});act(h,"⛶",function(){full=full==="host"?null:"host"});
  act(h,"✕ सब",function(){full=null;onStage().forEach(kick)});act(h,"🔓",function(){var m=prompt("किस नंबर का लॉक खोलें?");if(m)api({a:"unlock",m:m}).then(function(){alert("खुल गया")},err)});
- Object.keys(S).sort(function(a,b){return S[a].no-S[b].no}).forEach(function(k){var x=S[k],d=chip(x.no+". "+x.n+" "+x.m,x.v?"on":"");
+ Object.keys(S).sort(function(a,b){return S[a].no-S[b].no}).forEach(function(k){var x=S[k],d=chip(x.no+". "+x.n+" "+(x.m.charAt(0)==="1"?"(बिना लॉगिन)":x.m),x.v?"on":"");
   d.ondblclick=function(){if(x.v)full=full===k?null:k;else invite(k)};
   act(d,x.mute?"🔇 माइक बंद":"🎤 माइक",function(){x.mute=!x.mute;if(x.v)x.g.gain.value=x.mute?0:1;strip()});
   if(x.v){act(d,"⛶",function(){full=full===k?null:k});act(d,"✕",function(){kick(k)})}
@@ -5777,7 +5780,7 @@ function strip(){if(!cam)return;var s=box_("klst");s.textContent="";
 /* ग्राहक की तरफ़ */
 function guestOff(){if(hc){try{hc.call.close()}catch(e){}hc.st.getTracks().forEach(function(t){t.stop()});hc=null}var s=$("klme");if(s)s.querySelectorAll("button").forEach(function(b){b.remove()})}
 function guestData(p,hostId,d){var u=user()||{};
- if(d.t==="no"){myId="आपका लाइव नंबर: "+d.no+(u.m?" • "+u.m:"");var b=box_("klme");b.textContent=myId}
+ if(d.t==="no"){myId="आपका लाइव नंबर: "+d.no+(u.m&&!u.g?" • "+u.m:"");var b=box_("klme");b.textContent=myId}
  if(d.t==="off")guestOff();
  if(d.t==="lock")locked();
  if(d.t==="invite"&&!hc&&confirm("दुकान आपको लाइव पर बुला रही है। आपका कैमरा और आवाज़ सबको दिखेगी। चालू करें?"))
