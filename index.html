@@ -1983,6 +1983,24 @@ function hpFlag(o){return(o&&((o.Photos&&o.Photos.length)||(o.Videos&&o.Videos.l
 function kSq(x){return nrm(x).replace(/[^a-z0-9\u0900-\u097f]/g,"")}
 function kEd(a,b,m){if(Math.abs(a.length-b.length)>m)return m+1;var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var c=[i],mn=i,v;for(j=1;j<=b.length;j++){v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));c[j]=v;if(v<mn)mn=v}if(mn>m)return m+1;p=c}return p[b.length]}
 function kModelRank(full,t,wantAlias){try{var q=kSq(t);if(q.length<4)return wantAlias?null:9;var P=nameParts(full),k=q.length>=8?2:1,best=9,pick=null;P.ps.forEach(function(a){var s=kSq(a),s2=kSq(nrm(a).replace(/^\S+\s+/,"")),r=9;if(s===q||(s2&&s2===q))r=0;else if(kEd(q,s,k)<=k||(s2&&kEd(q,s2,k)<=k))r=1;if(r<best){best=r;pick=a}});return wantAlias?(best<9?pick:null):best}catch(e){return wantAlias?null:9}}
+/* मॉडल + सामान का पहला अक्षर (जैसे "vivo y21 g") → उसी मॉडल का वही सामान सबसे ऊपर */
+var KTY=[["glass","tempered","guard","ग्लास","गिलास","शीशा","सीसा"],["combo","folder","display","कॉम्बो","कोम्बो","काम्बो","फोल्डर","डिस्प्ले"],["battery","बैटरी","बेटरी"],["cover","कवर"],["charger","charging","चार्जर","चार्जिंग"],["mobile","phone","मोबाइल","फोन","फ़ोन"],["panel","पैनल"],["speaker","स्पीकर"],["mic","माइक"]];
+function kTyW(x){return nrm(x).split(/[^a-z0-9\u0900-\u097f]+/).filter(Boolean)}
+function kTyG(w){var g=[];KTY.forEach(function(a,i){if(a.some(function(k){return k.indexOf(w)===0}))g.push(i)});return g}
+function kTypeSort(order,t){var q=kTyW(t),num=q.filter(function(w){return /\d/.test(w)&&!/^[2-6]g$/.test(w)});if(!num.length)return order;
+ var last=0;q.forEach(function(w,i){if(num.indexOf(w)>=0)last=i});
+ var want=[],model=[];q.forEach(function(w,i){var g=/\d/.test(w)?[]:kTyG(w);if(g.length&&(i>last||w.length>=3))want=want.concat(g);else model.push(w)});
+ if(!want.length)return order;
+ function key(i){var o=items[i],ws=kTyW(o.Item),c=kTyW(catLabel(o));
+  var has=function(a){return a.some(function(w){return want.some(function(g){return KTY[g].indexOf(w)>=0})})};
+  var known=c.some(function(w){return KTY.some(function(a){return a.indexOf(w)>=0})});
+  var ty=known?has(c):has(ws);
+  var lat=model.every(function(m){return !/^[a-z0-9]+$/.test(m)||ws.some(function(w){return w.indexOf(m)===0})});
+  var ex=lat&&num.every(function(n){return ws.indexOf(n)>=0}),near=lat&&num.every(function(n){return ws.some(function(w){return w.indexOf(n)===0})});
+  return ex&&ty?0:near&&ty?1:ex?2:near?3:4}
+ var seen={};order.forEach(function(x){seen[x[0]]=1;(x.vars||[]).forEach(function(j){seen[j]=1})});
+ items.forEach(function(o,i){if(!seen[i]&&key(i)<2)order.push([i,6])});
+ return order.map(function(x,n){return{x:x,n:n,k:Math.min.apply(null,(x.vars||[x[0]]).map(key))}}).sort(function(a,b){return a.k-b.k||a.n-b.n}).map(function(y){return y.x})}
 function render(){
 document.getElementById("stc").textContent="कुल: "+items.length+" आइटम · फोटो "+items.filter(function(o){return o.Photos&&o.Photos.length}).length+"/"+items.length;
 var t=kfixQ(document.getElementById("q").value.trim().toLowerCase()),h="";document.body.classList.toggle("srch",!!t);
@@ -2009,6 +2027,7 @@ order=_go;
 if(order.some(function(x){return x.gs})){var _o2=[],_q2=order.slice(),_c2=0;while(_q2.length){var _x=_q2.shift();if(_x.gs&&_c2===1){var _f=-1;for(var _k=0;_k<_q2.length;_k++)if(_q2[_k].sg&&!_q2[_k].gs){_f=_k;break}if(_f>=0)_o2.push(_q2.splice(_f,1)[0]);_c2=0}_o2.push(_x);_c2=_x.gs?1:(_c2+1)%2}order=_o2}
 if(window.fbFirst){try{order=window.fbFirst(order,t)}catch(_e){}}
 if(window.kCbSink){try{order=window.kCbSink(order,t)}catch(_e){}}
+if(t){try{order=kTypeSort(order,t)}catch(_e){}}
 var CARDS=[];
 order.forEach(function(x){var i=x[0],o=items[i];
 var sk="SKU: "+esc(o.SKU!==undefined&&o.SKU!==null&&o.SKU!==""?o.SKU:0);
