@@ -7639,3 +7639,42 @@ function related(o){var cat=kSplit(o).cat,low=String(cat).toLowerCase(),br=brand
 var d=drawDt;drawDt=function(){var r=d.apply(this,arguments);try{var o=items[dtI];if(o){about(o);related(o)}}catch(e){console.warn(e)}return r};
 })();
 </script>
+
+<!-- नया: हुसैनगंज से दूरी (km) वाला बॉक्स, 10 km की सीमा -->
+<style>#kmfar{margin-top:10px;border:2px solid transparent;border-radius:10px}#kmfar .kmfar-l{font-size:14px;font-weight:700;line-height:1.35}#kmfar .kmfar-l small{display:block;font-size:12px;font-weight:400;opacity:.75;margin-bottom:3px}#kmfar .kmfar-s{color:#dc2626;font-size:18px}#kmfar.bad{border-color:#dc2626;background:#fee2e2;padding:8px}#kmfar.bad .kmfar-l{color:#b91c1c}#byaddr #kmfar.bad #bykm{outline:0!important;border:3px solid #dc2626!important;background:#fff5f5!important;box-shadow:0 0 0 4px rgba(220,38,38,.25)!important}#byaddr #bykm{margin-top:0;width:100%;box-sizing:border-box}#kmfar-msg{display:none;margin-top:8px;padding:12px;border:2px solid #dc2626;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:14px;font-weight:700;line-height:1.55}#kmfar-msg b{display:block;font-size:16px;margin-bottom:4px}</style>
+<script id="kmfar-js">
+(function(){
+function $(i){return document.getElementById(i)}
+var pin=$("byp");if(!pin||$("bykm"))return;
+var box=document.createElement("div");box.id="kmfar";
+box.innerHTML='<div class="kmfar-l">हुसैनगंज से आपका गाँव कितने किलोमीटर दूर है? <span class="kmfar-s">*</span><small>Distance of your village from Husainganj (km)</small></div><input id="bykm" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="जैसे 2, 3, 5 (1 से 10 तक)"><div id="kmfar-msg" role="alert"></div>';
+(pin.closest(".row")||pin).insertAdjacentElement("afterend",box);
+var inp=$("bykm"),msg=$("kmfar-msg");
+var FAR='<b>🚫 यह दूरी बहुत ज़्यादा है</b>किंग मोबाइल में इतनी दूरी के लिए अभी परमिशन नहीं है। आप 10 किलोमीटर की रेंज में हों, तभी ऑर्डर कर सकते हैं और किंग मोबाइल शॉप से यह लाभ उठा सकते हैं।';
+function show(t){msg.innerHTML=t;msg.style.display=t?"block":"none";box.classList.toggle("bad",!!t);inp.setAttribute("aria-invalid",t?"true":"false")}
+function problem(){var v=inp.value;
+ if(!v)return"<b>⚠ किलोमीटर यहाँ डालिए</b>यह भरना ज़रूरी है, तभी ऑर्डर आगे बढ़ेगा। हुसैनगंज से आपका गाँव कितने किलोमीटर दूर है, 1 से 10 के बीच लिखिए।";
+ if(+v>10)return FAR;
+ if(+v<1)return"<b>⚠ सही दूरी भरिए</b>1 से 10 के बीच लिखिए। 1 किलोमीटर से कम हो तो 1 लिखिए।";
+ return""}
+inp.addEventListener("input",function(){
+ inp.value=inp.value.replace(/[०-९]/g,function(d){return"०१२३४५६७८९".indexOf(d)}).replace(/\D/g,"");
+ show(inp.value?problem():"")});
+/* ऑर्डर / लोन / पेमेंट बटन पर जाँच */
+window.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;
+ if(t.closest(".kadc,#kaddel,[id^=kadchg_]")){inp.value="";show("");return}
+ if(!t.closest("#bysend,#bylone,#by .pyb,#bpCash .pyb,#bpUPI .pyb"))return;
+ if(document.body.classList.contains("kmrep")||!$("byaddr").offsetParent)return;
+ /* गाँव/पिन खाली हो तो पहले वाली पुरानी जाँच ही चले */
+ var v=window.kvmC?kvmC():$("byc").value.trim();
+ if(!v||pin.value.replace(/\D/g,"").length!==6)return;
+ var p=problem();if(!p)return;
+ e.preventDefault();e.stopImmediatePropagation();show(p);
+ /* फ़ोन का कीबोर्ड खुले, इसलिए focus इसी टैप के अंदर */
+ inp.focus({preventScroll:true});box.scrollIntoView({block:"center",behavior:"smooth"});
+ /* कीबोर्ड खुलने पर स्क्रीन छोटी होती है, तब दोबारा बीच में लाएँ */
+ setTimeout(function(){if(document.activeElement===inp)box.scrollIntoView({block:"center",behavior:"smooth"})},450)},true);
+/* नया ऑर्डर खुलने पर बॉक्स खाली */
+var ob=window.openBuy;if(ob)window.openBuy=function(){inp.value="";show("");return ob.apply(this,arguments)};
+})();
+</script>
