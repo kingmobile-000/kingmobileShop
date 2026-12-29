@@ -6026,7 +6026,8 @@ function post(body){return fetch(CARD_URL,{method:"POST",headers:{"Content-Type"
 var pic=new Image();
 function draw(cv,o){var x=cv.getContext("2d");x.drawImage(pic,0,0);x.fillStyle="#140e02";x.textBaseline="alphabetic";
  function put(t,px,py,w,size,mid){x.font="700 "+size+"px system-ui,sans-serif";x.textAlign=mid?"center":"left";x.fillText(t,px-252,py-100,w)}
- var d=o.d||today();put(o.n||"",782,446,285,28);put(o.c||"",782,491,285,28);put(o.m||"",740,536,330,28);
+ var d=o.d||today();if(o.no){x.fillStyle="#ffdf85";x.textAlign="center";x.font="700 16px system-ui,sans-serif";x.fillText("CARD NO.",800,232,95);x.font="900 32px system-ui,sans-serif";x.fillText(String(o.no),800,267,95);x.fillStyle="#140e02"}
+ put(o.n||"",782,446,285,28);put(o.c||"",782,491,285,28);put(o.m||"",740,536,330,28);
  put(d[0],349,645,70,22,1);put(d[1],440,645,72,22,1);
  [["d",642],["b",826],["g",1009]].forEach(function(p){var r=price(o.c,o.m,p[0]);x.fillStyle="#ffdf85";if(r)r=String(Math.max(0,Math.round((+r-(+disc()[p[0]]||0))*100)/100));put(r||"—",p[1],637,100,28,1)})}
 var INP="width:100%;box-sizing:border-box;margin:0 0 10px;padding:12px;font-size:16px;border-radius:10px;border:1.5px solid #c9a23a;background:#fff;color:#111";
@@ -6063,11 +6064,11 @@ window.kmGold=function(){var u=user();if(!u||!u.m){if(typeof openLogin==="functi
    if(typeof kotp!=="function"){m.textContent="⚠ OTP अभी उपलब्ध नहीं है";return}var box=$q("[data-otp]");m.textContent="";
    kotp({box:box,mobile:u.m,pre:'<div style="padding:12px">',post:"</div>",bc:"xbtn",gc:"xbtn",cid:"kgcl",onCancel:function(){box.innerHTML=""},onOk:function(tk){box.innerHTML="";if(tk&&typeof setUser==="function"){u.t=tk;setUser(u)}body.token=tk;
    m.textContent="सेव हो रहा है…";post(body).then(function(r){if(!r.ok||!r.gc){m.textContent="⚠ "+(r.gc?r.error:"Apps Script में नया कोड अभी Deploy नहीं हुआ");return}setDisc(r.disc);view(false);$q("[data-msg]").textContent="✅ छूट सब कार्ड पर लागू हो गई"}).catch(function(){m.textContent="⚠ नेटवर्क दिक्कत, दोबारा कोशिश कीजिए"})}});box.scrollIntoView()}}
- function push(){if(!CARD_URL||!o.sync)return;post({action:"gccard",mobile:u.m,n:o.n,c:o.c,m:o.m,d:o.d}).then(function(r){if(r.ok&&r.gc){delete o.sync;save(o)}}).catch(function(){})}
+ function push(){if(!CARD_URL||!o.sync)return;post({action:"gccard",mobile:u.m,n:o.n,c:o.c,m:o.m,d:o.d}).then(function(r){if(r.ok&&r.gc){delete o.sync;if(r.no)o.no=r.no;save(o);paint()}}).catch(function(){})}
  pic.onload=paint;if(!pic.src)pic.src=IMG;
  view(!o.s);push();
  if(CARD_URL)fetch(CARD_URL+"?gc=1&mobile="+encodeURIComponent(u.m)+"&t="+Date.now()).then(function(r){return r.json()}).then(function(r){if(!r.ok||!r.gc||!w.isConnected)return;setDisc(r.disc);
-  if(!own&&r.card){if(!o.s&&!o.sync){o=r.card;o.s=1;save(o);view(false)}else{o.d=r.card.d;save(o);paint()}}else paint()}).catch(function(){})}})();
+  if(!own&&r.card){if(!o.s&&!o.sync){o=r.card;o.s=1;save(o);view(false)}else{o.d=r.card.d;o.no=r.card.no;save(o);paint()}}else paint()}).catch(function(){})}})();
 </script>
 </body>
 </html>
