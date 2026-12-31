@@ -5721,7 +5721,10 @@ function locate(ok,bad,prog){
 /* लोकेशन से लिखा हुआ पता (OpenStreetMap), न मिले तो खाली */
 function addr(p,cb){var d=false,f=function(a){if(!d){d=true;cb(a)}};setTimeout(function(){f("")},6000);
  fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=hi&lat="+p.la+"&lon="+p.ln).then(function(r){return r.json()}).then(function(j){f((j&&j.display_name)||"")}).catch(function(){f("")})}
-function note(p){return "सटीकता लगभग "+p.ac+" मीटर"+(p.ac>100?" (कमज़ोर है, खुली जगह में दोबारा दबाइए)":"")}
+/* किंग मोबाइल शॉप से सीधी दूरी (km) */
+function kmFromShop(la,ln){var S=[26.00243,80.937426],r=Math.PI/180,h=Math.pow(Math.sin((la-S[0])*r/2),2)+Math.cos(S[0]*r)*Math.cos(la*r)*Math.pow(Math.sin((ln-S[1])*r/2),2);return 12742*Math.asin(Math.sqrt(h))}
+function fillKm(p){var i=document.getElementById("bykm"),d=kmFromShop(p.la,p.ln);if(i){i.value=Math.max(1,Math.round(d));i.dispatchEvent(new Event("input",{bubbles:true}))}}
+function note(p){return "दुकान से सीधी दूरी "+kmFromShop(p.la,p.ln).toFixed(1)+" km। सटीकता लगभग "+p.ac+" मीटर"+(p.ac>100?" (कमज़ोर है, खुली जगह में दोबारा दबाइए)":"")}
 
 function row(v){return '<div class="kmlrow"><input readonly aria-label="लोकेशन लिंक" value="'+v+'"><button type="button" onclick="kmLoc.copy(this)">कॉपी</button></div>'}
 function box(){return document.getElementById("kmlink")}
@@ -5733,7 +5736,7 @@ window.kmLoc={
   if(navigator.clipboard)navigator.clipboard.writeText(i.value).then(done,old);else old()},
  book:function(btn){
   var m=document.getElementById("kmlocmsg");if(pt&&box()&&box().value===url(pt))box().value="";pt=null;btn.disabled=true;m.textContent="⏳ लोकेशन ली जा रही है…";
-  locate(function(p){pt=p;if(box())box().value=url(p);btn.disabled=false;btn.textContent="🔄 लोकेशन दोबारा लें";m.textContent="✅ लोकेशन जुड़ गई। "+note(p);check(m,p);
+  locate(function(p){pt=p;if(box())box().value=url(p);fillKm(p);btn.disabled=false;btn.textContent="🔄 लोकेशन दोबारा लें";m.textContent="✅ लोकेशन जुड़ गई। "+note(p);check(m,p);
     addr(p,function(a){p.a=a;if(a&&pt===p){m.textContent="✅ लोकेशन जुड़ गई। "+note(p)+"। लगभग पता: "+a;check(m,p)}})},
    function(e){btn.disabled=false;m.textContent="⚠ "+e+"। बिना लोकेशन के भी ऑर्डर बुक हो जाएगा।"},function(x){m.textContent=x});
  },
@@ -5741,6 +5744,7 @@ window.kmLoc={
   var v=box()?mapLink(box().value):"",fresh=pt&&Date.now()-pt.t<600000;
   if(fresh&&!v)v=url(pt);
   if(v&&o.delivery==="घर"){o.address=clean(o.address)+" 📍 "+v;if(fresh&&v===url(pt))o.hist={loc:pt}}
+  var k=document.getElementById("bykm");if(o.delivery==="घर"&&k&&k.value&&String(o.note||"").indexOf(" km")<0)o.note=(o.note?o.note+" | ":"")+"दूरी "+k.value+" km";
   if(box())box().value="";
   pt=null;var m=document.getElementById("kmlocmsg");if(m){m.textContent="लोकेशन न दें तब भी ऑर्डर बुक होगा।";var b=m.parentNode.querySelector("button");b.textContent="📍 मेरी लाइव लोकेशन जोड़ें (ज़रूरी नहीं)"}
  }
