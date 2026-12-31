@@ -1238,13 +1238,13 @@ body.nh #rcw{display:none!important}
 <div class="bysec"><div class="byh">आपकी जानकारी</div>
 <input autocomplete="name" id="byn" placeholder="आपका पूरा नाम *" type="text"/>
 <input autocomplete="tel" id="bym" inputmode="numeric" maxlength="14" placeholder="मोबाइल नंबर * (10 अंक)" type="text"/></div>
-<style id="km-addr-redbox">#by #kmaddrbox{border:3px solid #e11d1d;border-radius:12px;margin:8px 6px 0;overflow:hidden;flex:none}#by #kmaddrbox>.bysec{margin:0!important;box-shadow:none}#by #kmaddrbox #byaddr{border:0!important;padding:0!important;margin:0!important}</style>
+<style id="km-addr-redbox">#by #kmaddrbox{flex:none}#by #kmred{border:3px solid #e11d1d;border-radius:12px;padding:2px 8px 8px;margin-top:10px}#by #kmred #kmlocbox{padding:10px 0 0!important;margin:0!important;box-shadow:none}#by #kmred.need #kmlocmsg{color:#b91c1c;background:#fee2e2;border:2px solid #dc2626;border-radius:10px;padding:10px;font-size:15px}#by #bypay{display:none!important}#by #kmaddrbox>.bysec{margin:0!important;box-shadow:none}#by #kmaddrbox #byaddr{border:0!important;padding:0!important;margin:0!important}</style>
 <div id="kmaddrbox">
 <div class="bysec"><div class="byh">🚚 घर पर डिलीवरी</div>
 <style>.kbl{margin-top:10px;line-height:1.35;min-width:0}.kbl::before{content:attr(data-h);display:block;font-size:14px;font-weight:700}.kbl::after{content:attr(data-e);display:block;font-size:12px;opacity:.75;margin-bottom:3px}.kbr{display:flex;gap:8px}.kbr .kbl{flex:1}#byaddr .kbl+input,#byaddr .kbr+.row,#byaddr .kbl+.row{margin-top:0}.kbr:has(+.row #byc[style*="none"]) .kbg{display:none}#byd,#bys{background:#f1f3f4!important;color:#111!important}#byaddr,.kadbox{border:2px solid #2874f0;border-radius:10px;padding:10px;margin:10px 0;box-sizing:border-box}#lnAdr{border:2px solid #2874f0!important;border-radius:10px!important}</style><style>html body #byaddr .kx-off,html body #byaddr .kx-noar>i{display:none!important}</style><div id="byaddr"><div id="km-radius-banner" role="note">📍डिलीवरी सेवा: किंग मोबाइल शॉप, हुसैनगंज से 10 किलोमीटर की दूरी में उपलब्ध है। कृपया इसी दूरी के भीतर का पता भरें।</div><div class="byh" style="font-size:14px"><span data-kbi>📍 पूरा पता भरिए</span></div><div class="kbl kx-off" data-h="मकान नंबर, गली, मोहल्ला *" data-e="House no., Street, Locality"><i></i></div><input class="kx-off" autocomplete="off" id="bya" placeholder="मकान नंबर / गली / मोहल्ला *" type="text"/><div class="kbl" data-h="घर के पास का निशान (लैंडमार्क)" data-e="Nearby Landmark"><i></i></div><input id="byk" placeholder="लैंडमार्क (जैसे मंदिर, स्कूल के पास)" type="text"/><div id="kvv-wrap"><div id="kvv-err"></div><div class="kbl" data-h="गाँव का नाम *" data-e="Village Name (type and select)"><i></i></div><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" id="byv" placeholder="अपने गाँव का नाम (सही-सही) लिखिए *" type="text"/><div id="kvv-sug"></div><div id="kvv-note">✍ अपने गाँव का नाम जैसा है वैसा लिखिए। फिर नीचे पिनकोड डालिए।</div></div><div id="kvb-box" style="display:none!important"><div id="kvb-lbl">📍 अपने आसपास के बड़े गाँव का नाम लिखिए, जो आपके बिल्कुल पास में पड़ता हो *</div><div id="kvb-err"></div></div><div class="kbr"><div class="kbl kbg" style="display:none" data-h="पास का बड़ा गाँव *" data-e="Nearby Big Village"><i></i></div><div class="kbl kx-noar" data-h="ज़िला" data-e="District"><i></i></div></div><div class="row"><input autocomplete="off" id="byc" style="display:none" placeholder="गाँव का नाम लिखें और चुनें *" type="text"/><input id="byd" placeholder="जिला" type="text" value="फतेहपुर" readonly/></div><div class="kbr"><div class="kbl kx-noar" data-h="राज्य" data-e="State"><i></i></div><div class="kbl" data-h="पिन कोड *" data-e="PIN Code (6 digits)"><i></i></div></div><div class="row"><input id="bys" placeholder="राज्य" type="text" value="उत्तर प्रदेश" readonly/><input id="byp" inputmode="numeric" maxlength="6" placeholder="पिनकोड *" type="text"/></div></div></div>
-<div class="bysec" id="kmlocbox"><button type="button" class="kmlbtn" onclick="window.kmLoc&&kmLoc.book(this)">📍 मेरी लाइव लोकेशन जोड़ें (ज़रूरी नहीं)</button><div id="kmlocmsg" role="status">लोकेशन न दें तब भी ऑर्डर बुक होगा।</div><label class="kmllab" for="kmlink">आपका लोकेशन लिंक</label><div class="kmlrow"><input id="kmlink" type="url" autocomplete="off" placeholder="बटन दबाने पर लिंक यहाँ आएगा"><button type="button" onclick="window.kmLoc&&kmLoc.copy(this)">कॉपी</button></div></div>
+<div class="bysec" id="kmlocbox"><button type="button" class="kmlbtn" onclick="window.kmLoc&&kmLoc.book(this)">📍 मेरी लाइव लोकेशन करें *</button><div id="kmlocmsg" role="status">एक बार बटन दबाइए। लोकेशन न मिले तब भी ऑर्डर बुक होगा।</div></div>
 <style>.kmllab{display:block;font-weight:800;font-size:14px;margin:8px 0 4px}.kmlrow{display:flex;gap:8px}.kmlrow input{flex:1;min-width:0;padding:11px;border:2px solid #2874f0;border-radius:10px;font-size:14px;background:#fff;color:#111}.kmlrow button{border:0;border-radius:10px;padding:0 16px;background:#2874f0;color:#fff;font-weight:800}.kmlbtn{display:block;width:100%;border:0;border-radius:10px;padding:14px;background:#0b7a3b;color:#fff;font:800 16px sans-serif}.kmlbtn:disabled{opacity:.6}#kmlocmsg,.kmlmsg{font-size:13px;font-weight:700;line-height:1.5;margin-top:6px;color:#444}a.kmlwa{display:block;margin-top:8px;padding:12px;border-radius:10px;background:#25d366;color:#000;text-align:center;font-weight:800;text-decoration:none}</style>
-<div class="bysec"><input id="byt" placeholder="कुछ और बताना हो तो लिखिए (वैकल्पिक)" type="text"/></div>
+<div class="bysec" style="display:none"><input id="byt" placeholder="कुछ और बताना हो तो लिखिए (वैकल्पिक)" type="text"/></div>
 </div>
 <div class="bysec" id="byno" style="display:none"></div>
 <div class="bysec" id="bypd"></div>
@@ -2481,10 +2481,17 @@ if(!n||m.length!==10||(byD==="home"&&(!a||!c||pc.length!==6))){sendBuy();return}
 var nm=(u&&u.n)?u.n:n;
 var R0=kmPlus(numOf(o.Rate)),R=(R0===null?null:R0-offPU(R0,byQ));
 var d=document.getElementById("kcf");if(!d){d=document.createElement("div");d.id="kcf";d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;font-family:inherit";document.body.appendChild(d)}
-d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:22px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="font-size:19px;font-weight:900;line-height:1.5;word-break:break-word"><span style="color:#fb641b">'+esc(nm)+'</span>,<br>आप ये ऑर्डर बुक कर रहे हैं</div><div style="margin:12px 0 4px;font-size:15px;font-weight:700;word-break:break-word">'+esc(window.kvItemName?kvItemName(o):o.Item)+'</div><div style="font-size:14px;color:#555">मात्रा: '+byQ+(R!==null?' · कुल रकम: <b>'+inr(kmTot(R))+'</b>'+(codFee(1)?'<div style="font-size:12px;color:#666;margin-top:3px">(कैश ऑन डिलीवरी चार्ज '+inr(codFee(R*byQ))+' सहित)</div>':''):'')+'</div><div style="margin-top:12px;font-size:12px;font-weight:700;color:#b45309;line-height:1.5">⚠ आप आइटम बुक करके बार-बार कैंसल करेंगे तो आपकी ID ब्लॉक हो जाएगी।</div><button id="kcfd" style="margin-top:18px;width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:15px;font-size:19px;font-weight:900">✅ Done</button><button id="kcfx" style="margin-top:10px;width:100%;background:#eee;color:#222;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700">← वापस</button></div>';
+d.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:22px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="font-size:19px;font-weight:900;line-height:1.5;word-break:break-word"><span style="color:#fb641b">'+esc(nm)+'</span>,<br>आप ये ऑर्डर बुक कर रहे हैं</div><div style="margin:12px 0 4px;font-size:15px;font-weight:700;word-break:break-word">'+esc(window.kvItemName?kvItemName(o):o.Item)+'</div><div style="font-size:14px;color:#555">मात्रा: '+byQ+(R!==null?' · कुल रकम: <b>'+inr(kmTot(R))+'</b>'+(codFee(1)?'<div style="font-size:12px;color:#666;margin-top:3px">(कैश ऑन डिलीवरी चार्ज '+inr(codFee(R*byQ))+' सहित)</div>':''):'')+'</div><div style="margin-top:12px;font-size:12px;font-weight:700;color:#b45309;line-height:1.5">⚠ आप आइटम बुक करके बार-बार कैंसल करेंगे तो आपकी ID ब्लॉक हो जाएगी।</div><div style="margin-top:16px;font-size:16px;font-weight:900">पेमेंट चुनिए, ऑर्डर बुक हो जाएगा</div><button id="kcfc" style="margin-top:10px;width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:900">💵 कैश ऑन डिलीवरी</button><button id="kcfu" style="margin-top:10px;width:100%;background:#2874f0;color:#fff;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:900">📲 UPI से पेमेंट</button><button id="kcfx" style="margin-top:10px;width:100%;background:#eee;color:#222;border:0;border-radius:12px;padding:11px;font-size:15px;font-weight:700">← वापस</button></div>';
 d.style.display="flex";
 document.getElementById("kcfx").onclick=function(){d.style.display="none"};
-document.getElementById("kcfd").onclick=function(){d.style.display="none";sendBuy()}}
+var pick=function(k){var bx=d.firstChild,amt=R!==null?" · "+inr(kmTot(R)):"";
+bx.innerHTML='<div style="font-size:20px;font-weight:900;line-height:1.5">क्या आप यह ऑर्डर बुक करना चाहते हैं?</div><div style="margin-top:8px;font-size:15px;font-weight:700;color:#444">'+(k==="UPI"?"📲 UPI से पेमेंट":"💵 कैश ऑन डिलीवरी")+amt+'</div><button id="kcfy" style="margin-top:18px;width:100%;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:15px;font-size:20px;font-weight:900">✅ हाँ, ऑर्डर बुक करें</button><button id="kcfn" style="margin-top:14px;width:100%;background:#dc2626;color:#fff;border:0;border-radius:12px;padding:15px;font-size:18px;font-weight:900">❌ नहीं</button>';
+var at=Date.now();
+document.getElementById("kcfn").onclick=function(){d.style.display="none"};
+/* गलती से दो बार हाथ लगने पर ऑर्डर न हो */
+document.getElementById("kcfy").onclick=function(){if(Date.now()-at<600)return;d.style.display="none";byP=k;drawBy();sendBuy()}};
+document.getElementById("kcfc").onclick=function(){pick("Cash")};
+var ub=document.getElementById("kcfu");ub.onclick=function(){pick("UPI")};if(R===null||R*byQ<=0.004||window.KM_ONLINE_CLOSED)ub.style.display="none"}
 function ornFmt(n){var t=String(n);while(t.length<5)t="0"+t;return "ORN "+t}
 function getOrderNo(cb){
 if(ORDER_URL){var tries=0;
@@ -2979,7 +2986,7 @@ drawQR=function(R,q){
 function blockUpi(){var er=document.getElementById("byerr");if(er)er.textContent=MSG+" \u2014 Cash on Delivery \u091A\u0941\u0928\u093F\u090F";
   var c=document.getElementById("bpCash");if(c&&c.scrollIntoView){try{c.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){}}}
 var _cb=confirmBuy,_sb=sendBuy;
-confirmBuy=function(){if(window.KM_ONLINE_CLOSED&&byP==="UPI"){blockUpi();return}if(kGoneBy())return;return _cb.apply(this,arguments)};
+confirmBuy=function(){if(kGoneBy())return;return _cb.apply(this,arguments)};
 sendBuy=function(){if(window.KM_ONLINE_CLOSED&&byP==="UPI"){blockUpi();return}if(kGoneBy())return;return _sb.apply(this,arguments)};
 var _dby=drawBy;
 drawBy=function(){byI=kFixI(kBy,byI);var r=_dby.apply(this,arguments);
@@ -5037,12 +5044,12 @@ setTimeout(function(){obLoad();obDraw()},1800);setInterval(function(){if(!docume
 </script>
 <script id="km-delivery-shop">
 /* डिलीवरी चार्ज (km के हिसाब से) + दुकान लॉगिन पर हर आइटम ₹40 ज़्यादा */
-var KM_SET={shopMobile:"9558222519",shopExtra:40,perKm1:4,perKm2:4.8,perKm3:6.67,limit1:500,limit2:10000};
+var KM_SET={shopMobile:"9558222519",shopExtra:0,perKm1:4,perKm2:4.8,perKm3:6.67,limit1:500,limit2:10000};
 var KM_KM=0;
 /* गाँव की दूरी (km) – गाँव लिस्ट के क्रम में */
 var KM_LIST=[5.5,3.3,0.2,7.0,6.2,5.3,6.8,7.2,7.9,6.5,7.5,4.2,4.0,9.2,3.1,4.8,4.4,2.6,2.2,3.2,1.1,1.8,2.4,3.5,2.8,3.7,1.5,4.0,4.4,5.2,5.8,6.3,3.8,4.1,4.9,3.1,5.5,2.1,7.6,6.5,5.2,5.7,8.1,7.4,5.4,6.7,8.5,7.2,9.8,9.2,4.5,10.5,6.0,3.8,6.2,7.9,8.3,6.8,4.9,5.4,5.8,11.5,10.2,4.6,12.2,7.6,7.1,6.4,6.7,7.2,11.2,6.3,4.0,3.3];
 function kmDist(){var i=window.kvmIdx?window.kvmIdx():-1;return i>=0?KM_LIST[i]:0}
-function kmShop(){var u=getUser();return !!(u&&t10(u.m)===KM_SET.shopMobile)}
+function kmShop(){return false} /* सब नंबर पर एक जैसा रेट */
 function kmPlus(n){return(n===null||!kmShop())?n:n+KM_SET.shopExtra}
 function kmCharge(price,km){var k=price<=KM_SET.limit1?KM_SET.perKm1:price<=KM_SET.limit2?KM_SET.perKm2:KM_SET.perKm3;
 return Math.round(k*km*100)/100}
@@ -5708,11 +5715,11 @@ var pt=null,busy=false,last={id:"",html:""};
 function url(p){return "https://www.google.com/maps?q="+p.la+","+p.ln}
 function clean(a){return String(a||"").replace(/\s*📍.*$/,"")}
 /* 45 सेकंड तक कोशिश, 15 मीटर मिलते ही रुकता है; 30 मीटर से कमज़ोर पॉइंट नहीं जोड़ा जाता */
-function locate(ok,bad,prog){
+function locate(ok,bad,prog,lim){
  if(!navigator.geolocation){bad("इस फ़ोन / ब्राउज़र में लोकेशन नहीं चलती");return}
  var best=null,done=false,w=null,t;
  function end(err){if(done)return;done=true;clearTimeout(t);if(w!==null)navigator.geolocation.clearWatch(w);
-  if(best&&best.ac<=30)ok(best);else if(best)bad("अभी सही जगह नहीं मिल रही ("+best.ac+" मीटर का फ़र्क़ हो सकता है), इसलिए लोकेशन नहीं जोड़ी। खुले में आकर, GPS चालू करके दोबारा दबाइए");else bad(err&&err.code===1?"लोकेशन की अनुमति बंद है। ब्राउज़र सेटिंग में Allow कीजिए":"लोकेशन नहीं मिली। GPS चालू करके दोबारा दबाइए")}
+  if(best&&best.ac<=(lim||30))ok(best);else if(best)bad("अभी सही जगह नहीं मिल रही ("+best.ac+" मीटर का फ़र्क़ हो सकता है), इसलिए लोकेशन नहीं जोड़ी। खुले में आकर, GPS चालू करके दोबारा दबाइए");else bad(err&&err.code===1?"लोकेशन की अनुमति बंद है। ब्राउज़र सेटिंग में Allow कीजिए":"लोकेशन नहीं मिली। GPS चालू करके दोबारा दबाइए")}
  t=setTimeout(end,45000);
  w=navigator.geolocation.watchPosition(function(g){var c=g.coords;
   if(!best||c.accuracy<best.ac)best={la:+c.latitude.toFixed(6),ln:+c.longitude.toFixed(6),ac:Math.round(c.accuracy),t:Date.now()};
@@ -5734,21 +5741,58 @@ window.kmLoc={
  copy:function(btn){var i=btn.parentNode.querySelector("input");if(!i.value)return;
   function done(){btn.textContent="कॉपी हो गया"}function old(){i.select();if(document.execCommand("copy"))done()}
   if(navigator.clipboard)navigator.clipboard.writeText(i.value).then(done,old);else old()},
- book:function(btn){
-  var m=document.getElementById("kmlocmsg");if(pt&&box()&&box().value===url(pt))box().value="";pt=null;btn.disabled=true;m.textContent="⏳ लोकेशन ली जा रही है…";
-  locate(function(p){pt=p;if(box())box().value=url(p);fillKm(p);btn.disabled=false;btn.textContent="🔄 लोकेशन दोबारा लें";m.textContent="✅ लोकेशन जुड़ गई। "+note(p);check(m,p);
-    addr(p,function(a){p.a=a;if(a&&pt===p){m.textContent="✅ लोकेशन जुड़ गई। "+note(p)+"। लगभग पता: "+a;check(m,p)}})},
-   function(e){btn.disabled=false;m.textContent="⚠ "+e+"। बिना लोकेशन के भी ऑर्डर बुक हो जाएगा।"},function(x){m.textContent=x});
- },
- onBuy:function(o){
-  var v=box()?mapLink(box().value):"",fresh=pt&&Date.now()-pt.t<600000;
-  if(fresh&&!v)v=url(pt);
-  if(v&&o.delivery==="घर"){o.address=clean(o.address)+" 📍 "+v;if(fresh&&v===url(pt))o.hist={loc:pt}}
-  var k=document.getElementById("bykm");if(o.delivery==="घर"&&k&&k.value&&String(o.note||"").indexOf(" km")<0)o.note=(o.note?o.note+" | ":"")+"दूरी "+k.value+" km";
-  if(box())box().value="";
-  pt=null;var m=document.getElementById("kmlocmsg");if(m){m.textContent="लोकेशन न दें तब भी ऑर्डर बुक होगा।";var b=m.parentNode.querySelector("button");b.textContent="📍 मेरी लाइव लोकेशन जोड़ें (ज़रूरी नहीं)"}
+  book:function(btn){
+   var m=document.getElementById("kmlocmsg"),g=++gen,got=false;stop();pt=null;tapped=true;red(false);
+   btn.textContent="🔄 लोकेशन दोबारा लें";m.textContent="⏳ लोकेशन पीछे से ली जा रही है। आप रुके बिना Order Now दबा सकते हैं।";
+   if(!navigator.geolocation){m.textContent=NOLOC;return}
+   w=navigator.geolocation.watchPosition(function(x){if(g!==gen)return;got=true;
+     if(!document.getElementById("by").classList.contains("on")){stop();return}
+     var p=fix(x);if(better(p,pt))use(p)},
+    function(){if(g===gen&&!pt)m.textContent=NOLOC},{enableHighAccuracy:true,maximumAge:0});
+   setTimeout(function(){if(g===gen&&!got)m.textContent=NOLOC},15000);
+  },
+  has:function(){return tapped},
+  need:function(){need("⚠ एक बार ऊपर वाला हरा लाइव लोकेशन बटन दबाइए।")},
+  reset:function(){gen++;stop();pt=null;tapped=false;idle()},
+  onBuy:function(o){
+   if(o.delivery==="घर"){
+    var k=document.getElementById("bykm");if(k&&k.value&&String(o.note||"").indexOf(" km")<0)o.note=(o.note?o.note+" | ":"")+"दूरी "+k.value+" km";
+    if(pt&&pt.ac<=1000){o.address=clean(o.address)+" 📍 "+url(pt);o.hist={loc:pt}}
+    if(!pt||pt.ac>1000)o.note=(o.note?o.note+" | ":"")+"बुकिंग के समय लोकेशन बाकी थी, कॉल करें";
+    else if(pt.ac>100)o.note=(o.note?o.note+" | ":"")+"बुकिंग के समय लोकेशन कच्ची थी (±"+pt.ac+" मीटर), कॉल करें";
+    if(tapped&&(!pt||pt.ac>30))later(o,pt);
+   }
+   gen++;stop();pt=null;tapped=false;idle();
+  }
+ };
+ var w=null,gen=0,tapped=false,NOLOC="लोकेशन अभी नहीं मिली, कोई बात नहीं। आप Order Now दबाकर ऑर्डर कर सकते हैं।";
+ function fix(x){var c=x.coords;return{la:+c.latitude.toFixed(6),ln:+c.longitude.toFixed(6),ac:Math.round(c.accuracy),t:Date.now()}}
+ function better(p,q){return !q||p.ac<q.ac||(p.ac<=100&&Math.hypot(p.la-q.la,(p.ln-q.ln)*0.9)*111000>Math.max(30,p.ac))}
+ function stop(){if(w!==null){navigator.geolocation.clearWatch(w);w=null}}
+ function red(on){var r=document.getElementById("kmred");if(r)r.classList.toggle("need",on)}
+ function need(t){var m=document.getElementById("kmlocmsg");m.textContent=t;red(true);document.getElementById("kmlocbox").scrollIntoView({block:"center",behavior:"smooth"})}
+ function idle(){var m=document.getElementById("kmlocmsg");if(!m)return;red(false);m.textContent="एक बार बटन दबाइए। लोकेशन न मिले तब भी ऑर्डर बुक होगा।";m.parentNode.querySelector("button").textContent="📍 मेरी लाइव लोकेशन करें *"}
+ /* दूरी का खाना सिर्फ़ सटीक लोकेशन से भरे, कच्ची लोकेशन ऑर्डर न रोके */
+ function use(p){pt=p;if(p.ac<=100){fillKm(p);document.getElementById("kmlocmsg").textContent="✅ आपकी लोकेशन भर चुकी है"}else document.getElementById("kmlocmsg").textContent="⏳ लोकेशन मिल गई है, और सटीक की जा रही है। आप Order Now दबा सकते हैं।"}
+ /* ऑर्डर के बाद भी 90 सेकंड तक बेहतर लोकेशन लेकर उसी ऑर्डर में सेव करें */
+ function later(o,had){
+  if(!navigator.geolocation)return;var best=null,done=false;
+  var id=navigator.geolocation.watchPosition(function(x){var p=fix(x);if(!best||p.ac<best.ac)best=p;if(p.ac<=30)end()},function(){},{enableHighAccuracy:true,maximumAge:0});
+  var t=setTimeout(end,90000);
+  function end(){if(done)return;done=true;clearTimeout(t);navigator.geolocation.clearWatch(id);
+   if(best&&best.ac<=1000&&(!had||best.ac<had.ac))setTimeout(function(){save(o,best,1)},5000)}
  }
-};
+ function save(o,p,n){
+  function again(){if(n<6)setTimeout(function(){save(o,p,n+1)},10000)}
+  fetch(ORDER_URL+"?action=my&mobile="+o.mobile+"&t="+Date.now()).then(function(r){return r.json()}).then(function(j){
+   var r=((j&&j.orders)||[]).filter(function(x){return String(x.id)===String(o.id)})[0];if(!r){again();return}
+   var h=Object.assign({},kaHist(findOrd(o.id)||o),kaHist(r)),base=kaLast(r)||{a:r.address,c:r.city,p:r.pin};
+   if(!live(r.status)||(h.loc&&h.loc.ac<=p.ac))return;
+   var na=clean(base.a)+" 📍 "+url(p);h.loc=p;h["ad_"+p.t]={a:na,c:base.c,p:base.p,by:"customer"};
+   return fetch(ORDER_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"status",id:r.id,status:normSt(r.status),fields:{address:na,city:base.c,pin:base.p,hist:JSON.stringify(h)}})}).then(function(){
+    var all=readAll();all.forEach(function(q){if(String(q.id)===String(o.id)){q.hist=h;kaApply(q)}});writeAll(all);refreshOrders()})
+  }).catch(again);
+ }
 
 function live(st){st=normSt(st);return st==="New"||st==="Confirmed"||st==="Shipped"||st==="OutForDelivery"}
 function show(id,html){last={id:id,html:html};var e=document.getElementById("kmlodmsg");if(e&&String(odId)===id)e.innerHTML=html}
@@ -5776,11 +5820,11 @@ function send(id){
      fin("✅ नई लोकेशन सेव हो गई। "+note(p)+'<a target="_blank" style="display:block" href="'+url(p)+'">🗺 मैप पर जाँचें</a>'+wa(o,p));refreshOrders()})
    }).catch(function(){fin("❌ नेट नहीं चल रहा। नेट आने पर दोबारा दबाइए।"+wa(o,p))})
   })
- },function(e){fin("⚠ "+e)},function(x){show(id,x)});
+ },function(e){fin("⚠ "+e)},function(x){show(id,x)},100);
 }
 var od=drawOd;drawOd=function(){var r=od.apply(this,arguments);var o=findOrd(odId),d=document.getElementById("xod"),sec=d&&d.querySelector(".xsec");
  if(o&&sec&&o.delivery==="घर"&&live(o.status)){var e=document.createElement("div");e.className="xsec";var id=String(o.id);
-  e.innerHTML='<div class="xh2">📍 डिलीवरी के लिए लाइव लोकेशन</div><button type="button" class="kmlbtn" data-kml="1">अभी की लोकेशन भेजें</button><div class="kmlmsg" id="kmlodmsg" role="status">'+(last.id===id?last.html:'जगह बदलने पर दोबारा दबाइए।')+'</div>'+(mapLink(o.address)?'<div class="kmlmsg">आपका लोकेशन लिंक</div>'+row(mapLink(o.address)):'');
+  e.innerHTML='<div class="xh2">📍 डिलीवरी के लिए लाइव लोकेशन</div><button type="button" class="kmlbtn" data-kml="1">अभी की लोकेशन भेजें</button><div class="kmlmsg" id="kmlodmsg" role="status">'+(last.id===id?last.html:(mapLink(o.address)?'जगह बदलने पर दोबारा दबाइए।':'लोकेशन बाकी है, बटन दबाकर भेजिए।'))+'</div>'+(mapLink(o.address)?'<div class="kmlmsg">✅ आपकी लोकेशन भर चुकी है</div>':'');
   sec.parentNode.insertBefore(e,sec.nextSibling)}
  return r};
 document.getElementById("xod").addEventListener("click",function(e){if(e.target.closest("[data-kml]"))send(String(odId))});
@@ -6155,6 +6199,19 @@ window.kmGold=function(){var u=user();if(!u||!u.m){if(typeof openLogin==="functi
  view(!o.s);push();
  if(CARD_URL)fetch(CARD_URL+"?gc=1&mobile="+encodeURIComponent(u.m)+"&t="+Date.now()).then(function(r){return r.json()}).then(function(r){if(!r.ok||!r.gc||!w.isConnected)return;setDisc(r.disc);
   if(!own&&r.card){if(!o.s&&!o.sync){o=r.card;o.s=1;save(o);view(false)}else{o.d=r.card.d;o.no=r.card.no;save(o);paint()}}else paint()}).catch(function(){})}})();
+</script>
+<script id="km-loc-must">
+(function(){function $(i){return document.getElementById(i)}
+var k=$("byk"),lb=k&&k.previousElementSibling,a=$("byaddr"),loc=$("kmlocbox");if(!lb||!a||!loc)return;
+var box=document.createElement("div");box.id="kmred";a.insertBefore(box,lb);
+while(box.nextSibling)box.appendChild(box.nextSibling);box.appendChild(loc);
+window.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest||!t.closest("#bysend,#bylone,#by .pyb"))return;
+ if(document.body.classList.contains("kmrep")||!a.offsetParent||kmLoc.has())return;
+ /* बाकी खाने खाली हों तो पहले उनकी पुरानी जाँच चले */
+ var v=window.kvmC?kvmC():$("byc").value.trim();if(!$("byn").value.trim()||!v||$("byp").value.replace(/\D/g,"").length!==6)return;
+ e.preventDefault();e.stopImmediatePropagation();kmLoc.need()},true);
+var ob=window.openBuy;window.openBuy=function(){kmLoc.reset();return ob.apply(this,arguments)};
+})();
 </script>
 </body>
 </html>
