@@ -5707,16 +5707,16 @@ var all=readAll();all.forEach(function(q){if(String(q.id)===String(id)){q.hist=h
 var pt=null,busy=false,last={id:"",html:""};
 function url(p){return "https://www.google.com/maps?q="+p.la+","+p.ln}
 function clean(a){return String(a||"").replace(/\s*📍.*$/,"")}
-/* 30 सेकंड तक सबसे सटीक पॉइंट लेता है, 15 मीटर मिलते ही रुक जाता है */
+/* 45 सेकंड तक कोशिश, 15 मीटर मिलते ही रुकता है; 30 मीटर से कमज़ोर पॉइंट नहीं जोड़ा जाता */
 function locate(ok,bad,prog){
  if(!navigator.geolocation){bad("इस फ़ोन / ब्राउज़र में लोकेशन नहीं चलती");return}
  var best=null,done=false,w=null,t;
  function end(err){if(done)return;done=true;clearTimeout(t);if(w!==null)navigator.geolocation.clearWatch(w);
-  if(best)ok(best);else bad(err&&err.code===1?"लोकेशन की अनुमति बंद है। ब्राउज़र सेटिंग में Allow कीजिए":"लोकेशन नहीं मिली। GPS चालू करके दोबारा दबाइए")}
- t=setTimeout(end,30000);
+  if(best&&best.ac<=30)ok(best);else if(best)bad("अभी सही जगह नहीं मिल रही ("+best.ac+" मीटर का फ़र्क़ हो सकता है), इसलिए लोकेशन नहीं जोड़ी। खुले में आकर, GPS चालू करके दोबारा दबाइए");else bad(err&&err.code===1?"लोकेशन की अनुमति बंद है। ब्राउज़र सेटिंग में Allow कीजिए":"लोकेशन नहीं मिली। GPS चालू करके दोबारा दबाइए")}
+ t=setTimeout(end,45000);
  w=navigator.geolocation.watchPosition(function(g){var c=g.coords;
   if(!best||c.accuracy<best.ac)best={la:+c.latitude.toFixed(6),ln:+c.longitude.toFixed(6),ac:Math.round(c.accuracy),t:Date.now()};
-  if(prog&&!done)prog("⏳ सही जगह ढूँढ रहे हैं… अभी सटीकता "+best.ac+" मीटर। रुकिए।");if(best.ac<=15)end()},function(e){if(e.code===1||!best)end(e)},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  if(prog&&!done)prog("⏳ सही जगह ढूँढ रहे हैं… अभी सटीकता "+best.ac+" मीटर। रुकिए।");if(best.ac<=15)end()},function(e){if(e.code===1||!best)end(e)},{enableHighAccuracy:true,maximumAge:0,timeout:45000});
 }
 /* लोकेशन से लिखा हुआ पता (OpenStreetMap), न मिले तो खाली */
 function addr(p,cb){var d=false,f=function(a){if(!d){d=true;cb(a)}};setTimeout(function(){f("")},6000);
@@ -5732,7 +5732,7 @@ window.kmLoc={
   function done(){btn.textContent="कॉपी हो गया"}function old(){i.select();if(document.execCommand("copy"))done()}
   if(navigator.clipboard)navigator.clipboard.writeText(i.value).then(done,old);else old()},
  book:function(btn){
-  var m=document.getElementById("kmlocmsg");btn.disabled=true;m.textContent="⏳ लोकेशन ली जा रही है…";
+  var m=document.getElementById("kmlocmsg");if(pt&&box()&&box().value===url(pt))box().value="";pt=null;btn.disabled=true;m.textContent="⏳ लोकेशन ली जा रही है…";
   locate(function(p){pt=p;if(box())box().value=url(p);btn.disabled=false;btn.textContent="🔄 लोकेशन दोबारा लें";m.textContent="✅ लोकेशन जुड़ गई। "+note(p);check(m,p);
     addr(p,function(a){p.a=a;if(a&&pt===p){m.textContent="✅ लोकेशन जुड़ गई। "+note(p)+"। लगभग पता: "+a;check(m,p)}})},
    function(e){btn.disabled=false;m.textContent="⚠ "+e+"। बिना लोकेशन के भी ऑर्डर बुक हो जाएगा।"},function(x){m.textContent=x});
