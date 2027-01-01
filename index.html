@@ -6266,7 +6266,12 @@ function search(){if(!file)return;
  form.action="https://lens.google.com/v3/upload?hl=hi&re=df&ep=gsbubb&st="+Date.now();
  form.submit()}
 document.addEventListener("click",function(e){
- if(e.target.closest&&e.target.closest(".kmlb")){e.preventDefault();e.stopPropagation();reset();d.classList.add("on");return}
+ if(e.target.closest&&e.target.closest(".kmlb")){e.preventDefault();e.stopPropagation();reset();
+  var ua=navigator.userAgent;if(!/Android/i.test(ua)||/; wv\)/.test(ua)){d.classList.add("on");return}
+  /* सीधे फोन का Google Lens; न खुले तो पुराना फोटो वाला डिब्बा */
+  var left=false,mark=function(){left=true};window.addEventListener("blur",mark,{once:true});document.addEventListener("visibilitychange",mark,{once:true});
+  location.href="intent://lens#Intent;scheme=googleapp;package=com.google.android.googlequicksearchbox;end";
+  setTimeout(function(){window.removeEventListener("blur",mark);document.removeEventListener("visibilitychange",mark);if(!left&&!document.hidden)d.classList.add("on")},1800);return}
 },true);
 d.addEventListener("click",function(e){e.stopPropagation();
  var b=e.target.closest("button"),a=b?b.getAttribute("data-a"):(e.target===d?"x":"");
@@ -6343,7 +6348,8 @@ function draw(){
   x+="</table>";
   [[cap(co(a)),pa-pb,0],[cap(co(b)),pb-pa,1]].forEach(function(s){var l=win[s[2]].slice();if(s[1]<0)l.unshift("₹"+(-s[1])+" सस्ता");if(l.length)x+="<p><b>"+s[0]+":</b> "+l.join(", ")+"</p>"});
   x+='<div class="ch"><button data-o="'+base+'">'+cap(co(a))+' देखें</button><button data-o="'+other+'">'+cap(co(b))+" देखें</button></div>"}
- box.innerHTML=x+"</div>";box.className="on"}
+ box.innerHTML=x+"</div>";box.className="on";
+ [].forEach.call(box.querySelectorAll(".ch"),function(r){var o=r.querySelector(".on");if(o)r.scrollLeft=o.offsetLeft-r.offsetLeft-40})}
 bar.onclick=function(){base=window.dtI;G=matches(base);sel="";draw()};
 box.onclick=function(e){if(e.target===box){box.className="";return}var t=e.target.closest("button");if(!t)return;var d=t.dataset;
  if("x"in d)box.className="";else if("c"in d){sel=d.c;other=G[sel][0];draw()}else if("k"in d){other=+d.k;draw()}else if("o"in d){box.className="";openDt(+d.o)}};
@@ -6351,6 +6357,21 @@ function sync(){var i=window.dtI,dti=document.getElementById("dti");if(!dti)retu
 var el=document.getElementById("dti");if(el){new MutationObserver(sync).observe(el,{childList:true,subtree:true});sync()}
 })();
 </script>
+<style id="kmcmp-mini">
+#kmcmp .bx{max-height:calc(100% - 32px);height:calc(100% - 32px);padding:0 8px 10px;overscroll-behavior:contain}
+#kmcmp .cl{position:sticky;top:6px;z-index:3;float:right;width:34px;height:34px;margin:6px 0 0;padding:0;border-radius:50%;background:#dc2626;color:#fff;font-size:18px;font-weight:900}
+#kmcmp h3{margin:0 40px 0 0;padding:13px 0 6px;font-size:15px}
+#kmcmp .ch{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:6px 0;scrollbar-width:none}
+#kmcmp .ch button{flex:1 0 auto;padding:5px 11px;font-size:12px}
+#kmcmp table{font-size:13.5px;line-height:1.3}
+#kmcmp td,#kmcmp th{padding:5px 3px}
+#kmcmp td:first-child,#kmcmp th:first-child{width:21%}
+#kmcmp th{font-size:11.5px;vertical-align:top}
+#kmcmp th img{width:72px;height:72px}
+#kmcmp th div{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#kmcmp .dot{font-size:13px;margin-right:3px}
+#kmcmp p{margin:5px 0;font-size:12px}
+</style>
 </body>
 </html>
 
