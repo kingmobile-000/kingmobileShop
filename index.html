@@ -6216,6 +6216,141 @@ window.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest||!t
 var ob=window.openBuy;window.openBuy=function(){kmLoc.reset();return ob.apply(this,arguments)};
 })();
 </script>
+<style id="kmlens-css">
+.kmlb{flex:none;width:42px;height:46px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#kmlens{display:none;position:fixed;inset:0;z-index:2147483200;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}
+#kmlens.on{display:flex}
+#kmlens .bx{background:#fff;color:#10224d;width:100%;max-width:440px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;text-align:center}
+#kmlens h3{margin:0 0 10px;font-size:19px}
+#kmlens button{display:block;width:100%;margin:8px 0 0;padding:13px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#10224d;font:700 16px inherit;font-family:inherit}
+#kmlens button.go{background:#0b57d0;border-color:#0b57d0;color:#fff}
+#kmlens img{max-width:100%;max-height:34vh;border-radius:12px}
+#kmlens p{font-size:13px;line-height:1.5;margin:10px 0 0}
+#kmlens [hidden]{display:none!important}
+</style>
+<script id="kmlens-js">
+(function(){
+var ICON='<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2" stroke="#4285f4"/><path d="M16 3h2a3 3 0 0 1 3 3v2" stroke="#ea4335"/><path d="M3 16v2a3 3 0 0 0 3 3h2" stroke="#fbbc04"/><circle cx="12" cy="12" r="3.6" stroke="#4285f4"/><circle cx="18.5" cy="18.5" r="1.8" fill="#34a853" stroke="none"/></svg>';
+function lensBtn(){var b=document.createElement("button");b.type="button";b.className="kmlb";b.setAttribute("aria-label","Google Lens");b.innerHTML=ICON;return b}
+[].forEach.call(document.querySelectorAll(".mkse"),function(se){se.insertBefore(lensBtn(),se.querySelector(".mkmic")||se.querySelector(".mkgo"))});
+var sw=document.querySelector("#sbar .sw");if(sw)sw.appendChild(lensBtn());
+
+var d=document.createElement("div");d.id="kmlens";
+d.innerHTML='<div class="bx"><h3>Google Lens से सामान पहचानें</h3>'
++'<img alt="आपकी फोटो" hidden>'
++'<button type="button" data-a="go" class="go" hidden>🔎 Google Lens में नाम देखें</button>'
++'<button type="button" data-a="share" hidden>📤 फोन के Google Lens ऐप में भेजें</button>'
++'<button type="button" data-a="cam">📷 फोटो खींचें</button>'
++'<button type="button" data-a="gal">🖼️ गैलरी से चुनें</button>'
++'<button type="button" data-a="x">बंद करें</button>'
++'<p>नाम पता चलने के बाद वापस आकर सर्च बार में वही नाम लिखें।</p>'
++'<input type="file" accept="image/*" capture="environment" id="kmlC" hidden><input type="file" accept="image/*" id="kmlG" hidden>'
++'<form method="POST" enctype="multipart/form-data" target="_blank" hidden><input type="file" name="encoded_image"></form></div>';
+document.body.appendChild(d);
+var q=function(s){return d.querySelector(s)},img=q("img"),go=q("[data-a=go]"),sh=q("[data-a=share]"),form=q("form"),slot=form.firstChild,file=null,url="";
+function reset(){file=null;if(url)URL.revokeObjectURL(url);url="";img.hidden=go.hidden=sh.hidden=true}
+function ready(f){file=f;url=URL.createObjectURL(f);img.src=url;img.hidden=go.hidden=false;
+ sh.hidden=!(navigator.canShare&&navigator.canShare({files:[f]}))}
+/* बड़ी फोटो छोटी करते हैं ताकि जल्दी अपलोड हो */
+function shrink(f){var u=URL.createObjectURL(f),im=new Image();
+ im.onload=function(){var k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  c.toBlob(function(b){var o=f;try{if(b)o=new File([b],"item.jpg",{type:"image/jpeg"})}catch(e){}ready(o)},"image/jpeg",.88)};
+ im.onerror=function(){URL.revokeObjectURL(u);alert("यह फोटो नहीं खुली, दूसरी फोटो चुनें")};im.src=u}
+[q("#kmlC"),q("#kmlG")].forEach(function(i){i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;reset();shrink(f);i.dataset.last="1"}});
+function search(){if(!file)return;
+ if(!navigator.onLine){alert("इंटरनेट चालू करें");return}
+ try{var t=new DataTransfer();t.items.add(file);slot.files=t.files}
+ catch(e){alert("इस ब्राउज़र से फोटो नहीं भेजी जा सकती। ऐप को Chrome में खोलें।");return}
+ form.target=/; wv\)/.test(navigator.userAgent)?"_self":"_blank";
+ form.action="https://lens.google.com/v3/upload?hl=hi&re=df&ep=gsbubb&st="+Date.now();
+ form.submit()}
+document.addEventListener("click",function(e){
+ if(e.target.closest&&e.target.closest(".kmlb")){e.preventDefault();e.stopPropagation();reset();d.classList.add("on");return}
+},true);
+d.addEventListener("click",function(e){e.stopPropagation();
+ var b=e.target.closest("button"),a=b?b.getAttribute("data-a"):(e.target===d?"x":"");
+ if(a==="x"){d.classList.remove("on");reset()}
+ else if(a==="cam"||a==="gal"){var i=q(a==="cam"?"#kmlC":"#kmlG");i.value="";i.click()}
+ else if(a==="go")search();
+ else if(a==="share"&&file)navigator.share({files:[file]}).catch(function(){})});
+})();
+</script>
+<style id="kmcmp-css">
+#dti #kmcmpb{margin-left:auto;text-decoration:none;display:inline-block;flex:none;width:auto!important;align-self:center;padding:10px 14px;border:2px solid #0b57d0;border-radius:12px;background:#fff;color:#0b57d0;font-weight:800;font-size:15px;line-height:1.3;font-family:inherit;cursor:pointer}
+#dti .kfpx .kfrow{display:flex;flex-wrap:wrap;align-items:center}
+#kmcmp{display:none;position:fixed;inset:0;z-index:2147483150;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}
+#kmcmp.on{display:flex}
+#kmcmp .bx{background:#fff;color:#111;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px;box-sizing:border-box}
+#kmcmp h3{margin:0 40px 10px 0;font-size:17px}
+#kmcmp .cl{float:right;border:0;background:none;color:#111;font-size:20px}
+#kmcmp .ch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#kmcmp .ch button{padding:10px 14px;border:1px solid #cbd5e1;border-radius:20px;background:#fff;color:#111;font-weight:700;font-family:inherit}
+#kmcmp .ch button.on{background:#0b57d0;color:#fff}
+#kmcmp table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+#kmcmp td,#kmcmp th{border:1px solid #e2e8f0;padding:7px;text-align:center;overflow-wrap:anywhere}
+#kmcmp th img{width:72px;height:72px;object-fit:contain}
+#kmcmp .dot{font-style:normal;font-weight:900;font-size:17px;margin-right:6px}
+#kmcmp .dot.g{color:#0b3fd6}
+#kmcmp .dot.r{color:#dc2626}
+#kmcmp td.w{background:#dcfce7;font-weight:800}
+#kmcmp p{margin:8px 0;font-size:14px}
+</style>
+<script id="kmcmp-js">
+(function(){
+var RANGE=0.10; /* रेट में 10% आगे-पीछे तक ही तुलना */
+var TYPES=[["cover",/cover|\bcase\b|कवर/],["glass",/tempered|\bglass\b|ग्लास/],["charger",/charger|adapter|चार्जर/],["cable",/cable|केबल/],["powerbank",/power ?bank|पावर ?बैंक/],["neckband",/neck ?band|नेकबैंड/],["earbuds",/ear ?buds?|airdopes|\btws\b/],["earphone",/ear ?phone|head ?phone|इयरफोन/],["speaker",/speaker|स्पीकर/],["battery",/\bbattery\b|बैटरी/],["induction",/induction|इंडक्शन/],["press",/\bpress\b|\biron\b|प्रेस|इस्त्री/],["cooler",/cooler|कूलर/],["fan",/\bfan\b|पंखा|पंखे/],["mixer",/mixer|grinder|मिक्सर/],["geyser",/geyser|गीज़र|गीजर/],["rod",/immersion|\brod\b|रॉड/],["heater",/heater|हीटर/],["kettle",/kettle|केतली/],["cooker",/cooker|कुकर/],["stove",/stove|चूल्हा/],["bulb",/\bbulb\b|बल्ब/],["tube",/tube ?light|batten|ट्यूब/],["torch",/torch|टॉर्च/],["watch",/watch|घड़ी/],["trimmer",/trimmer|ट्रिमर/],["tv",/\btv\b|टीवी/]];
+var SUB=[/ceiling|सीलिंग/,/table|टेबल/,/stand|pedestal|फर्राटा/,/wall|वॉल/,/exhaust|एग्जॉस्ट/];
+function nm(o){return String(o.Item||"").toLowerCase()}
+function cat(o){try{return String(catLabel(o)||"")}catch(e){return""}}
+function price(o){var n=parseFloat(String(o.Rate==null?"":o.Rate).replace(/,/g,""));return n>0?n:null}
+function kind(o){var t=nm(o).split(" – ")[0];for(var i=0;i<TYPES.length;i++)if(TYPES[i][1].test(t))return TYPES[i][0];return""}
+/* तुलना सिर्फ़ एक ही कैटेगरी में; कैटेगरी न हो तभी नाम से पहचान */
+function type(o){var c=cat(o).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g,"").replace(/s$/,"");return c&&c!=="other"?c:kind(o)}
+function co(o){if(o.Company)return String(o.Company).trim().toLowerCase();try{return kmCo(o)}catch(e){return nm(o).split(/[\s=\-]+/)[0]}}
+function models(o){return nm(o).match(/\b[a-z]{1,3}\d{1,3}[a-z]?\b/g)||[]}
+function same(a,b){var t=type(a);if(!t||t!==type(b))return false;
+ for(var i=0;i<SUB.length;i++)if(kind(a)==="fan"&&SUB[i].test(nm(a))&&!SUB[i].test(nm(b)))return false;
+ if(/^(cover|glass|battery)$/.test(kind(a))){var m=models(b);return models(a).some(function(x){return m.indexOf(x)>=0})}
+ return true}
+function matches(i){var L=window.items||[],a=L[i],p=a&&price(a),G={};if(!p)return G;var me=co(a),seen={};
+ L.forEach(function(b,k){var q=price(b);if(k===i||!q||(b.Videos&&b.Videos.length)||Math.abs(q-p)>p*RANGE||!same(a,b))return;var c=co(b);if(c===me)return;var id=c+"|"+nm(b).replace(/\s*\[[^\]]*\]/g,"")+"|"+q;if(seen[id])return;seen[id]=1;(G[c]=G[c]||[]).push(k)});
+ for(var c in G)G[c].sort(function(x,y){return Math.abs(price(L[x])-p)-Math.abs(price(L[y])-p)});return G}
+function specs(o){var s=(String(o.Item||"")+" \n "+String(o.About||"")).toLowerCase(),r={};
+ function max(re){var m,v=null;while((m=re.exec(s)))v=Math.max(v||0,+m[1].replace(/,/g,""));return v}
+ r.cam=max(/(\d+)\s*(?:mp\b|megapixel|मेगापिक्सल)/g);r.bat=max(/([\d,]{3,})\s*mah/g);r.watt=max(/(\d+)\s*(?:w\b|watts?\b|वाट)/g);r.mm=max(/(\d{3,4})\s*mm\b/g);r.lit=max(/([\d.]+)\s*(?:l\b|ltr|litres?\b|लीटर)/g);
+ var m=s.match(/\b(\d{1,2})\s*(?:gb)?\s*[\/+]\s*(\d{2,4})\s*(?:gb)?\b/);
+ r.ram=m?+m[1]:max(/(\d+)\s*gb\s*ram/g);r.rom=m?+m[2]:max(/(\d+)\s*gb\s*(?:rom|storage|internal)/g);return r}
+var ROWS=[["cam","कैमरा"," MP","ज़्यादा MP"],["bat","बैटरी"," mAh","ज़्यादा बैटरी"],["ram","RAM"," GB","ज़्यादा RAM"],["rom","स्टोरेज"," GB","ज़्यादा स्टोरेज"],["watt","पावर"," W",""],["mm","साइज़"," mm",""],["lit","क्षमता"," L","ज़्यादा क्षमता"]];
+function h(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function cap(c){return h(c.charAt(0).toUpperCase()+c.slice(1))}
+var box=document.createElement("div");box.id="kmcmp";document.body.appendChild(box);
+var bar=document.createElement("button");bar.type="button";bar.id="kmcmpb";bar.textContent="⚖️ तुलना करें";
+var base=-1,G={},sel="",other=-1;
+function head(k){var o=items[k],im="";try{if(o.Photos&&o.Photos.length)im='<img alt="" src="'+h(kth(o.Photos[0]))+'">'}catch(e){}return im+"<div>"+h(o.Item)+"</div>"}
+function draw(){
+ var x='<div class="bx"><button class="cl" data-x>✕</button><h3>किस कंपनी से तुलना करनी है?</h3><div class="ch">';
+ Object.keys(G).forEach(function(c){x+='<button data-c="'+h(c)+'" class="'+(c===sel?"on":"")+'">'+cap(c)+"</button>"});x+="</div>";
+ if(sel){var a=items[base],b=items[other],A=specs(a),B=specs(b),pa=price(a),pb=price(b),win=[[],[]];
+  if(G[sel].length>1){x+='<div class="ch">';G[sel].forEach(function(k){x+='<button data-k="'+k+'" class="'+(k===other?"on":"")+'">₹'+price(items[k])+"</button>"});x+="</div>"}
+  /* s1/s2: 1 = हरा गोला (बेहतर/बराबर), 0 = लाल गोला (कम) */
+  function cell(txt,mine,his){var g=mine>=his;return"<td"+(mine>his?' class="w"':"")+'><i class="dot '+(g?"g":"r")+'">'+(g?"✔":"✘")+'</i>'+txt+"</td>"}
+  function months(t){var m=/(\d+)\s*(साल|वर्ष|year|yr|महीन|month|दिन|day)?/i.exec(String(t||""));if(!m)return t?0.1:0;var u=(m[2]||"").toLowerCase();return +m[1]*(/साल|वर्ष|year|yr/.test(u)?12:/दिन|day/.test(u)?1/30:1)}
+  x+="<table><tr><th></th><th>"+head(base)+"</th><th>"+head(other)+"</th></tr><tr><td>रेट</td>"+cell("₹"+pa,-pa,-pb)+cell("₹"+pb,-pb,-pa)+"</tr>";
+  ROWS.forEach(function(r){var u=A[r[0]],v=B[r[0]];if(u==null&&v==null)return;if(r[3]&&u!=null&&v!=null&&u!==v)win[u>v?0:1].push(r[3]);
+   var na="<td>जानकारी नहीं</td>",both=u!=null&&v!=null;x+="<tr><td>"+r[1]+"</td>"+(u==null?na:both?cell(u+r[2],u,v):"<td>"+u+r[2]+"</td>")+(v==null?na:both?cell(v+r[2],v,u):"<td>"+v+r[2]+"</td>")+"</tr>"});
+  if(a.Warranty||b.Warranty){var wa=months(a.Warranty),wb=months(b.Warranty);var wc=function(t,m,n){return!t?"<td>जानकारी नहीं</td>":a.Warranty&&b.Warranty?cell(h(t),m,n):"<td>"+h(t)+"</td>"};x+="<tr><td>वारंटी</td>"+wc(a.Warranty,wa,wb)+wc(b.Warranty,wb,wa)+"</tr>"}
+  x+="</table>";
+  [[cap(co(a)),pa-pb,0],[cap(co(b)),pb-pa,1]].forEach(function(s){var l=win[s[2]].slice();if(s[1]<0)l.unshift("₹"+(-s[1])+" सस्ता");if(l.length)x+="<p><b>"+s[0]+":</b> "+l.join(", ")+"</p>"});
+  x+='<div class="ch"><button data-o="'+base+'">'+cap(co(a))+' देखें</button><button data-o="'+other+'">'+cap(co(b))+" देखें</button></div>"}
+ box.innerHTML=x+"</div>";box.className="on"}
+bar.onclick=function(){base=window.dtI;G=matches(base);sel="";draw()};
+box.onclick=function(e){if(e.target===box){box.className="";return}var t=e.target.closest("button");if(!t)return;var d=t.dataset;
+ if("x"in d)box.className="";else if("c"in d){sel=d.c;other=G[sel][0];draw()}else if("k"in d){other=+d.k;draw()}else if("o"in d){box.className="";openDt(+d.o)}};
+function sync(){var i=window.dtI,dti=document.getElementById("dti");if(!dti)return;if(i>=0&&Object.keys(matches(i)).length){var p=dti.querySelector(".kfpx .kfrow")||dti.querySelector(".fkp")||dti.querySelector(".fkt");if(p&&bar.parentNode!==p)p.appendChild(bar)}else if(bar.parentNode)bar.remove()}
+var el=document.getElementById("dti");if(el){new MutationObserver(sync).observe(el,{childList:true,subtree:true});sync()}
+})();
+</script>
 </body>
 </html>
 
