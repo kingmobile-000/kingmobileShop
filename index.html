@@ -6340,6 +6340,7 @@ var el=document.getElementById("dti");if(el){new MutationObserver(sync).observe(
 #kmcmp p{margin:5px 0;font-size:12px}
 </style>
 <style>
+#kmgd .gpc{border:1.5px solid #c9a23a;border-radius:12px;padding:12px;margin:10px 0;background:#1a1204}#kmgd .gpc b,#kmgd .gpc small{display:block;margin-bottom:8px}
 html.kmg body{background:#fbf0c9!important}
 html.kmg #list .cd{background:#fffaf0!important;border:2px solid #c9a23a!important}
 #kmgx{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:2147482000;white-space:nowrap;border:2px solid #fff0b8;border-radius:30px;padding:11px 18px;font-weight:900;font-size:14px;background:linear-gradient(90deg,#8a6a12,#e0b64a,#8a6a12);color:#1a1204;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -6353,7 +6354,7 @@ function key(o){var s=String(o.SKU==null?"":o.SKU).trim().toLowerCase();return s
 function num(v){return parseFloat(String(v).replace(/,/g,""))}
 function apply(){var ch=false;(window.items||[]).forEach(function(o){
  if(o._g0!==undefined&&String(o.Rate)!==String(o._gr)){delete o._g0;delete o._gr}
- var base=o._g0!==undefined?o._g0:o.Rate,g=P&&!o._live&&!o._offer&&!o._fb&&!o._fbo?P[key(o)]:0;
+ var base=o._g0!==undefined?o._g0:o.Rate,g=P&&!o._live&&!o._offer&&!o._fb&&!o._fbo?P[key(o)+"|"+num(base)]:0;
  if(g&&g<num(base)){if(String(o.Rate)!==String(g)){o._g0=base;o._gr=o.Rate=String(g);ch=true}}
  else if(o._g0!==undefined){o.Rate=o._g0;delete o._g0;delete o._gr;ch=true}});
  if(ch){try{render()}catch(e){}}}
@@ -6368,22 +6369,34 @@ function enter(r){P=r.prices;who=user().m;last=Date.now();document.documentEleme
  var w=document.getElementById("kmgd");if(w)w.remove();
  if(!document.getElementById("kmgx")){var x=document.createElement("button");x.id="kmgx";x.type="button";x.textContent="👑 गोल्डन कार्ड से बाहर आएँ ✕";x.onclick=leave;document.body.appendChild(x)}
  apply();window.scrollTo(0,0)}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
 function admin(box,extra){var b={action:"gp_admin"};for(var k in extra)b[k]=extra[k];
- call(b,box,function(r){var s=r.set||{};
-  box.innerHTML='<p>सभी आइटम पर होलसेल से ऊपर कितना?</p><select><option value="rs">₹ बढ़ाएँ</option><option value="pct">% बढ़ाएँ</option></select><input inputmode="decimal" placeholder="जैसे 50 या 1"><button type="button" class="xbtn">💾 आज का रेट लगाएँ</button><p>'+(s.type?"अभी: "+(s.type==="rs"?"₹"+s.val:s.val+"%"):"अभी तय नहीं")+'</p>';
-  var sel=box.querySelector("select"),inp=box.querySelector("input");sel.value=s.type||"rs";inp.value=s.val||"";
-  box.querySelector("button").onclick=function(){admin(box,{type:sel.value,val:inp.value})};
-  r.cards.forEach(function(c){var t=document.createElement("button");t.type="button";t.className="xbtn";t.textContent=(c.ok?"✅ चालू: ":"⛔ बंद: ")+c.n+" "+c.mobile+(c.ok?" (बंद करें)":" (मंज़ूर करें)");t.onclick=function(){admin(box,{who:c.mobile,allow:!c.ok})};box.appendChild(t)})})}
+ call(b,box,function(r){box.textContent="";
+  var top=el("div","gpc");top.appendChild(el("b","","सभी कार्ड की छूट (मुनाफ़े का %)"));
+  var inp=el("input");inp.inputMode="decimal";inp.value=r.pct;top.appendChild(inp);
+  var sv=el("button","xbtn","💾 सब पर लागू करें");sv.type="button";sv.onclick=function(){admin(box,{pct:inp.value.trim()})};top.appendChild(sv);
+  top.appendChild(el("small","","0 = कोई छूट नहीं · 100 = परचेज़ रेट"));box.appendChild(top);
+  var q=el("input");q.placeholder="🔍 नाम, मोबाइल या कार्ड नंबर";box.appendChild(q);
+  var list=r.cards.map(function(c){var d=el("div","gpc");
+   d.appendChild(el("b","","#"+c.no+" "+c.n+" · "+c.mobile));
+   d.appendChild(el("small","",!c.ok?"⛔ बंद":c.p===""?"✅ चालू · आम छूट "+r.pct+"%":"⭐ चालू · विशेष छूट "+c.p+"%"));
+   function btn(t,f){var x=el("button","xbtn",t);x.type="button";x.onclick=f;d.appendChild(x)}
+   if(c.ok){var sp=el("input");sp.inputMode="decimal";sp.value=c.p;sp.placeholder="विशेष % (खाली = आम छूट)";d.appendChild(sp);
+    btn("⭐ विशेष छूट सेव करें",function(){admin(box,{who:c.mobile,special:sp.value.trim()})});
+    btn("कार्ड बंद करें",function(){admin(box,{who:c.mobile,allow:false})})}
+   else btn("✅ मंज़ूर करें",function(){admin(box,{who:c.mobile,allow:true})});
+   box.appendChild(d);return{d:d,t:(c.no+" "+c.n+" "+c.mobile).toLowerCase()}});
+  q.oninput=function(){var v=q.value.trim().toLowerCase();list.forEach(function(x){x.d.style.display=x.t.indexOf(v)<0?"none":""})}})}
 setInterval(function(){
  var w=document.getElementById("kmgd"),u=user();
  if(w&&u&&!w.querySelector("#kmgb")){var own=String(u.m).slice(-10)===OWNER,h=w.querySelector("h3");if(h){
-  var d=document.createElement("div");d.id="kmgb";d.innerHTML='<button type="button" class="xbtn">'+(own?"⚙ गोल्डन रेट और कार्ड मंज़ूरी":"🛍 गोल्डन कार्ड से खरीदें")+'</button><div></div>';h.after(d);
+  var d=document.createElement("div");d.id="kmgb";d.innerHTML='<button type="button" class="xbtn">'+(own?"⚙ गोल्डन छूट और कार्ड सँभालें":"🛍 गोल्डन कार्ड से खरीदें")+'</button><div></div>';h.after(d);
   var box=d.lastChild;d.firstChild.onclick=function(){own?admin(box,{}):call({action:"gp_price"},box,enter)}}}
  if(P&&(!u||u.m!==who))return leave();
  if(P&&Date.now()-last>60000){last=Date.now();post({action:"gp_price"}).then(function(r){if(!P)return;if(r.ok)P=r.prices;else if(!r.otp)leave()}).catch(function(){})}
  apply()},700);
 /* ऑर्डर के साथ गोल्डन की पहचान */
-var f0=window.fetch;window.fetch=function(u,o){if(P&&o&&typeof o.body==="string"&&o.body.indexOf('"action":"add"')>=0){try{var j=JSON.parse(o.body);if(j.order){j.order.gold=1;var it=(window.items||[]).filter(function(x){return x._g0!==undefined&&String(x.SKU)===String(j.order.sku)})[0];if(it)j.order.normal=num(it._g0);o=Object.assign({},o,{body:JSON.stringify(j)})}}catch(e){}}return f0.call(this,u,o)};
+var f0=window.fetch;window.fetch=function(u,o){if(P&&o&&typeof o.body==="string"&&o.body.indexOf('"action":"add"')>=0){try{var j=JSON.parse(o.body);if(j.order){j.order.gold=1;var it=(window.items||[]).filter(function(x){return x._g0!==undefined&&String(x.SKU)===String(j.order.sku)&&String(x._gr)===String(j.order.rate)})[0];if(it)j.order.normal=num(it._g0);o=Object.assign({},o,{body:JSON.stringify(j)})}}catch(e){}}return f0.call(this,u,o)};
 })();
 </script>
 </body>
