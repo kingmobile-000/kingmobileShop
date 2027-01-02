@@ -6339,6 +6339,53 @@ var el=document.getElementById("dti");if(el){new MutationObserver(sync).observe(
 #kmcmp .dot{font-size:13px;margin-right:3px}
 #kmcmp p{margin:5px 0;font-size:12px}
 </style>
+<style>
+html.kmg body{background:#fbf0c9!important}
+html.kmg #list .cd{background:#fffaf0!important;border:2px solid #c9a23a!important}
+#kmgx{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:2147482000;white-space:nowrap;border:2px solid #fff0b8;border-radius:30px;padding:11px 18px;font-weight:900;font-size:14px;background:linear-gradient(90deg,#8a6a12,#e0b64a,#8a6a12);color:#1a1204;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+</style>
+<script id="km-goldrate">
+(function(){
+var URL_="https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec",OWNER="7800222519";
+var P=null,who="",last=0;
+function user(){try{return JSON.parse(localStorage.getItem("kms_user"))||null}catch(e){return null}}
+function key(o){var s=String(o.SKU==null?"":o.SKU).trim().toLowerCase();return s?"S:"+s:"N:"+String(o.Item).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g,"")}
+function num(v){return parseFloat(String(v).replace(/,/g,""))}
+function apply(){var ch=false;(window.items||[]).forEach(function(o){
+ if(o._g0!==undefined&&String(o.Rate)!==String(o._gr)){delete o._g0;delete o._gr}
+ var base=o._g0!==undefined?o._g0:o.Rate,g=P&&!o._live&&!o._offer&&!o._fb&&!o._fbo?P[key(o)]:0;
+ if(g&&g<num(base)){if(String(o.Rate)!==String(g)){o._g0=base;o._gr=o.Rate=String(g);ch=true}}
+ else if(o._g0!==undefined){o.Rate=o._g0;delete o._g0;delete o._gr;ch=true}});
+ if(ch){try{render()}catch(e){}}}
+var mk=window.mkStr;if(mk)window.mkStr=function(o){return o._g0!==undefined?String(o._g0):mk(o)};
+function post(b){var u=user()||{};b.mobile=String(u.m||"").slice(-10);b.token=u.t;return fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+function call(b,box,done){box.textContent="रुकिए…";post(b).then(function(r){
+ if(r.ok)return done(r);
+ if(r.otp&&typeof kotp==="function"){var u=user();box.textContent="";kotp({box:box,mobile:u.m,pre:'<div style="padding:12px;background:#fff;color:#111">',post:"</div>",bc:"xbtn",gc:"xbtn",cid:"kgcl",onCancel:function(){box.textContent=""},onOk:function(t){u.t=t;setUser(u);call(b,box,done)}});return}
+ box.textContent="⚠ "+(r.error||"दोबारा कोशिश कीजिए")}).catch(function(){box.textContent="⚠ नेटवर्क दिक्कत"})}
+function leave(){P=null;document.documentElement.classList.remove("kmg");var x=document.getElementById("kmgx");if(x)x.remove();apply()}
+function enter(r){P=r.prices;who=user().m;last=Date.now();document.documentElement.classList.add("kmg");
+ var w=document.getElementById("kmgd");if(w)w.remove();
+ if(!document.getElementById("kmgx")){var x=document.createElement("button");x.id="kmgx";x.type="button";x.textContent="👑 गोल्डन कार्ड से बाहर आएँ ✕";x.onclick=leave;document.body.appendChild(x)}
+ apply();window.scrollTo(0,0)}
+function admin(box,extra){var b={action:"gp_admin"};for(var k in extra)b[k]=extra[k];
+ call(b,box,function(r){var s=r.set||{};
+  box.innerHTML='<p>सभी आइटम पर होलसेल से ऊपर कितना?</p><select><option value="rs">₹ बढ़ाएँ</option><option value="pct">% बढ़ाएँ</option></select><input inputmode="decimal" placeholder="जैसे 50 या 1"><button type="button" class="xbtn">💾 आज का रेट लगाएँ</button><p>'+(s.type?"अभी: "+(s.type==="rs"?"₹"+s.val:s.val+"%"):"अभी तय नहीं")+'</p>';
+  var sel=box.querySelector("select"),inp=box.querySelector("input");sel.value=s.type||"rs";inp.value=s.val||"";
+  box.querySelector("button").onclick=function(){admin(box,{type:sel.value,val:inp.value})};
+  r.cards.forEach(function(c){var t=document.createElement("button");t.type="button";t.className="xbtn";t.textContent=(c.ok?"✅ चालू: ":"⛔ बंद: ")+c.n+" "+c.mobile+(c.ok?" (बंद करें)":" (मंज़ूर करें)");t.onclick=function(){admin(box,{who:c.mobile,allow:!c.ok})};box.appendChild(t)})})}
+setInterval(function(){
+ var w=document.getElementById("kmgd"),u=user();
+ if(w&&u&&!w.querySelector("#kmgb")){var own=String(u.m).slice(-10)===OWNER,h=w.querySelector("h3");if(h){
+  var d=document.createElement("div");d.id="kmgb";d.innerHTML='<button type="button" class="xbtn">'+(own?"⚙ गोल्डन रेट और कार्ड मंज़ूरी":"🛍 गोल्डन कार्ड से खरीदें")+'</button><div></div>';h.after(d);
+  var box=d.lastChild;d.firstChild.onclick=function(){own?admin(box,{}):call({action:"gp_price"},box,enter)}}}
+ if(P&&(!u||u.m!==who))return leave();
+ if(P&&Date.now()-last>60000){last=Date.now();post({action:"gp_price"}).then(function(r){if(!P)return;if(r.ok)P=r.prices;else if(!r.otp)leave()}).catch(function(){})}
+ apply()},700);
+/* ऑर्डर के साथ गोल्डन की पहचान */
+var f0=window.fetch;window.fetch=function(u,o){if(P&&o&&typeof o.body==="string"&&o.body.indexOf('"action":"add"')>=0){try{var j=JSON.parse(o.body);if(j.order){j.order.gold=1;var it=(window.items||[]).filter(function(x){return x._g0!==undefined&&String(x.SKU)===String(j.order.sku)})[0];if(it)j.order.normal=num(it._g0);o=Object.assign({},o,{body:JSON.stringify(j)})}}catch(e){}}return f0.call(this,u,o)};
+})();
+</script>
 </body>
 </html>
 
