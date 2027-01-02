@@ -3723,14 +3723,14 @@ function trEn(s){
  s=s.replace(/(^|\s)जी(?=\s|$|[,!.।])/g,"$1");
  if(Object.keys(TC).length>1200)TC=Object.create(null);TC[t]=s;
  return s}
-function tr(s){return lang==="en"?trEn(s):trHi(s)}
+function tr(s){if(String(s).indexOf("\u2063")>=0)return s;return lang==="en"?trEn(s):trHi(s)}
 window.kmTr=tr;
 var KHI="#byaddr,#xlg,[data-khi],#kcf,#byerr,#km-radius-notice,#km-radius-banner,#kvm-pop,#kvm-hint,#kvm-errc,#kvv-err,#kvv-note,#kvb-err,#kvb-lbl,#kmrpop,#kmblk";
-function doText(n){var v=n.nodeValue;if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest("#kvv-sug"))return;if(!v||v.indexOf("\u2063")>=0||(n.parentNode&&n.parentNode.closest&&n.parentNode.closest("[data-kbi]")))return;var p=n.parentNode;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;
+function doText(n){var v=n.nodeValue;if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest("#kmr,.kmh,[data-kmr]"))return;if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest("#kvv-sug"))return;if(!v||v.indexOf("\u2063")>=0||(n.parentNode&&n.parentNode.closest&&n.parentNode.closest("[data-kbi]")))return;var p=n.parentNode;if(p&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;
  if(lang==="hi"&&p&&p.closest&&p.closest(KHI)){var h=trHi(v);if(h!==v){ORIG.set(n,v);n.nodeValue=h}return}
  if(!(lang==="en"?DEV:LAT).test(v))return;if(lang==="hi"&&p&&p.closest&&p.closest("#list,#klg,#kdg")&&!p.closest("#rcw")&&!/^(Mobile|Charger|Cable|Glass|Cover|Earphone|Speaker|Other)$/.test(v.trim())&&!/(^|\s)\d+(\.\d+)?\s*(Years?|Months?|Days?)\s*$/i.test(v.trim()))return;var r=tr(v);if(r!==v){ORIG.set(n,v);n.nodeValue=r}}
 var AT=["placeholder","title","aria-label","alt"];
-function doEl(e){var f=lang==="hi"&&!!(e.closest&&e.closest(KHI));for(var i=0;i<AT.length;i++){var a=AT[i],v=e.getAttribute&&e.getAttribute(a);if(v&&v.indexOf("\u2063")<0&&(f||lang==="en"?(f?LAT:DEV):LAT).test(v)){var r=f?trHi(v):tr(v);if(r!==v){e.__kmo=e.__kmo||{};e.__kmo[a]=v;e.setAttribute(a,r)}}}}
+function doEl(e){if(e.closest&&e.closest("#kmr,.kmh,[data-kmr]"))return;var f=lang==="hi"&&!!(e.closest&&e.closest(KHI));for(var i=0;i<AT.length;i++){var a=AT[i],v=e.getAttribute&&e.getAttribute(a);if(v&&v.indexOf("\u2063")<0&&(f||lang==="en"?(f?LAT:DEV):LAT).test(v)){var r=f?trHi(v):tr(v);if(r!==v){e.__kmo=e.__kmo||{};e.__kmo[a]=v;e.setAttribute(a,r)}}}}
 function walk(root){
  if(!root)return;
  if(root.nodeType===3){doText(root);return}
@@ -8059,54 +8059,155 @@ var PLANS={"Jio":"https://www.jio.com/selfcare/plans/mobility/prepaid-plans-home
 "Airtel":"https://www.airtel.in/recharge-online",
 "Vi":"https://www.myvi.in/prepaid/online-mobile-recharge",
 "BSNL":"https://portal.bsnl.in/"};
+var HELP="9558222519",HK="kmrHist",DAY=86400000;
 var pg=document.getElementById("xpc");if(!pg)return;
+var st=document.createElement("style");
+st.textContent=".kmh{margin:10px 12px;color:#111;font-size:14px}.kmh h4{margin:0 0 8px;font-size:17px;color:#0b3fb5}"+
+".kmhr{background:#fff;border:1px solid #e5e7eb;border-left:6px solid #d97706;border-radius:10px;padding:10px;margin-bottom:8px;line-height:1.5}"+
+".kmhr.ok{border-left-color:#16a34a;background:#f0fdf4}.kmhr.bad{border-left-color:#dc2626;background:#fef2f2}.kmhr b{font-size:15px}.kmhr small{display:block;color:#555}"+
+".kmh a,.kmhelp{display:block;text-align:center;background:#16a34a;color:#fff!important;text-decoration:none;font-weight:900;border-radius:10px;padding:12px;margin-top:8px}"+
+"#kmr .kmh{margin:16px 0}#kmr .kmh button,.kmh button{width:100%;padding:10px;border-radius:10px;border:1px solid #bbb;background:#fff;color:#111;font-size:14px;margin:0}";
+st.textContent+="#kmr #kmrx{flex:0 0 auto;width:auto!important}.kmtop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.kmtop .kmtx{font-weight:900;font-size:18px;color:#b91c1c}.kmtop .kmno{font-weight:900;font-size:18px;color:#111}.kmtop .kmcl{background:#16a34a;color:#fff;text-decoration:none;font-weight:900;font-size:17px;border-radius:10px;padding:12px 22px}";
+document.head.appendChild(st);
+var CALL='<a class="kmhelp" href="tel:'+HELP+'">📞 रिचार्ज में दिक्कत? कॉल करें '+HELP+'</a>';
 var box=document.createElement("div");box.id="kmr";
-box.innerHTML='<button type="button" id="kmrx">← वापस</button><h2>📱 मोबाइल रिचार्ज</h2>'+
+/* Chrome का अनुवाद इस पेज को अंग्रेज़ी में न बदले */
+box.setAttribute("translate","no");box.setAttribute("lang","hi");box.className="notranslate";
+box.innerHTML='<div class="kmtop"><button type="button" id="kmrx">← वापस</button>'+
+'<span class="kmtx">रिचार्ज में कोई दिक्कत आए तो\u2063</span>'+
+'<span class="kmno">हेल्पलाइन: '+HELP+'\u2063</span>'+
+'<a class="kmcl" href="tel:'+HELP+'">📞 कॉल करें\u2063</a></div><h2>📱 मोबाइल रिचार्ज</h2>'+
 '<label>मोबाइल नंबर</label><input id="kmrm" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंक का नंबर">'+
 '<label>कंपनी</label><select id="kmrc"><option value="">कंपनी चुनिए</option><option>Jio</option><option>Airtel</option><option>Vi</option><option>BSNL</option></select>'+
-'<button type="button" id="kmrp" style="background:#0284c7">📋 प्लान देखें (कंपनी की साइट पर)</button>'+
-'<label>रिचार्ज अमाउंट (₹)</label><input id="kmra" type="number" inputmode="numeric" placeholder="जैसे 299">'+
-'<button type="button" id="kmrs">💳 Pay Now</button><h3 id="kmrst" style="text-align:center"></h3>';
+'<button type="button" id="kmrp" style="background:#0284c7">📋 प्लान देखें (कंपनी की वेबसाइट पर)</button>'+
+'<label>रिचार्ज की रकम (₹)</label><input id="kmra" type="number" inputmode="numeric" placeholder="जैसे 299">'+
+'<button type="button" id="kmrs">💳 अभी पेमेंट करें</button><h3 id="kmrst" style="text-align:center"></h3><div class="kmh" data-kmh="box"></div>';
 document.body.appendChild(box);
+/* ===== बिना Login रिचार्ज नहीं ===== */
+var waitT=0;
+function loggedIn(){try{var u=JSON.parse(localStorage.getItem("kms_user")||"null");return !!(u&&u.m)}catch(e){return false}}
+function openRc(){box.classList.add("on");draw()}
+function needLogin(){
+ clearInterval(waitT);
+ if(typeof window.openLogin!=="function"){alert("पेज अभी लोड हो रहा है, 2 सेकंड बाद दोबारा दबाइए");return}
+ box.classList.remove("on");
+ window.openLogin("रिचार्ज करने के लिए पहले Login कीजिए");
+ /* Login होते ही रिचार्ज पेज अपने-आप खुलेगा; रद्द करने पर नहीं */
+ waitT=setInterval(function(){
+  var l=document.getElementById("xlg");
+  if(l&&l.classList.contains("on"))return;
+  clearInterval(waitT);
+  if(loggedIn())openRc();
+ },400);
+}
 function v(i){return document.getElementById(i).value.trim()}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ===== हिस्ट्री: इसी फ़ोन में सेव रहती है, कभी अपने-आप नहीं हटती ===== */
+var mem=[],showAll=false,current="";
+function load(){try{var a=JSON.parse(localStorage.getItem(HK)||"[]");if(Array.isArray(a))mem=a}catch(e){}return mem}
+function put(id,data){
+ var a=load(),r=a.filter(function(x){return x.id===id})[0];
+ if(!r){r={id:id,time:Date.now(),status:"CREATED"};a.unshift(r)}
+ for(var k in data)r[k]=data[k];
+ mem=a.slice(0,200);try{localStorage.setItem(HK,JSON.stringify(mem))}catch(e){}
+ draw();
+}
+function info(s){
+ if(s==="SUCCESS")return["ok","✅ रिचार्ज सफल हुआ",""];
+ if(s==="FAILED")return["bad","❌ रिचार्ज फ़ेल हुआ","पैसे के लिए हेल्पलाइन पर कॉल करें"];
+ if(s==="REFUND")return["bad","❌ रिचार्ज नहीं हुआ (रिफंड)","पैसे के लिए हेल्पलाइन पर कॉल करें"];
+ if(s==="CREATED")return["","⚠ पेमेंट पक्का नहीं हुआ","पैसा कट गया हो तो कुछ देर रुकें या कॉल करें"];
+ if(s==="NOT_FOUND")return["bad","⚠ सर्वर पर रिकॉर्ड नहीं मिला","हेल्पलाइन पर कॉल करें"];
+ if(s==="PAID")return["","⏳ पेमेंट मिल गया, रिचार्ज बाकी है",""];
+ return["","⏳ रिचार्ज प्रोसेसिंग में है",""];
+}
+function row(r){
+ var i=info(r.status),why=r.reason||i[2];
+ return '<div class="kmhr '+i[0]+'"><b>'+i[1]+'</b><div>'+esc(r.mobile||"पुराना रिचार्ज")+(r.op?" · "+esc(r.op):"")+(r.amount?" · ₹"+esc(r.amount):"")+'</div>'+
+ (why?'<small>'+(r.reason?"कारण: ":"")+esc(why)+'</small>':'')+'<small>'+esc(new Date(r.time).toLocaleString("en-IN"))+'</small></div>';
+}
+function html(noCall){
+ var a=load();
+ if(!a.length)return '<h4>📱 रिचार्ज हिस्ट्री</h4><div class="kmhr">अभी तक कोई रिचार्ज नहीं</div>';
+ return '<h4>📱 रिचार्ज हिस्ट्री ('+a.length+')</h4>'+(showAll?a:a.slice(0,5)).map(row).join("")+
+ (a.length>5?'<button type="button" data-kmhall="1">'+(showAll?"कम दिखाएँ":"पूरी हिस्ट्री देखें")+'</button>':'')+(noCall?'':CALL);
+}
+function fill(el){var h=html(el.getAttribute("data-kmh")==="box");if(el.__h!==h){el.__h=h;el.innerHTML=h}}
+var xpo=document.getElementById("xpo");
+function draw(){
+ var b=box.querySelector("[data-kmh]");if(b)fill(b);
+ if(!xpo)return;
+ var el=xpo.querySelector("[data-kmh]"),complaint=false;
+ try{complaint=typeof cmode!=="undefined"&&!!cmode}catch(e){}
+ if(complaint){if(el)el.remove();return}
+ if(!el){
+  if(!xpo.firstElementChild)return;
+  el=document.createElement("div");el.className="kmh";el.setAttribute("data-kmh","page");
+  var bar=xpo.querySelector(".xbar");
+  if(bar&&bar.parentNode===xpo)xpo.insertBefore(el,bar.nextSibling);else xpo.appendChild(el);
+ }
+ fill(el);
+}
+/* ऑर्डर पेज दोबारा बनने पर भी हिस्ट्री वापस लग जाती है */
+if(xpo)new MutationObserver(draw).observe(xpo,{childList:true});
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-kmhall]")){showAll=!showAll;draw()}});
+
 box.addEventListener("click",function(e){
  var id=e.target.id;
  if(id==="kmrx")box.classList.remove("on");
- if(id==="kmrp"){if(!PLANS[v("kmrc")]){alert("पहले कंपनी चुनिए");return}window.open(PLANS[v("kmrc")],"_blank","noopener")}
+ if(id==="kmrp"){if(!PLANS[v("kmrc")]){alert("पहले कंपनी चुनिए\u2063");return}window.open(PLANS[v("kmrc")],"_blank","noopener")}
  if(id==="kmrs")pay();
 });
-var timer=null,busy=false;
+var busy=false;
 function say(t){document.getElementById("kmrst").textContent=t}
 function api(d){return fetch(RC_URL,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);return j})}
-function show(s){
- say(s==="SUCCESS"?"✅ रिचार्ज हो गया":s==="FAILED"||s==="REFUND"?"❌ रिचार्ज फ़ेल हुआ, पैसे के लिए दुकान से बात करें":s==="CREATED"?"पेमेंट पक्का होने का इंतज़ार...":"⏳ रिचार्ज प्रोसेसिंग में है");
- if(s==="SUCCESS"||s==="FAILED"||s==="REFUND"){clearInterval(timer);localStorage.removeItem("kmrOrder")}
+function got(id,j){
+ if(!j||!j.status)return;
+ var d={status:j.status};if(j.reason)d.reason=String(j.reason);else if(j.status==="SUCCESS")d.reason="";
+ put(id,d);
+ if(id===current)say(j.status==="CREATED"?"पेमेंट पक्का होने का इंतज़ार...":info(j.status)[1]);
 }
-function watch(id){
- clearInterval(timer);localStorage.setItem("kmrOrder",id);
- timer=setInterval(function(){api({action:"status",orderId:id}).then(function(j){if(j.status==="NOT_FOUND"){clearInterval(timer);return}show(j.status)}).catch(function(){})},10000);
+/* जो रिचार्ज पूरे नहीं हुए उनकी हालत हर 10 सेकंड में सर्वर से */
+var asking={};
+function poll(){
+ if(document.hidden)return;
+ load().filter(function(r){
+  if(r.status==="SUCCESS"||r.status==="NOT_FOUND")return false;
+  if(r.status==="PAID"||r.status==="PROCESSING")return true;
+  return Date.now()-r.time<DAY;
+ }).slice(0,10).forEach(function(r){
+  if(asking[r.id])return;asking[r.id]=1;
+  api({action:"status",orderId:r.id}).then(function(j){delete asking[r.id];got(r.id,j)}).catch(function(){delete asking[r.id]});
+ });
 }
 function sdk(){return window.Razorpay?Promise.resolve():new Promise(function(ok,no){var s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function pay(){
+ if(!loggedIn()){needLogin();return}
  var m=v("kmrm"),c=v("kmrc"),a=v("kmra");
- if(!/^[6-9]\d{9}$/.test(m)){alert("सही 10 अंक का मोबाइल नंबर डालिए");return}
- if(!c){alert("कंपनी चुनिए");return}
- if(!/^\d+$/.test(a)||+a<10||+a>5000){alert("₹10 से ₹5000 तक अमाउंट डालिए");return}
+ if(!/^[6-9]\d{9}$/.test(m)){alert("सही 10 अंक का मोबाइल नंबर डालिए\u2063");return}
+ if(!c){alert("कंपनी चुनिए\u2063");return}
+ if(!/^\d+$/.test(a)||+a<10||+a>5000){alert("₹10 से ₹5000 तक रकम डालिए\u2063");return}
  if(busy)return;busy=true;say("पेमेंट खुल रहा है...");
  sdk().then(function(){return api({action:"create",mobile:m,operator:c,amount:+a})}).then(function(o){
-  new Razorpay({key:o.key,order_id:o.orderId,amount:o.paise,currency:"INR",name:"KING MOBILE",description:c+" रिचार्ज "+m,prefill:{contact:m},timeout:600,
+  current=o.orderId;
+  var rz=new Razorpay({key:o.key,order_id:o.orderId,amount:o.paise,currency:"INR",name:"KING MOBILE",description:c+" रिचार्ज "+m,prefill:{contact:m},timeout:600,
    modal:{ondismiss:function(){busy=false}},
-   handler:function(r){busy=false;show("PAID");watch(o.orderId);
-    api({action:"verify",orderId:o.orderId,paymentId:r.razorpay_payment_id,signature:r.razorpay_signature}).then(function(j){show(j.status)}).catch(function(){})}}).open();
-  watch(o.orderId);say("");
- }).catch(function(x){busy=false;console.error(x);say("पेमेंट शुरू नहीं हुआ: "+((x&&x.message)||"Razorpay की स्क्रिप्ट लोड नहीं हुई"))});
+   handler:function(r){busy=false;got(o.orderId,{status:"PAID"});
+    api({action:"verify",orderId:o.orderId,paymentId:r.razorpay_payment_id,signature:r.razorpay_signature}).then(function(j){got(o.orderId,j)}).catch(function(){})}});
+  rz.open();
+  put(o.orderId,{mobile:m,op:c,amount:+a});
+  say("");
+ }).catch(function(x){busy=false;console.error(x);say("पेमेंट शुरू नहीं हुआ: "+((x&&x.message)||"पेमेंट पेज नहीं खुला, इंटरनेट जाँचिए"))});
 }
-var last=localStorage.getItem("kmrOrder");if(last)watch(last);
+/* पुराना आखिरी रिचार्ज भी हिस्ट्री में ले आओ */
+try{var last=localStorage.getItem("kmrOrder");if(last){put(last,{});localStorage.removeItem("kmrOrder")}}catch(e){}
+draw();poll();setInterval(poll,10000);
 function addTile(){
  var g=pg.querySelector(".xgrid");if(!g||g.querySelector("[data-kmr]"))return;
  var t=document.createElement("div");t.className="xg";t.setAttribute("data-kmr","1");
  t.innerHTML='<div class="xe">📱</div><b>मोबाइल रिचार्ज</b><span>Jio · Airtel · Vi · BSNL</span>';
- t.onclick=function(){box.classList.add("on")};
+ t.onclick=function(){if(loggedIn())openRc();else needLogin()};
  g.insertBefore(t,g.firstChild);
 }
 new MutationObserver(addTile).observe(pg,{childList:true,subtree:true});addTile();
