@@ -8081,6 +8081,7 @@ box.innerHTML='<div class="kmtop"><button type="button" id="kmrx">← वाप�
 '<label>कंपनी</label><select id="kmrc"><option value="">कंपनी चुनिए</option><option>Jio</option><option>Airtel</option><option>Vi</option><option>BSNL</option></select>'+
 '<button type="button" id="kmrp" style="background:#0284c7">📋 प्लान देखें (कंपनी की वेबसाइट पर)</button>'+
 '<label>रिचार्ज की रकम (₹)</label><input id="kmra" type="number" inputmode="numeric" placeholder="जैसे 299">'+
+ '<div id="kmrd" aria-live="polite" style="display:none;background:#f0fdf4;border:1px solid #16a34a;border-radius:10px;padding:10px 12px;margin:8px 0;color:#111;line-height:1.7"></div>'+
 '<button type="button" id="kmrs">💳 अभी पेमेंट करें</button><h3 id="kmrst" style="text-align:center"></h3><div class="kmh" data-kmh="box"></div>';
 document.body.appendChild(box);
 /* ===== बिना Login रिचार्ज नहीं ===== */
@@ -8101,6 +8102,16 @@ function needLogin(){
  },400);
 }
 function v(i){return document.getElementById(i).value.trim()}
+/* ===== रिचार्ज पर 3.5% छूट (यही हिसाब recharge.gs में भी होना ज़रूरी है) ===== */
+var RC_OFF=3.5;
+function payPaise(rs){return rs*100-Math.round(rs*RC_OFF)}
+function rs2(p){return "₹"+(p/100).toFixed(2)}
+box.addEventListener("input",function(e){
+ if(e.target.id!=="kmra")return;
+ var d=document.getElementById("kmrd"),a=v("kmra"),ok=/^\d+$/.test(a)&&+a>=10&&+a<=5000;
+ d.style.display=ok?"block":"none";
+ if(ok)d.innerHTML="रिचार्ज: <b>₹"+a+"</b><br>छूट ("+RC_OFF+"%): <b>− "+rs2(a*100-payPaise(+a))+"</b><br><b style=\"font-size:18px;color:#15803d\">आपको देना है: "+rs2(payPaise(+a))+"</b>";
+});
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
 /* ===== हिस्ट्री: इसी फ़ोन में सेव रहती है, कभी अपने-आप नहीं हटती ===== */
@@ -8190,7 +8201,9 @@ function pay(){
  if(!/^\d+$/.test(a)||+a<10||+a>5000){alert("₹10 से ₹5000 तक रकम डालिए\u2063");return}
  if(busy)return;busy=true;say("पेमेंट खुल रहा है...");
  sdk().then(function(){return api({action:"create",mobile:m,operator:c,amount:+a})}).then(function(o){
-  current=o.orderId;
+   /* सर्वर का ऑर्डर छूट वाली रकम का न हो तो पेमेंट पेज न खोलें */
+   if(Number(o.paise)!==payPaise(+a))throw new Error("छूट वाला हिसाब सर्वर पर अभी चालू नहीं है, हेल्पलाइन पर कॉल करें");
+   current=o.orderId;
   var rz=new Razorpay({key:o.key,order_id:o.orderId,amount:o.paise,currency:"INR",name:"KING MOBILE",description:c+" रिचार्ज "+m,prefill:{contact:m},timeout:600,
    modal:{ondismiss:function(){busy=false}},
    handler:function(r){busy=false;got(o.orderId,{status:"PAID"});
