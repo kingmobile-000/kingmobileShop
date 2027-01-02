@@ -8042,3 +8042,73 @@ window.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)ret
 var ob=window.openBuy;if(ob)window.openBuy=function(){inp.value="";show("");return ob.apply(this,arguments)};
 })();
 </script>
+
+<!-- NAYA: Categories me sabse upar-left "मोबाइल रिचार्ज" -->
+<style>
+#kmr{position:fixed;inset:0;z-index:2147483000;background:#fff;color:#111;overflow:auto;display:none;padding:14px;box-sizing:border-box}
+#kmr.on{display:block}
+#kmr label{display:block;font-weight:800;margin:14px 0 5px}
+#kmr input,#kmr select,#kmr button{width:100%;box-sizing:border-box;font-size:17px;padding:13px;border-radius:10px;border:1.5px solid #bbb;background:#fff;color:#111}
+#kmr button{margin-top:14px;font-weight:900;border:0;color:#fff;background:#0f766e}
+#kmr #kmrx{width:auto;margin:0;background:#444}
+</style>
+<script>
+(function(){
+var RC_URL="https://script.google.com/macros/s/AKfycby739dRs7oX_SYidOaq4mUbD7VZz660VSrk07gECF7Zd2lcvAZlDVblicIKbDadBch4/exec?rc=1"; /* recharge.gs का Web App URL */
+var PLANS={"Jio":"https://www.jio.com/selfcare/plans/mobility/prepaid-plans-home/",
+"Airtel":"https://www.airtel.in/recharge-online",
+"Vi":"https://www.myvi.in/prepaid/online-mobile-recharge",
+"BSNL":"https://portal.bsnl.in/"};
+var pg=document.getElementById("xpc");if(!pg)return;
+var box=document.createElement("div");box.id="kmr";
+box.innerHTML='<button type="button" id="kmrx">← वापस</button><h2>📱 मोबाइल रिचार्ज</h2>'+
+'<label>मोबाइल नंबर</label><input id="kmrm" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंक का नंबर">'+
+'<label>कंपनी</label><select id="kmrc"><option value="">कंपनी चुनिए</option><option>Jio</option><option>Airtel</option><option>Vi</option><option>BSNL</option></select>'+
+'<button type="button" id="kmrp" style="background:#0284c7">📋 प्लान देखें (कंपनी की साइट पर)</button>'+
+'<label>रिचार्ज अमाउंट (₹)</label><input id="kmra" type="number" inputmode="numeric" placeholder="जैसे 299">'+
+'<button type="button" id="kmrs">💳 Pay Now</button><h3 id="kmrst" style="text-align:center"></h3>';
+document.body.appendChild(box);
+function v(i){return document.getElementById(i).value.trim()}
+box.addEventListener("click",function(e){
+ var id=e.target.id;
+ if(id==="kmrx")box.classList.remove("on");
+ if(id==="kmrp"){if(!PLANS[v("kmrc")]){alert("पहले कंपनी चुनिए");return}window.open(PLANS[v("kmrc")],"_blank","noopener")}
+ if(id==="kmrs")pay();
+});
+var timer=null,busy=false;
+function say(t){document.getElementById("kmrst").textContent=t}
+function api(d){return fetch(RC_URL,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);return j})}
+function show(s){
+ say(s==="SUCCESS"?"✅ रिचार्ज हो गया":s==="FAILED"||s==="REFUND"?"❌ रिचार्ज फ़ेल हुआ, पैसे के लिए दुकान से बात करें":s==="CREATED"?"पेमेंट पक्का होने का इंतज़ार...":"⏳ रिचार्ज प्रोसेसिंग में है");
+ if(s==="SUCCESS"||s==="FAILED"||s==="REFUND"){clearInterval(timer);localStorage.removeItem("kmrOrder")}
+}
+function watch(id){
+ clearInterval(timer);localStorage.setItem("kmrOrder",id);
+ timer=setInterval(function(){api({action:"status",orderId:id}).then(function(j){if(j.status==="NOT_FOUND"){clearInterval(timer);return}show(j.status)}).catch(function(){})},10000);
+}
+function sdk(){return window.Razorpay?Promise.resolve():new Promise(function(ok,no){var s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function pay(){
+ var m=v("kmrm"),c=v("kmrc"),a=v("kmra");
+ if(!/^[6-9]\d{9}$/.test(m)){alert("सही 10 अंक का मोबाइल नंबर डालिए");return}
+ if(!c){alert("कंपनी चुनिए");return}
+ if(!/^\d+$/.test(a)||+a<10||+a>5000){alert("₹10 से ₹5000 तक अमाउंट डालिए");return}
+ if(busy)return;busy=true;say("पेमेंट खुल रहा है...");
+ sdk().then(function(){return api({action:"create",mobile:m,operator:c,amount:+a})}).then(function(o){
+  new Razorpay({key:o.key,order_id:o.orderId,amount:o.paise,currency:"INR",name:"KING MOBILE",description:c+" रिचार्ज "+m,prefill:{contact:m},timeout:600,
+   modal:{ondismiss:function(){busy=false}},
+   handler:function(r){busy=false;show("PAID");watch(o.orderId);
+    api({action:"verify",orderId:o.orderId,paymentId:r.razorpay_payment_id,signature:r.razorpay_signature}).then(function(j){show(j.status)}).catch(function(){})}}).open();
+  watch(o.orderId);say("");
+ }).catch(function(x){busy=false;console.error(x);say("पेमेंट शुरू नहीं हुआ: "+((x&&x.message)||"Razorpay की स्क्रिप्ट लोड नहीं हुई"))});
+}
+var last=localStorage.getItem("kmrOrder");if(last)watch(last);
+function addTile(){
+ var g=pg.querySelector(".xgrid");if(!g||g.querySelector("[data-kmr]"))return;
+ var t=document.createElement("div");t.className="xg";t.setAttribute("data-kmr","1");
+ t.innerHTML='<div class="xe">📱</div><b>मोबाइल रिचार्ज</b><span>Jio · Airtel · Vi · BSNL</span>';
+ t.onclick=function(){box.classList.add("on")};
+ g.insertBefore(t,g.firstChild);
+}
+new MutationObserver(addTile).observe(pg,{childList:true,subtree:true});addTile();
+})();
+</script>
